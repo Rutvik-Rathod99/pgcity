@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/core/utils/currency_formatter.dart';
 import 'package:pgcity/data/models/pg_model.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
 import 'package:pgcity/presentation/screens/pg_detail/pg_web_screen.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class PGCompareScreen extends StatelessWidget {
   final AppState appState;
@@ -13,316 +14,275 @@ class PGCompareScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
+    final topInset = MediaQuery.paddingOf(context).top;
     final pgs = appState.comparedPGs;
 
     return Scaffold(
-      backgroundColor: context.appBg,
-      appBar: AppBar(
-        backgroundColor: context.appBg,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: isDark ? Colors.white : AppColors.ink,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Compare PGs (${pgs.length}/3)',
-          style: AppTypography.titleMedium(
-            color: isDark ? Colors.white : AppColors.ink,
-          ),
-        ),
-        actions: [
-          if (pgs.isNotEmpty)
-            TextButton(
-              onPressed: () {
-                appState.clearCompare();
-                Navigator.pop(context);
-              },
-              child: Text(
-                'Clear All',
-                style: AppTypography.button(
-                  color: AppColors.error,
-                ).copyWith(fontSize: 12),
-              ),
-            ),
-        ],
-      ),
-      body: pgs.isEmpty
-          ? _buildEmptyState(context, isDark)
-          : SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 30),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: t.canvasBg,
+      body: AppShellCanvas(
+        child: Column(
+          children: [
+            AppGlassChromeBar(
+              padding: EdgeInsets.fromLTRB(6, topInset + 4, 12, 8),
+              child: Row(
                 children: [
-                  // Top Info Banner
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF0F3934)
-                          : AppColors.tealLight,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.teal.withAlpha(isDark ? 90 : 60),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.compare_arrows_rounded,
-                          color: AppColors.teal,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Comparing ${pgs.length} shortlisted accommodations in Ahmedabad.',
-                            style: AppTypography.bodySmall(
-                              color: isDark
-                                  ? const Color(0xFF38BDF8)
-                                  : AppColors.teal,
-                            ).copyWith(fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                      ],
+                  IconButton(
+                    icon: Icon(Icons.arrow_back_rounded, color: t.foreground),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      'Compare PGs (${pgs.length}/3)',
+                      style: AppTypography.titleMedium(color: t.foreground),
                     ),
                   ),
-
-                  // Side-by-side Table Matrix
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Table(
-                      defaultColumnWidth: FixedColumnWidth(
-                        pgs.length == 1
-                            ? (MediaQuery.of(context).size.width - 32)
-                            : (pgs.length == 2
-                                  ? (MediaQuery.of(context).size.width - 32) / 2
-                                  : 160.0),
-                      ),
-                      border: TableBorder.all(
-                        color: context.appBorder,
-                        borderRadius: BorderRadius.circular(16),
-                        width: 1,
-                      ),
-                      children: [
-                        // 1. Header Card Row (Image, Name, Delete)
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map(
-                                (pg) => _buildHeaderCell(context, pg, isDark),
-                              )
-                              .toList(),
-                        ),
-
-                        // 2. Monthly Rent Row
-                        _buildSectionHeaderRow(
-                          'PRICING & DEPOSIT',
-                          pgs.length,
-                          isDark,
-                        ),
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map(
-                                (pg) => _buildDataCell(
-                                  label: 'Monthly Rent',
-                                  value: CurrencyFormatter.format(
-                                    pg.monthlyRent,
-                                  ),
-                                  isHighlighted: true,
-                                  isDark: isDark,
-                                ),
-                              )
-                              .toList(),
-                        ),
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map(
-                                (pg) => _buildDataCell(
-                                  label: 'Security Deposit',
-                                  value: CurrencyFormatter.format(
-                                    pg.securityDeposit,
-                                  ),
-                                  isDark: isDark,
-                                ),
-                              )
-                              .toList(),
-                        ),
-
-                        // 3. Accommodation Specs
-                        _buildSectionHeaderRow(
-                          'ROOM & AMENITIES',
-                          pgs.length,
-                          isDark,
-                        ),
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map(
-                                (pg) => _buildDataCell(
-                                  label: 'Sharing Types',
-                                  value: pg.sharingType,
-                                  isDark: isDark,
-                                ),
-                              )
-                              .toList(),
-                        ),
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map(
-                                (pg) => _buildDataCell(
-                                  label: 'Food Plan',
-                                  value: pg.foodOption,
-                                  isDark: isDark,
-                                ),
-                              )
-                              .toList(),
-                        ),
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map(
-                                (pg) => _buildDataCell(
-                                  label: 'Electricity',
-                                  value: pg.electricityOption,
-                                  isDark: isDark,
-                                ),
-                              )
-                              .toList(),
-                        ),
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map(
-                                (pg) => _buildDataCell(
-                                  label: 'Minimum Stay',
-                                  value: pg.minimumStay,
-                                  isDark: isDark,
-                                ),
-                              )
-                              .toList(),
-                        ),
-
-                        // 4. Amenities Checklist
-                        _buildSectionHeaderRow(
-                          'ESSENTIALS CHECKLIST',
-                          pgs.length,
-                          isDark,
-                        ),
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map(
-                                (pg) => _buildChecklistCell(
-                                  'Wi-Fi',
-                                  pg.amenities.contains('Wi-Fi'),
-                                  isDark,
-                                ),
-                              )
-                              .toList(),
-                        ),
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map(
-                                (pg) => _buildChecklistCell(
-                                  'Air Conditioning',
-                                  pg.amenities.contains('AC'),
-                                  isDark,
-                                ),
-                              )
-                              .toList(),
-                        ),
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map(
-                                (pg) => _buildChecklistCell(
-                                  '24/7 Security & CCTV',
-                                  pg.amenities.contains('24/7 security') ||
-                                      pg.amenities.contains('CCTV'),
-                                  isDark,
-                                ),
-                              )
-                              .toList(),
-                        ),
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map(
-                                (pg) => _buildChecklistCell(
-                                  'Washing Machine',
-                                  pg.amenities.contains('Washing machine'),
-                                  isDark,
-                                ),
-                              )
-                              .toList(),
-                        ),
-
-                        // 5. Direct View Action
-                        TableRow(
-                          decoration: BoxDecoration(color: context.appSurface),
-                          children: pgs
-                              .map((pg) => _buildActionCell(context, pg))
-                              .toList(),
-                        ),
-                      ],
+                  if (pgs.isNotEmpty)
+                    AppGlassButton(
+                      label: 'Clear All',
+                      variant: AppButtonVariant.light,
+                      tone: AppButtonTone.danger,
+                      isCompact: true,
+                      onPressed: () {
+                        appState.clearCompare();
+                        Navigator.pop(context);
+                      },
                     ),
-                  ),
                 ],
               ),
             ),
-    );
-  }
+            Expanded(
+              child: pgs.isEmpty
+                  ? _buildEmptyState(context, t)
+                  : SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        12,
+                        16,
+                        30 + MediaQuery.paddingOf(context).bottom,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Top Info Banner
+                          AppGlassCard(
+                            tone: AppGlassCardTone.accent,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            margin: const EdgeInsets.only(bottom: 16),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.compare_arrows_rounded,
+                                  color: t.palette.text,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'Comparing ${pgs.length} shortlisted accommodations in Ahmedabad.',
+                                    style: AppTypography.bodySmall(
+                                      color: t.palette.text,
+                                    ).copyWith(fontWeight: FontWeight.w600),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
 
-  Widget _buildEmptyState(BuildContext context, bool isDark) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : AppColors.cream,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.compare_arrows_rounded,
-                size: 48,
-                color: AppColors.marigold,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'No PGs Added to Compare',
-              style: AppTypography.titleMedium(
-                color: isDark ? Colors.white : AppColors.ink,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Tap the "Compare" icon on any PG card or details screen to compare up to 3 properties side-by-side.',
-              textAlign: TextAlign.center,
-              style: AppTypography.bodySmall(
-                color: isDark ? Colors.white60 : AppColors.inkSoft,
-              ),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Explore PGs'),
+                          // Side-by-side Table Matrix
+                          AppGlassCard(
+                            padding: EdgeInsets.zero,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Table(
+                                defaultColumnWidth: FixedColumnWidth(
+                                  pgs.length == 1
+                                      ? (MediaQuery.of(context).size.width - 34)
+                                      : (pgs.length == 2
+                                            ? (MediaQuery.of(
+                                                        context,
+                                                      ).size.width -
+                                                      34) /
+                                                  2
+                                            : 164.0),
+                                ),
+                                border: TableBorder.symmetric(
+                                  inside: BorderSide(
+                                    color: t.hairline,
+                                    width: 1,
+                                  ),
+                                ),
+                                children: [
+                                  // 1. Header Card Row (Image, Name, Delete)
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) =>
+                                              _buildHeaderCell(context, pg, t),
+                                        )
+                                        .toList(),
+                                  ),
+
+                                  // 2. Monthly Rent Row
+                                  _buildSectionHeaderRow(
+                                    'PRICING & DEPOSIT',
+                                    pgs.length,
+                                    t,
+                                  ),
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) => _buildDataCell(
+                                            label: 'Monthly Rent',
+                                            value: CurrencyFormatter.format(
+                                              pg.monthlyRent,
+                                            ),
+                                            isHighlighted: true,
+                                            t: t,
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) => _buildDataCell(
+                                            label: 'Security Deposit',
+                                            value: CurrencyFormatter.format(
+                                              pg.securityDeposit,
+                                            ),
+                                            t: t,
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+
+                                  // 3. Accommodation Specs
+                                  _buildSectionHeaderRow(
+                                    'ROOM & AMENITIES',
+                                    pgs.length,
+                                    t,
+                                  ),
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) => _buildDataCell(
+                                            label: 'Sharing Types',
+                                            value: pg.sharingType,
+                                            t: t,
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) => _buildDataCell(
+                                            label: 'Food Plan',
+                                            value: pg.foodOption,
+                                            t: t,
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) => _buildDataCell(
+                                            label: 'Electricity',
+                                            value: pg.electricityOption,
+                                            t: t,
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) => _buildDataCell(
+                                            label: 'Minimum Stay',
+                                            value: pg.minimumStay,
+                                            t: t,
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+
+                                  // 4. Amenities Checklist
+                                  _buildSectionHeaderRow(
+                                    'ESSENTIALS CHECKLIST',
+                                    pgs.length,
+                                    t,
+                                  ),
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) => _buildChecklistCell(
+                                            'Wi-Fi',
+                                            pg.amenities.contains('Wi-Fi'),
+                                            t,
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) => _buildChecklistCell(
+                                            'Air Conditioning',
+                                            pg.amenities.contains('AC'),
+                                            t,
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) => _buildChecklistCell(
+                                            '24/7 Security & CCTV',
+                                            pg.amenities.contains(
+                                                  '24/7 security',
+                                                ) ||
+                                                pg.amenities.contains('CCTV'),
+                                            t,
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) => _buildChecklistCell(
+                                            'Washing Machine',
+                                            pg.amenities.contains(
+                                              'Washing machine',
+                                            ),
+                                            t,
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+
+                                  // 5. Direct View Action
+                                  TableRow(
+                                    children: pgs
+                                        .map(
+                                          (pg) => _buildActionCell(context, pg),
+                                        )
+                                        .toList(),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
             ),
           ],
         ),
@@ -330,7 +290,58 @@ class PGCompareScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHeaderCell(BuildContext context, PGModel pg, bool isDark) {
+  Widget _buildEmptyState(BuildContext context, AppAppearanceTokens t) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: AppGlassCard(
+          tone: AppGlassCardTone.elevated,
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: t.palette.softBg,
+                  border: Border.all(color: t.palette.softBorder),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.compare_arrows_rounded,
+                  size: 46,
+                  color: t.palette.text,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'No PGs Added to Compare',
+                style: AppTypography.titleMedium(color: t.foreground),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Tap the "Compare" icon on any PG card or details screen to compare up to 3 properties side-by-side.',
+                textAlign: TextAlign.center,
+                style: AppTypography.bodySmall(color: t.fgMuted),
+              ),
+              const SizedBox(height: 20),
+              AppGlassButton(
+                label: 'Explore PGs',
+                isPill: true,
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeaderCell(
+    BuildContext context,
+    PGModel pg,
+    AppAppearanceTokens t,
+  ) {
     return Container(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -339,26 +350,13 @@ class PGCompareScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.marigold.withAlpha(isDark ? 60 : 40),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  pg.type.label.toUpperCase(),
-                  style: AppTypography.monoBadge(
-                    color: isDark ? AppColors.marigold : AppColors.navy,
-                  ).copyWith(fontSize: 8),
-                ),
+              AppStatusChip(
+                label: pg.type.label.toUpperCase(),
+                tone: AppStatusTone.primary,
               ),
               GestureDetector(
                 onTap: () => appState.toggleCompare(pg.id),
-                child: const Icon(
-                  Icons.close_rounded,
-                  size: 18,
-                  color: AppColors.error,
-                ),
+                child: Icon(Icons.close_rounded, size: 18, color: t.danger.fg),
               ),
             ],
           ),
@@ -372,8 +370,8 @@ class PGCompareScreen extends StatelessWidget {
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => Container(
                 height: 75,
-                color: AppColors.cream,
-                child: const Icon(Icons.apartment_rounded),
+                color: t.surfaceSubtle,
+                child: Icon(Icons.apartment_rounded, color: t.fgMuted),
               ),
             ),
           ),
@@ -381,7 +379,7 @@ class PGCompareScreen extends StatelessWidget {
           Text(
             pg.name,
             style: AppTypography.titleSmall(
-              color: isDark ? Colors.white : AppColors.ink,
+              color: t.foreground,
             ).copyWith(fontSize: 12),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -389,7 +387,7 @@ class PGCompareScreen extends StatelessWidget {
           Text(
             pg.locality,
             style: AppTypography.bodySmall(
-              color: isDark ? Colors.white60 : AppColors.inkSoft,
+              color: t.fgMuted,
             ).copyWith(fontSize: 10),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -399,11 +397,13 @@ class PGCompareScreen extends StatelessWidget {
     );
   }
 
-  TableRow _buildSectionHeaderRow(String title, int colCount, bool isDark) {
+  TableRow _buildSectionHeaderRow(
+    String title,
+    int colCount,
+    AppAppearanceTokens t,
+  ) {
     return TableRow(
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : AppColors.cream,
-      ),
+      decoration: BoxDecoration(color: t.surfaceSubtle),
       children: List.generate(
         colCount,
         (i) => Padding(
@@ -411,7 +411,7 @@ class PGCompareScreen extends StatelessWidget {
           child: Text(
             i == 0 ? title : '',
             style: AppTypography.monoBadge(
-              color: isDark ? const Color(0xFF38BDF8) : AppColors.teal,
+              color: t.palette.text,
             ).copyWith(fontSize: 9),
           ),
         ),
@@ -423,7 +423,7 @@ class PGCompareScreen extends StatelessWidget {
     required String label,
     required String value,
     bool isHighlighted = false,
-    required bool isDark,
+    required AppAppearanceTokens t,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -433,7 +433,7 @@ class PGCompareScreen extends StatelessWidget {
           Text(
             label,
             style: AppTypography.monoLabel(
-              color: isDark ? Colors.white38 : AppColors.inkSoft,
+              color: t.fgSubtle,
             ).copyWith(fontSize: 8),
           ),
           const SizedBox(height: 2),
@@ -441,10 +441,10 @@ class PGCompareScreen extends StatelessWidget {
             value,
             style: isHighlighted
                 ? AppTypography.monoPrice(
-                    color: isDark ? const Color(0xFF38BDF8) : AppColors.teal,
+                    color: t.palette.text,
                   ).copyWith(fontSize: 13)
                 : AppTypography.titleSmall(
-                    color: isDark ? Colors.white : AppColors.ink,
+                    color: t.foreground,
                   ).copyWith(fontSize: 11),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -454,7 +454,11 @@ class PGCompareScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildChecklistCell(String feature, bool hasFeature, bool isDark) {
+  Widget _buildChecklistCell(
+    String feature,
+    bool hasFeature,
+    AppAppearanceTokens t,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Row(
@@ -462,9 +466,7 @@ class PGCompareScreen extends StatelessWidget {
           Icon(
             hasFeature ? Icons.check_circle_rounded : Icons.cancel_rounded,
             size: 16,
-            color: hasFeature
-                ? AppColors.teal
-                : (isDark ? Colors.white24 : AppColors.line),
+            color: hasFeature ? t.success.fg : t.fgSubtle,
           ),
           const SizedBox(width: 6),
           Expanded(
@@ -473,9 +475,7 @@ class PGCompareScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: hasFeature ? FontWeight.w600 : FontWeight.normal,
-                color: hasFeature
-                    ? (isDark ? Colors.white : AppColors.ink)
-                    : (isDark ? Colors.white38 : AppColors.inkSoft),
+                color: hasFeature ? t.foreground : t.fgSubtle,
               ),
               overflow: TextOverflow.ellipsis,
             ),
@@ -488,7 +488,10 @@ class PGCompareScreen extends StatelessWidget {
   Widget _buildActionCell(BuildContext context, PGModel pg) {
     return Padding(
       padding: const EdgeInsets.all(8),
-      child: ElevatedButton(
+      child: AppGlassButton(
+        label: 'View Details',
+        isCompact: true,
+        expand: true,
         onPressed: () {
           Navigator.push(
             context,
@@ -497,11 +500,6 @@ class PGCompareScreen extends StatelessWidget {
             ),
           );
         },
-        style: ElevatedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-          textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
-        ),
-        child: const FittedBox(child: Text('View Details')),
       ),
     );
   }

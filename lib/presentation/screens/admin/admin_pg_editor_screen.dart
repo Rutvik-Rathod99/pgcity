@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/data/models/pg_model.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class AdminPGEditorScreen extends StatefulWidget {
   final PGModel? pg;
@@ -177,267 +178,406 @@ class _AdminPGEditorScreenState extends State<AdminPGEditorScreen> {
     widget.appState.adminSavePG(savedPG);
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('PG "${savedPG.name}" saved successfully!'),
-        backgroundColor: AppColors.teal,
-      ),
+      SnackBar(content: Text('PG "${savedPG.name}" saved successfully!')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.pg != null;
-    final isDark = context.isDark;
+    final t = context.tokens;
+    final topInset = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
-      backgroundColor: context.appBg,
-      appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF0F172A) : AppColors.navy,
-        foregroundColor: Colors.white,
-        title: Text(
-          isEditing ? 'Edit PG Listing' : 'Onboard New PG',
-          style: AppTypography.titleMedium(color: Colors.white),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.check_rounded, color: AppColors.marigold),
-            onPressed: _savePG,
-            tooltip: 'Save PG',
-          ),
-        ],
-      ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+      backgroundColor: t.canvasBg,
+      body: AppShellCanvas(
+        child: Column(
           children: [
-            // Basic Information
-            Text(
-              'Property Details',
-              style: AppTypography.titleMedium(
-                color: isDark ? Colors.white : AppColors.ink,
-              ),
-            ),
-            const SizedBox(height: 10),
-
-            _buildLabel('PG Name'),
-            TextFormField(
-              controller: _nameController,
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Sunrise Girls PG',
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            _buildLabel('PG Type'),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: PGType.values.map((t) {
-                return ChoiceChip(
-                  label: Text(t.label),
-                  selected: _type == t,
-                  onSelected: (val) {
-                    if (val) setState(() => _type = t);
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 14),
-
-            _buildLabel('Description'),
-            TextFormField(
-              controller: _descriptionController,
-              maxLines: 3,
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
-              decoration: const InputDecoration(
-                hintText: 'Detailed accommodation summary',
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildLabel('Monthly Rent (₹)'),
-                      TextFormField(
-                        controller: _rentController,
-                        keyboardType: TextInputType.number,
-                        validator: (v) =>
-                            v == null || v.isEmpty ? 'Required' : null,
-                        decoration: const InputDecoration(hintText: '8500'),
-                      ),
-                    ],
+            AppGlassChromeBar(
+              padding: EdgeInsets.fromLTRB(6, topInset + 4, 12, 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.arrow_back_rounded, color: t.foreground),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildLabel('Security Deposit (₹)'),
-                      TextFormField(
-                        controller: _depositController,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(hintText: '10000'),
-                      ),
-                    ],
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      isEditing ? 'Edit PG Listing' : 'Onboard New PG',
+                      style: AppTypography.titleMedium(color: t.foreground),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Location
-            Text('Location & Coordinates', style: AppTypography.titleMedium()),
-            const SizedBox(height: 10),
-
-            _buildLabel('Address'),
-            TextFormField(
-              controller: _addressController,
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
-              decoration: const InputDecoration(hintText: 'Street address'),
-            ),
-            const SizedBox(height: 14),
-
-            _buildLabel('Locality / Area'),
-            TextFormField(
-              controller: _localityController,
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
-              decoration: const InputDecoration(
-                hintText: 'e.g. Navrangpura, Satellite',
+                  AppGlassButton(
+                    label: 'Save',
+                    icon: Icons.check_rounded,
+                    isCompact: true,
+                    isPill: true,
+                    onPressed: _savePG,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 14),
-
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildLabel('Latitude'),
-                      TextFormField(
-                        controller: _latController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: const InputDecoration(hintText: '23.0372'),
-                      ),
-                    ],
+            Expanded(
+              child: Form(
+                key: _formKey,
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    14,
+                    16,
+                    40 + MediaQuery.paddingOf(context).bottom,
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildLabel('Longitude'),
-                      TextFormField(
-                        controller: _lngController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: const InputDecoration(hintText: '72.5531'),
+                  children: [
+                    // Basic Information
+                    AppGlassCard(
+                      padding: EdgeInsets.all(t.cardPad),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Property Details',
+                            style: AppTypography.titleMedium(
+                              color: t.foreground,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _buildLabel('PG Name', t),
+                          TextFormField(
+                            controller: _nameController,
+                            validator: (v) =>
+                                v == null || v.isEmpty ? 'Required' : null,
+                            decoration: const InputDecoration(
+                              hintText: 'e.g. Sunrise Girls PG',
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          _buildLabel('PG Type', t),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: PGType.values.map((pgType) {
+                              final selected = _type == pgType;
+                              return AppGlassControl(
+                                isPill: true,
+                                isSelected: selected,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 7,
+                                ),
+                                onTap: () => setState(() => _type = pgType),
+                                child: Text(
+                                  pgType.label,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: selected
+                                        ? t.palette.text
+                                        : t.fgMuted,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                          const SizedBox(height: 14),
+                          _buildLabel('Description', t),
+                          TextFormField(
+                            controller: _descriptionController,
+                            maxLines: 3,
+                            validator: (v) =>
+                                v == null || v.isEmpty ? 'Required' : null,
+                            decoration: const InputDecoration(
+                              hintText: 'Detailed accommodation summary',
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildLabel('Monthly Rent (₹)', t),
+                                    TextFormField(
+                                      controller: _rentController,
+                                      keyboardType: TextInputType.number,
+                                      validator: (v) => v == null || v.isEmpty
+                                          ? 'Required'
+                                          : null,
+                                      decoration: const InputDecoration(
+                                        hintText: '8500',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildLabel('Security Deposit (₹)', t),
+                                    TextFormField(
+                                      controller: _depositController,
+                                      keyboardType: TextInputType.number,
+                                      decoration: const InputDecoration(
+                                        hintText: '10000',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    SizedBox(height: t.gridGap),
+
+                    // Location
+                    AppGlassCard(
+                      padding: EdgeInsets.all(t.cardPad),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Location & Coordinates',
+                            style: AppTypography.titleMedium(
+                              color: t.foreground,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _buildLabel('Address', t),
+                          TextFormField(
+                            controller: _addressController,
+                            validator: (v) =>
+                                v == null || v.isEmpty ? 'Required' : null,
+                            decoration: const InputDecoration(
+                              hintText: 'Street address',
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          _buildLabel('Locality / Area', t),
+                          TextFormField(
+                            controller: _localityController,
+                            validator: (v) =>
+                                v == null || v.isEmpty ? 'Required' : null,
+                            decoration: const InputDecoration(
+                              hintText: 'e.g. Navrangpura, Satellite',
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildLabel('Latitude', t),
+                                    TextFormField(
+                                      controller: _latController,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      decoration: const InputDecoration(
+                                        hintText: '23.0372',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildLabel('Longitude', t),
+                                    TextFormField(
+                                      controller: _lngController,
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
+                                      decoration: const InputDecoration(
+                                        hintText: '72.5531',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: t.gridGap),
+
+                    // Contact & Status
+                    AppGlassCard(
+                      padding: EdgeInsets.all(t.cardPad),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Contact & Verification',
+                            style: AppTypography.titleMedium(
+                              color: t.foreground,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          _buildLabel('Owner Contact Number (Protected)', t),
+                          TextFormField(
+                            controller: _contactController,
+                            validator: (v) =>
+                                v == null || v.isEmpty ? 'Required' : null,
+                            decoration: const InputDecoration(
+                              hintText: '+91 XXXXX XXXXX',
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SwitchListTile(
+                            title: Text(
+                              'Verified by PGCity Ops',
+                              style: AppTypography.titleSmall(
+                                color: t.foreground,
+                              ),
+                            ),
+                            subtitle: Text(
+                              'Displays verified shield badge to users',
+                              style: AppTypography.bodySmall(color: t.fgMuted),
+                            ),
+                            value: _isVerified,
+                            activeTrackColor: t.palette.solidBg,
+                            onChanged: (val) =>
+                                setState(() => _isVerified = val),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                          const SizedBox(height: 10),
+                          _buildLabel(
+                            'Publishing Status (PRD Section 15.2)',
+                            t,
+                          ),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: PGVerificationStatus.values.map((st) {
+                              final selected = _verificationStatus == st;
+                              return AppGlassControl(
+                                isPill: true,
+                                isSelected: selected,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 7,
+                                ),
+                                onTap: () =>
+                                    setState(() => _verificationStatus = st),
+                                child: Text(
+                                  st.label,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: selected
+                                        ? t.palette.text
+                                        : t.fgMuted,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                          const SizedBox(height: 14),
+                          _buildLabel('Availability Status', t),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: PGAvailability.values.map((av) {
+                              final selected = _availability == av;
+                              return AppGlassControl(
+                                isPill: true,
+                                isSelected: selected,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 7,
+                                ),
+                                onTap: () => setState(() => _availability = av),
+                                child: Text(
+                                  av.label,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: selected
+                                        ? t.palette.text
+                                        : t.fgMuted,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: t.gridGap),
+
+                    // Amenities Multi-Select
+                    AppGlassCard(
+                      padding: EdgeInsets.all(t.cardPad),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Amenities',
+                            style: AppTypography.titleMedium(
+                              color: t.foreground,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: _allAmenityOptions.map((amenity) {
+                              final isSelected = _amenities.contains(amenity);
+                              return AppGlassControl(
+                                isPill: true,
+                                isSelected: isSelected,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 7,
+                                ),
+                                onTap: () {
+                                  setState(() {
+                                    if (isSelected) {
+                                      _amenities.remove(amenity);
+                                    } else {
+                                      _amenities.add(amenity);
+                                    }
+                                  });
+                                },
+                                child: Text(
+                                  amenity,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: isSelected
+                                        ? t.palette.text
+                                        : t.fgMuted,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    AppGlassButton(
+                      label: isEditing ? 'Save Changes' : 'Publish PG to App',
+                      icon: Icons.check_circle_outline_rounded,
+                      expand: true,
+                      onPressed: _savePG,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Contact & Status
-            Text('Contact & Verification', style: AppTypography.titleMedium()),
-            const SizedBox(height: 10),
-
-            _buildLabel('Owner Contact Number (Protected)'),
-            TextFormField(
-              controller: _contactController,
-              validator: (v) => v == null || v.isEmpty ? 'Required' : null,
-              decoration: const InputDecoration(hintText: '+91 XXXXX XXXXX'),
-            ),
-            const SizedBox(height: 14),
-
-            SwitchListTile(
-              title: const Text('Verified by PGCity Ops'),
-              subtitle: const Text(
-                'Displays verified green shield badge to users',
-              ),
-              value: _isVerified,
-              activeTrackColor: AppColors.teal,
-              onChanged: (val) => setState(() => _isVerified = val),
-              contentPadding: EdgeInsets.zero,
-            ),
-            const SizedBox(height: 14),
-
-            _buildLabel('Publishing Status (PRD Section 15.2)'),
-            Wrap(
-              spacing: 8,
-              children: PGVerificationStatus.values.map((st) {
-                return ChoiceChip(
-                  label: Text(st.label),
-                  selected: _verificationStatus == st,
-                  onSelected: (val) {
-                    if (val) setState(() => _verificationStatus = st);
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 14),
-
-            _buildLabel('Availability Status'),
-            Wrap(
-              spacing: 8,
-              children: PGAvailability.values.map((av) {
-                return ChoiceChip(
-                  label: Text(av.label),
-                  selected: _availability == av,
-                  onSelected: (val) {
-                    if (val) setState(() => _availability = av);
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 20),
-
-            // Amenities Multi-Select
-            Text('Amenities', style: AppTypography.titleMedium()),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _allAmenityOptions.map((amenity) {
-                final isSelected = _amenities.contains(amenity);
-                return FilterChip(
-                  label: Text(amenity),
-                  selected: isSelected,
-                  onSelected: (val) {
-                    setState(() {
-                      if (val) {
-                        _amenities.add(amenity);
-                      } else {
-                        _amenities.remove(amenity);
-                      }
-                    });
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 28),
-
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _savePG,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                child: Text(isEditing ? 'Save Changes' : 'Publish PG to App'),
               ),
             ),
           ],
@@ -446,15 +586,10 @@ class _AdminPGEditorScreenState extends State<AdminPGEditorScreen> {
     );
   }
 
-  Widget _buildLabel(String text) {
+  Widget _buildLabel(String text, AppAppearanceTokens t) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(
-        text,
-        style: AppTypography.monoLabel(
-          color: context.isDark ? Colors.white70 : AppColors.inkSoft,
-        ),
-      ),
+      child: Text(text, style: AppTypography.monoLabel(color: t.fgMuted)),
     );
   }
 }

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/core/utils/currency_formatter.dart';
-import 'package:pgcity/data/models/pg_model.dart';
 import 'package:pgcity/data/models/enrollment_model.dart';
+import 'package:pgcity/data/models/pg_model.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 import 'admin_pg_editor_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
@@ -52,39 +53,42 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   }
 
   void _confirmDeletePG(PGModel pg) {
-    final isDark = context.isDark;
+    final t = context.tokens;
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: context.appSurface,
+        backgroundColor: t.surfacePopover,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(t.cardRadius),
+          side: BorderSide(color: t.borderStrong),
+        ),
         title: Text(
           'Delete ${pg.name}?',
-          style: AppTypography.titleMedium(
-            color: isDark ? Colors.white : AppColors.ink,
-          ),
+          style: AppTypography.titleMedium(color: t.foreground),
         ),
         content: Text(
           'This property will be permanently removed from PGCity.',
-          style: TextStyle(color: isDark ? Colors.white70 : AppColors.inkSoft),
+          style: TextStyle(color: t.fgMuted),
         ),
         actions: [
-          TextButton(
+          AppGlassButton(
+            label: 'Cancel',
+            variant: AppButtonVariant.light,
+            tone: AppButtonTone.neutral,
+            isCompact: true,
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
           ),
-          ElevatedButton(
+          AppGlassButton(
+            label: 'Delete',
+            tone: AppButtonTone.danger,
+            isCompact: true,
             onPressed: () {
               Navigator.pop(context);
               widget.appState.adminDeletePG(pg.id);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('${pg.name} deleted'),
-                  backgroundColor: AppColors.error,
-                ),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text('${pg.name} deleted')));
             },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('Delete'),
           ),
         ],
       ),
@@ -93,18 +97,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
 
   void _updateLeadStatus(EnrollmentModel lead, EnrollmentStatus newStatus) {
     final noteController = TextEditingController();
-    final isDark = context.isDark;
+    final t = context.tokens;
 
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: context.appSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: t.surfacePopover,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(t.cardRadius),
+          side: BorderSide(color: t.borderStrong),
+        ),
         title: Text(
           'Update Lead to ${newStatus.label}',
-          style: AppTypography.titleMedium(
-            color: isDark ? Colors.white : AppColors.ink,
-          ),
+          style: AppTypography.titleMedium(color: t.foreground),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -112,14 +117,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           children: [
             Text(
               'Applicant: ${lead.applicantName}\nProperty: ${lead.pgName}\nSharing: ${lead.sharingType}',
-              style: AppTypography.bodySmall(
-                color: isDark ? Colors.white70 : AppColors.inkSoft,
-              ),
+              style: AppTypography.bodySmall(color: t.fgMuted),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: noteController,
-              style: TextStyle(color: isDark ? Colors.white : AppColors.ink),
+              style: TextStyle(color: t.foreground),
               decoration: const InputDecoration(
                 hintText: 'Add an optional note or confirmation code',
               ),
@@ -127,11 +130,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           ],
         ),
         actions: [
-          TextButton(
+          AppGlassButton(
+            label: 'Cancel',
+            variant: AppButtonVariant.light,
+            tone: AppButtonTone.neutral,
+            isCompact: true,
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
           ),
-          ElevatedButton(
+          AppGlassButton(
+            label: 'Confirm Update',
+            isCompact: true,
             onPressed: () {
               Navigator.pop(context);
               widget.appState.adminUpdateEnrollmentStatus(
@@ -142,11 +150,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('Lead status updated to ${newStatus.label}'),
-                  backgroundColor: AppColors.teal,
                 ),
               );
             },
-            child: const Text('Confirm Update'),
           ),
         ],
       ),
@@ -155,10 +161,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
+    final topInset = MediaQuery.paddingOf(context).top;
     final state = widget.appState;
     final allPGs = state.allPGs;
     final enrollments = state.enrollments;
-    final isDark = context.isDark;
 
     // Metrics calculations
     final totalViews = allPGs.fold<int>(0, (sum, pg) => sum + pg.viewsCount);
@@ -169,83 +176,118 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     final totalLikes = allPGs.fold<int>(0, (sum, pg) => sum + pg.likesCount);
 
     return Scaffold(
-      backgroundColor: context.appBg,
-      appBar: AppBar(
-        backgroundColor: isDark ? const Color(0xFF0F172A) : AppColors.navy,
-        foregroundColor: Colors.white,
-        title: Row(
+      backgroundColor: t.canvasBg,
+      body: AppShellCanvas(
+        child: Column(
           children: [
-            const Icon(
-              Icons.admin_panel_settings_rounded,
-              color: AppColors.marigold,
-              size: 20,
+            AppGlassChromeBar(
+              padding: EdgeInsets.fromLTRB(6, topInset + 4, 10, 0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      if (Navigator.canPop(context))
+                        IconButton(
+                          icon: Icon(
+                            Icons.arrow_back_rounded,
+                            color: t.foreground,
+                          ),
+                          onPressed: () => Navigator.pop(context),
+                        )
+                      else
+                        const SizedBox(width: 10),
+                      Icon(
+                        Icons.admin_panel_settings_rounded,
+                        color: t.palette.text,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'PGCity Admin Console',
+                          style: AppTypography.titleMedium(color: t.foreground),
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          Icons.add_circle_rounded,
+                          color: t.palette.text,
+                          size: 24,
+                        ),
+                        tooltip: 'Onboard New PG',
+                        onPressed: _openAddPG,
+                      ),
+                    ],
+                  ),
+                  TabBar(
+                    controller: _tabController,
+                    indicatorColor: t.palette.solidBg,
+                    indicatorWeight: 2.5,
+                    dividerColor: t.hairline,
+                    labelColor: t.palette.text,
+                    unselectedLabelColor: t.fgMuted,
+                    tabs: [
+                      Tab(text: 'Properties (${allPGs.length})'),
+                      Tab(text: 'Enrollment Leads (${enrollments.length})'),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(width: 8),
-            Text(
-              'PGCity Admin Console',
-              style: AppTypography.titleMedium(color: Colors.white),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.add_circle_rounded,
-              color: AppColors.marigold,
-              size: 24,
-            ),
-            tooltip: 'Onboard New PG',
-            onPressed: _openAddPG,
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: AppColors.marigold,
-          labelColor: AppColors.marigold,
-          unselectedLabelColor: Colors.white70,
-          tabs: [
-            Tab(text: 'Properties (${allPGs.length})'),
-            Tab(text: 'Enrollment Leads (${enrollments.length})'),
-          ],
-        ),
-      ),
-      body: Column(
-        children: [
-          // KPI Metric Bar (PRD Section 20.1)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            color: isDark ? const Color(0xFF1E293B) : AppColors.navy2,
-            child: Row(
-              children: [
-                Expanded(child: _buildKpiItem('Total PGs', '${allPGs.length}')),
-                Expanded(child: _buildKpiItem('Total Views', '$totalViews')),
-                Expanded(
-                  child: _buildKpiItem('Contact Unlocks', '$totalUnlocks'),
+
+            // KPI Metric Bar (PRD Section 20.1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: AppGlassCard(
+                tone: AppGlassCardTone.accent,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 12,
                 ),
-                Expanded(child: _buildKpiItem('Total Likes', '$totalLikes')),
-              ],
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _buildKpiItem('Total PGs', '${allPGs.length}', t),
+                    ),
+                    Expanded(
+                      child: _buildKpiItem('Total Views', '$totalViews', t),
+                    ),
+                    Expanded(
+                      child: _buildKpiItem(
+                        'Contact Unlocks',
+                        '$totalUnlocks',
+                        t,
+                      ),
+                    ),
+                    Expanded(
+                      child: _buildKpiItem('Total Likes', '$totalLikes', t),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
 
-          // Tabs Body
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                // Tab 1: PGs Management
-                _buildPGsList(allPGs, isDark),
+            // Tabs Body
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  // Tab 1: PGs Management
+                  _buildPGsList(allPGs, t),
 
-                // Tab 2: Leads Management
-                _buildLeadsList(enrollments, isDark),
-              ],
+                  // Tab 2: Leads Management
+                  _buildLeadsList(enrollments, t),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildKpiItem(String label, String value) {
+  Widget _buildKpiItem(String label, String value, AppAppearanceTokens t) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -254,7 +296,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           child: Text(
             value,
             style: AppTypography.displaySmall(
-              color: AppColors.marigold,
+              color: t.palette.text,
             ).copyWith(fontSize: 16),
           ),
         ),
@@ -264,7 +306,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
           child: Text(
             label,
             style: AppTypography.monoLabel(
-              color: Colors.white70,
+              color: t.fgMuted,
             ).copyWith(fontSize: 9),
           ),
         ),
@@ -272,21 +314,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     );
   }
 
-  Widget _buildPGsList(List<PGModel> pgs, bool isDark) {
+  Widget _buildPGsList(List<PGModel> pgs, AppAppearanceTokens t) {
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        12,
+        16,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: pgs.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => SizedBox(height: t.gridGap),
       itemBuilder: (context, index) {
         final pg = pgs[index];
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: context.appSurface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: context.appBorder),
-            boxShadow: const [AppColors.softShadow],
-          ),
+        return AppGlassCard(
+          padding: EdgeInsets.all(t.cardPad),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -302,10 +343,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                       errorBuilder: (_, _, _) => Container(
                         width: 60,
                         height: 60,
-                        color: isDark
-                            ? const Color(0xFF334155)
-                            : AppColors.cream,
-                        child: const Icon(Icons.apartment_rounded),
+                        color: t.surfaceSubtle,
+                        child: Icon(Icons.apartment_rounded, color: t.fgMuted),
                       ),
                     ),
                   ),
@@ -320,63 +359,39 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                               child: Text(
                                 pg.name,
                                 style: AppTypography.titleMedium(
-                                  color: isDark ? Colors.white : AppColors.ink,
+                                  color: t.foreground,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             if (pg.isVerified)
-                              const Icon(
+                              Icon(
                                 Icons.verified_rounded,
                                 size: 16,
-                                color: AppColors.teal,
+                                color: t.success.fg,
                               ),
                           ],
                         ),
                         Text(
                           '${pg.type.label} · ${pg.locality}',
-                          style: AppTypography.bodySmall(
-                            color: isDark ? Colors.white60 : AppColors.inkSoft,
-                          ),
+                          style: AppTypography.bodySmall(color: t.fgMuted),
                         ),
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    pg.verificationStatus ==
-                                        PGVerificationStatus.published
-                                    ? (isDark
-                                          ? const Color(0xFF0F3934)
-                                          : AppColors.tealLight)
-                                    : (isDark
-                                          ? const Color(0xFF422006)
-                                          : AppColors.warningLight),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                pg.verificationStatus.label.toUpperCase(),
-                                style: AppTypography.monoBadge(
-                                  color:
-                                      pg.verificationStatus ==
-                                          PGVerificationStatus.published
-                                      ? AppColors.teal
-                                      : AppColors.warning,
-                                ).copyWith(fontSize: 8),
-                              ),
+                            AppStatusChip(
+                              label: pg.verificationStatus.label.toUpperCase(),
+                              tone:
+                                  pg.verificationStatus ==
+                                      PGVerificationStatus.published
+                                  ? AppStatusTone.success
+                                  : AppStatusTone.warning,
                             ),
                             const SizedBox(width: 8),
                             Text(
                               CurrencyFormatter.format(pg.monthlyRent),
                               style: AppTypography.monoPrice(
-                                color: isDark
-                                    ? const Color(0xFF38BDF8)
-                                    : AppColors.teal,
+                                color: t.palette.text,
                               ).copyWith(fontSize: 12),
                             ),
                           ],
@@ -387,14 +402,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 ],
               ),
               const SizedBox(height: 10),
-              Divider(color: context.appBorder),
+              Divider(color: t.hairline),
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       '👁 ${pg.viewsCount} · 📞 ${pg.contactUnlocksCount} · 📝 ${pg.enrollmentsCount} leads',
                       style: AppTypography.monoBadge(
-                        color: isDark ? Colors.white60 : AppColors.inkSoft,
+                        color: t.fgMuted,
                       ).copyWith(fontSize: 10),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -404,7 +419,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                     icon: Icon(
                       Icons.edit_outlined,
                       size: 18,
-                      color: isDark ? Colors.white : AppColors.navy,
+                      color: t.foreground,
                     ),
                     tooltip: 'Edit Listing',
                     padding: EdgeInsets.zero,
@@ -413,10 +428,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                   ),
                   const SizedBox(width: 12),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline_rounded,
                       size: 18,
-                      color: AppColors.error,
+                      color: t.danger.fg,
                     ),
                     tooltip: 'Delete Listing',
                     padding: EdgeInsets.zero,
@@ -432,32 +447,29 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     );
   }
 
-  Widget _buildLeadsList(List<EnrollmentModel> leads, bool isDark) {
+  Widget _buildLeadsList(List<EnrollmentModel> leads, AppAppearanceTokens t) {
     if (leads.isEmpty) {
       return Center(
         child: Text(
           'No enrollment leads received yet.',
-          style: AppTypography.bodyMedium(
-            color: isDark ? Colors.white60 : AppColors.inkSoft,
-          ),
+          style: AppTypography.bodyMedium(color: t.fgMuted),
         ),
       );
     }
 
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        12,
+        16,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
       itemCount: leads.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => SizedBox(height: t.gridGap),
       itemBuilder: (context, index) {
         final lead = leads[index];
-        return Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: context.appSurface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: context.appBorder),
-            boxShadow: const [AppColors.softShadow],
-          ),
+        return AppGlassCard(
+          padding: EdgeInsets.all(t.cardPad),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -470,34 +482,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                       children: [
                         Text(
                           lead.applicantName,
-                          style: AppTypography.titleMedium(
-                            color: isDark ? Colors.white : AppColors.ink,
-                          ),
+                          style: AppTypography.titleMedium(color: t.foreground),
                         ),
                         Text(
                           '${lead.applicantPhone} · ${lead.applicantEmail}',
-                          style: AppTypography.bodySmall(
-                            color: isDark ? Colors.white60 : AppColors.inkSoft,
-                          ),
+                          style: AppTypography.bodySmall(color: t.fgMuted),
                         ),
                       ],
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _getStatusBg(lead.status, isDark),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      lead.status.label,
-                      style: AppTypography.monoBadge(
-                        color: _getStatusFg(lead.status),
-                      ),
-                    ),
+                  const SizedBox(width: 8),
+                  AppStatusChip(
+                    label: lead.status.label,
+                    tone: _statusTone(lead.status),
                   ),
                 ],
               ),
@@ -505,25 +502,22 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF0F172A) : AppColors.cream,
-                  borderRadius: BorderRadius.circular(8),
+                  color: t.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(t.controlRadius),
+                  border: Border.all(color: t.hairline),
                 ),
                 child: Column(
                   children: [
-                    _buildLeadDetailRow('Property', lead.pgName, isDark),
-                    _buildLeadDetailRow(
-                      'Sharing Type',
-                      lead.sharingType,
-                      isDark,
-                    ),
+                    _buildLeadDetailRow('Property', lead.pgName, t),
+                    _buildLeadDetailRow('Sharing Type', lead.sharingType, t),
                     _buildLeadDetailRow(
                       'Move-in Date',
                       DateFormat('dd MMM yyyy').format(lead.moveInDate),
-                      isDark,
+                      t,
                     ),
-                    _buildLeadDetailRow('Occupation', lead.occupation, isDark),
+                    _buildLeadDetailRow('Occupation', lead.occupation, t),
                     if (lead.message.isNotEmpty)
-                      _buildLeadDetailRow('Message', lead.message, isDark),
+                      _buildLeadDetailRow('Message', lead.message, t),
                   ],
                 ),
               ),
@@ -532,32 +526,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  OutlinedButton(
+                  AppGlassButton(
+                    label: 'Reject Lead',
+                    variant: AppButtonVariant.bordered,
+                    tone: AppButtonTone.danger,
+                    isCompact: true,
                     onPressed: () =>
                         _updateLeadStatus(lead, EnrollmentStatus.rejected),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.error,
-                      side: const BorderSide(color: AppColors.error),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                    ),
-                    child: const Text('Reject Lead'),
                   ),
                   const SizedBox(width: 8),
-                  ElevatedButton(
+                  AppGlassButton(
+                    label: 'Accept Lead',
+                    tone: AppButtonTone.success,
+                    isCompact: true,
                     onPressed: () =>
                         _updateLeadStatus(lead, EnrollmentStatus.accepted),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.teal,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                    ),
-                    child: const Text('Accept Lead'),
                   ),
                 ],
               ),
@@ -568,27 +551,24 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     );
   }
 
-  Widget _buildLeadDetailRow(String label, String value, bool isDark) {
+  Widget _buildLeadDetailRow(
+    String label,
+    String value,
+    AppAppearanceTokens t,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: AppTypography.bodySmall(
-              color: isDark ? Colors.white60 : AppColors.inkSoft,
-            ),
-          ),
+          Text(label, style: AppTypography.bodySmall(color: t.fgMuted)),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: AppTypography.titleSmall(
-                color: isDark ? Colors.white : AppColors.ink,
-              ),
+              style: AppTypography.titleSmall(color: t.foreground),
               overflow: TextOverflow.ellipsis,
               maxLines: 2,
             ),
@@ -598,30 +578,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
     );
   }
 
-  Color _getStatusBg(EnrollmentStatus status, bool isDark) {
+  AppStatusTone _statusTone(EnrollmentStatus status) {
     switch (status) {
       case EnrollmentStatus.underReview:
-        return AppColors.marigold;
+        return AppStatusTone.warning;
       case EnrollmentStatus.accepted:
-        return AppColors.teal;
+        return AppStatusTone.success;
       case EnrollmentStatus.rejected:
       case EnrollmentStatus.cancelled:
-        return AppColors.error;
+        return AppStatusTone.danger;
       case EnrollmentStatus.submitted:
-        return isDark ? const Color(0xFF0F3934) : AppColors.tealLight;
-    }
-  }
-
-  Color _getStatusFg(EnrollmentStatus status) {
-    switch (status) {
-      case EnrollmentStatus.underReview:
-        return AppColors.navy;
-      case EnrollmentStatus.accepted:
-      case EnrollmentStatus.rejected:
-      case EnrollmentStatus.cancelled:
-        return Colors.white;
-      case EnrollmentStatus.submitted:
-        return AppColors.teal;
+        return AppStatusTone.info;
     }
   }
 }

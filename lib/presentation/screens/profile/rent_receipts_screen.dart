@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/core/utils/currency_formatter.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class RentReceiptsScreen extends StatelessWidget {
   final AppState appState;
@@ -12,309 +13,295 @@ class RentReceiptsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
+    final topInset = MediaQuery.paddingOf(context).top;
     final receipts = appState.rentReceipts;
 
     return Scaffold(
-      backgroundColor: context.appBg,
-      appBar: AppBar(
-        backgroundColor: context.appBg,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: isDark ? Colors.white : AppColors.ink,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Rental Agreement & Receipts',
-          style: AppTypography.titleMedium(
-            color: isDark ? Colors.white : AppColors.ink,
-          ),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 30),
-        children: [
-          // 1. Digital Rental Agreement Card
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : AppColors.paper,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: context.appBorder),
-              boxShadow: const [AppColors.softShadow],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: AppColors.teal.withAlpha(40),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Icon(
-                            Icons.verified_user_rounded,
-                            color: AppColors.teal,
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Active Tenancy Agreement',
-                              style: AppTypography.titleSmall(
-                                color: isDark ? Colors.white : AppColors.ink,
-                              ),
-                            ),
-                            Text(
-                              'Valid through May 2027 (11-Month Lock-in)',
-                              style: AppTypography.bodySmall(
-                                color: isDark
-                                    ? Colors.white60
-                                    : AppColors.inkSoft,
-                              ).copyWith(fontSize: 10),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.teal,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: const Text(
-                        'ACTIVE',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 8,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                Divider(color: context.appBorder),
-                const SizedBox(height: 8),
-
-                _buildAgreementRow(
-                  'Property',
-                  'Sunrise Luxury PG for Girls, Navrangpura',
-                  isDark,
-                ),
-                _buildAgreementRow('Monthly Rent', '₹8,500 / month', isDark),
-                _buildAgreementRow(
-                  'Security Deposit',
-                  '₹10,000 (Refundable in Escrow)',
-                  isDark,
-                ),
-                _buildAgreementRow(
-                  'Notice Period',
-                  '30 Days Mandatory',
-                  isDark,
-                ),
-                _buildAgreementRow(
-                  'Digital Signature',
-                  'Verified by PGCity Operations',
-                  isDark,
-                ),
-                const SizedBox(height: 12),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Downloading digital rental agreement PDF...',
-                          ),
-                          backgroundColor: AppColors.teal,
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.download_rounded, size: 16),
-                    label: const Text('Download Signed Agreement PDF'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // 2. Receipts List Header
-          Text(
-            'Payment & Invoice History',
-            style: AppTypography.titleMedium(
-              color: isDark ? Colors.white : AppColors.ink,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Official tax and rent receipts for HRA tax exemption claims.',
-            style: AppTypography.bodySmall(
-              color: isDark ? Colors.white60 : AppColors.inkSoft,
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Receipts cards
-          for (final r in receipts)
-            Container(
-              padding: const EdgeInsets.all(14),
-              margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(
-                color: context.appSurface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: context.appBorder),
-                boxShadow: const [AppColors.softShadow],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: t.canvasBg,
+      body: AppShellCanvas(
+        child: Column(
+          children: [
+            AppGlassChromeBar(
+              padding: EdgeInsets.fromLTRB(6, topInset + 4, 16, 8),
+              child: Row(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            r.monthYear,
-                            style: AppTypography.titleMedium(
-                              color: isDark ? Colors.white : AppColors.ink,
-                            ),
-                          ),
-                          Text(
-                            'Invoice: ${r.invoiceId} · ${DateFormat('dd MMM yyyy').format(r.paidDate)}',
-                            style: AppTypography.monoLabel(
-                              color: isDark
-                                  ? Colors.white60
-                                  : AppColors.inkSoft,
-                            ).copyWith(fontSize: 10),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.tealLight,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          'PAID',
-                          style: AppTypography.monoBadge(color: AppColors.teal),
-                        ),
-                      ),
-                    ],
+                  IconButton(
+                    icon: Icon(Icons.arrow_back_rounded, color: t.foreground),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                  const SizedBox(height: 10),
-
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF0F172A) : AppColors.cream,
-                      borderRadius: BorderRadius.circular(8),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      'Rental Agreement & Receipts',
+                      style: AppTypography.titleMedium(color: t.foreground),
                     ),
-                    child: Column(
-                      children: [
-                        _buildInvoiceDetailRow(
-                          'Base Rent',
-                          CurrencyFormatter.format(r.amount),
-                          isDark,
-                        ),
-                        _buildInvoiceDetailRow(
-                          'Electricity (AC Units)',
-                          CurrencyFormatter.format(r.electricityCharges),
-                          isDark,
-                        ),
-                        _buildInvoiceDetailRow(
-                          'Maintenance & Wi-Fi',
-                          CurrencyFormatter.format(r.maintenanceCharges),
-                          isDark,
-                        ),
-                        const Divider(),
-                        _buildInvoiceDetailRow(
-                          'Total Paid',
-                          CurrencyFormatter.format(r.totalPaid),
-                          isDark,
-                          isBold: true,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Ref: ${r.transactionReference}',
-                        style: AppTypography.monoBadge(
-                          color: isDark ? Colors.white38 : AppColors.inkSoft,
-                        ).copyWith(fontSize: 9),
-                      ),
-                      TextButton.icon(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Downloading rent invoice ${r.invoiceId} for HRA claim.',
-                              ),
-                              backgroundColor: AppColors.teal,
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.receipt_long_rounded, size: 14),
-                        label: const Text(
-                          'Download Receipt',
-                          style: TextStyle(fontSize: 11),
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
             ),
-        ],
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  12,
+                  16,
+                  30 + MediaQuery.paddingOf(context).bottom,
+                ),
+                children: [
+                  // 1. Digital Rental Agreement Card
+                  AppGlassCard(
+                    tone: AppGlassCardTone.elevated,
+                    padding: EdgeInsets.all(t.cardPad),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: t.success.bg,
+                                      border: Border.all(
+                                        color: t.success.border,
+                                      ),
+                                      borderRadius: BorderRadius.circular(
+                                        t.controlRadius,
+                                      ),
+                                    ),
+                                    child: Icon(
+                                      Icons.verified_user_rounded,
+                                      color: t.success.fg,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Active Tenancy Agreement',
+                                          style: AppTypography.titleSmall(
+                                            color: t.foreground,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Valid through May 2027 (11-Month Lock-in)',
+                                          style: AppTypography.bodySmall(
+                                            color: t.fgMuted,
+                                          ).copyWith(fontSize: 10),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const AppStatusChip(
+                              label: 'ACTIVE',
+                              tone: AppStatusTone.success,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Divider(color: t.hairline),
+                        const SizedBox(height: 8),
+
+                        _buildAgreementRow(
+                          'Property',
+                          'Sunrise Luxury PG for Girls, Navrangpura',
+                          t,
+                        ),
+                        _buildAgreementRow('Monthly Rent', '₹8,500 / month', t),
+                        _buildAgreementRow(
+                          'Security Deposit',
+                          '₹10,000 (Refundable in Escrow)',
+                          t,
+                        ),
+                        _buildAgreementRow(
+                          'Notice Period',
+                          '30 Days Mandatory',
+                          t,
+                        ),
+                        _buildAgreementRow(
+                          'Digital Signature',
+                          'Verified by PGCity Operations',
+                          t,
+                        ),
+                        const SizedBox(height: 14),
+
+                        AppGlassButton(
+                          label: 'Download Signed Agreement PDF',
+                          icon: Icons.download_rounded,
+                          variant: AppButtonVariant.bordered,
+                          expand: true,
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Downloading digital rental agreement PDF...',
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // 2. Receipts List Header
+                  Text(
+                    'Payment & Invoice History',
+                    style: AppTypography.titleMedium(color: t.foreground),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Official tax and rent receipts for HRA tax exemption claims.',
+                    style: AppTypography.bodySmall(color: t.fgMuted),
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Receipts cards
+                  for (final r in receipts)
+                    AppGlassCard(
+                      padding: EdgeInsets.all(t.cardPad),
+                      margin: EdgeInsets.only(bottom: t.gridGap),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      r.monthYear,
+                                      style: AppTypography.titleMedium(
+                                        color: t.foreground,
+                                      ),
+                                    ),
+                                    Text(
+                                      'Invoice: ${r.invoiceId} · ${DateFormat('dd MMM yyyy').format(r.paidDate)}',
+                                      style: AppTypography.monoLabel(
+                                        color: t.fgMuted,
+                                      ).copyWith(fontSize: 10),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const AppStatusChip(
+                                label: 'PAID',
+                                tone: AppStatusTone.success,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: t.surfaceSubtle,
+                              borderRadius: BorderRadius.circular(
+                                t.controlRadius,
+                              ),
+                              border: Border.all(color: t.hairline),
+                            ),
+                            child: Column(
+                              children: [
+                                _buildInvoiceDetailRow(
+                                  'Base Rent',
+                                  CurrencyFormatter.format(r.amount),
+                                  t,
+                                ),
+                                _buildInvoiceDetailRow(
+                                  'Electricity (AC Units)',
+                                  CurrencyFormatter.format(
+                                    r.electricityCharges,
+                                  ),
+                                  t,
+                                ),
+                                _buildInvoiceDetailRow(
+                                  'Maintenance & Wi-Fi',
+                                  CurrencyFormatter.format(
+                                    r.maintenanceCharges,
+                                  ),
+                                  t,
+                                ),
+                                Divider(color: t.hairline),
+                                _buildInvoiceDetailRow(
+                                  'Total Paid',
+                                  CurrencyFormatter.format(r.totalPaid),
+                                  t,
+                                  isBold: true,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Ref: ${r.transactionReference}',
+                                style: AppTypography.monoBadge(
+                                  color: t.fgSubtle,
+                                ).copyWith(fontSize: 9),
+                              ),
+                              AppGlassButton(
+                                label: 'Download Receipt',
+                                icon: Icons.receipt_long_rounded,
+                                variant: AppButtonVariant.light,
+                                isCompact: true,
+                                onPressed: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'Downloading rent invoice ${r.invoiceId} for HRA claim.',
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildAgreementRow(String label, String value, bool isDark) {
+  Widget _buildAgreementRow(String label, String value, AppAppearanceTokens t) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: AppTypography.bodySmall(
-              color: isDark ? Colors.white60 : AppColors.inkSoft,
+          Text(label, style: AppTypography.bodySmall(color: t.fgMuted)),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppTypography.titleSmall(
+                color: t.foreground,
+              ).copyWith(fontSize: 11),
             ),
-          ),
-          Text(
-            value,
-            style: AppTypography.titleSmall(
-              color: isDark ? Colors.white : AppColors.ink,
-            ).copyWith(fontSize: 11),
           ),
         ],
       ),
@@ -324,7 +311,7 @@ class RentReceiptsScreen extends StatelessWidget {
   Widget _buildInvoiceDetailRow(
     String label,
     String value,
-    bool isDark, {
+    AppAppearanceTokens t, {
     bool isBold = false,
   }) {
     return Padding(
@@ -337,7 +324,7 @@ class RentReceiptsScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              color: isDark ? Colors.white70 : AppColors.ink,
+              color: t.fgMuted,
             ),
           ),
           Text(
@@ -345,9 +332,7 @@ class RentReceiptsScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-              color: isBold
-                  ? (isDark ? const Color(0xFF38BDF8) : AppColors.teal)
-                  : (isDark ? Colors.white : AppColors.ink),
+              color: isBold ? t.palette.text : t.foreground,
             ),
           ),
         ],

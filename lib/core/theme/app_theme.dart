@@ -1,264 +1,152 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../constants/app_colors.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import '../constants/app_typography.dart';
 
 class AppTheme {
-  static TextTheme _getTextTheme(
-    AppFontFamily font,
-    Color textColor,
-    Color subtextColor,
-  ) {
-    TextTheme baseTheme;
-    switch (font) {
-      case AppFontFamily.sfPro:
-        baseTheme = GoogleFonts.manropeTextTheme();
-        break;
-      case AppFontFamily.ubuntu:
-        baseTheme = GoogleFonts.ubuntuTextTheme();
-        break;
-      case AppFontFamily.dmSans:
-        baseTheme = GoogleFonts.dmSansTextTheme();
-        break;
-      case AppFontFamily.montserrat:
-        baseTheme = GoogleFonts.montserratTextTheme();
-        break;
-      case AppFontFamily.nunito:
-        baseTheme = GoogleFonts.nunitoTextTheme();
-        break;
-      case AppFontFamily.firaSans:
-        baseTheme = GoogleFonts.firaSansTextTheme();
-        break;
-      case AppFontFamily.jetBrainsMono:
-        baseTheme = GoogleFonts.jetBrainsMonoTextTheme();
-        break;
-      case AppFontFamily.outfit:
-        baseTheme = GoogleFonts.outfitTextTheme();
-        break;
-      case AppFontFamily.plusJakartaSans:
-        baseTheme = GoogleFonts.plusJakartaSansTextTheme();
-        break;
-      case AppFontFamily.roboto:
-        baseTheme = GoogleFonts.robotoTextTheme();
-        break;
-      case AppFontFamily.poppins:
-        baseTheme = GoogleFonts.poppinsTextTheme();
-        break;
-      case AppFontFamily.inter:
-        baseTheme = GoogleFonts.interTextTheme();
-        break;
-    }
-
-    return baseTheme.apply(bodyColor: textColor, displayColor: textColor);
-  }
-
-  static ThemeData lightTheme([AppFontFamily font = AppFontFamily.inter]) {
-    return ThemeData(
-      useMaterial3: true,
+  static ThemeData lightTheme([
+    AppFontFamily font = AppFontFamily.plusJakartaSans,
+    AppAppearanceTokens? tokens,
+  ]) {
+    final resolved =
+        tokens ??
+        AppAppearanceTokens.resolve(
+          isDark: false,
+          colorTheme: AppAppearanceDefaults.colorTheme,
+          surfaceStyle: AppAppearanceDefaults.surfaceStyle,
+          glassTransparency: AppAppearanceDefaults.defaultGlassTransparency,
+          fontSize: AppAppearanceDefaults.fontSize,
+          density: AppAppearanceDefaults.density,
+          cornerRadius: AppAppearanceDefaults.cornerRadius,
+        );
+    return _buildTheme(
       brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColors.cream,
-      colorScheme: const ColorScheme(
-        brightness: Brightness.light,
-        primary: AppColors.navy,
-        onPrimary: AppColors.paper,
-        secondary: AppColors.marigold,
-        onSecondary: AppColors.navy,
-        tertiary: AppColors.teal,
-        onTertiary: Colors.white,
-        error: AppColors.error,
-        onError: Colors.white,
-        surface: AppColors.paper,
-        onSurface: AppColors.ink,
-        surfaceContainerHighest: AppColors.cream,
-      ),
-      textTheme: _getTextTheme(font, AppColors.ink, AppColors.inkSoft),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.cream,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        iconTheme: IconThemeData(color: AppColors.ink),
-      ),
-      cardTheme: CardThemeData(
-        color: AppColors.paper,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.line, width: 1),
-        ),
-      ),
-      chipTheme: ChipThemeData(
-        backgroundColor: AppColors.paper,
-        disabledColor: AppColors.line,
-        selectedColor: AppColors.navy,
-        secondarySelectedColor: AppColors.navy,
-        checkmarkColor: Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: AppColors.line, width: 1),
-        ),
-        labelStyle: const TextStyle(
-          color: AppColors.inkSoft,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-        ),
-        secondaryLabelStyle: const TextStyle(
-          color: Colors.white,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AppColors.paper,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.line, width: 1),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.line, width: 1),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.navy, width: 1.5),
-        ),
-        hintStyle: const TextStyle(color: AppColors.inkSoft, fontSize: 13),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.marigold,
-          foregroundColor: AppColors.navy,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.navy,
-          side: const BorderSide(color: AppColors.navy, width: 1.5),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-        ),
-      ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.paper,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-      ),
-      dividerTheme: const DividerThemeData(
-        color: AppColors.line,
-        thickness: 1,
-        space: 1,
-      ),
+      font: font,
+      tokens: resolved,
     );
   }
 
-  static ThemeData darkTheme([AppFontFamily font = AppFontFamily.inter]) {
-    const darkBg = Color(0xFF0F172A); // Deep Navy slate
-    const darkSurface = Color(0xFF1E293B); // Dark slate surface
-    const darkBorder = Color(0xFF334155);
-    const textBright = Color(0xFFF8FAFC);
-    const textMuted = Color(0xFF94A3B8);
+  static ThemeData darkTheme([
+    AppFontFamily font = AppFontFamily.plusJakartaSans,
+    AppAppearanceTokens? tokens,
+  ]) {
+    final resolved =
+        tokens ??
+        AppAppearanceTokens.resolve(
+          isDark: true,
+          colorTheme: AppAppearanceDefaults.colorTheme,
+          surfaceStyle: AppAppearanceDefaults.surfaceStyle,
+          glassTransparency: AppAppearanceDefaults.defaultGlassTransparency,
+          fontSize: AppAppearanceDefaults.fontSize,
+          density: AppAppearanceDefaults.density,
+          cornerRadius: AppAppearanceDefaults.cornerRadius,
+        );
+    return _buildTheme(
+      brightness: Brightness.dark,
+      font: font,
+      tokens: resolved,
+    );
+  }
+
+  static ThemeData _buildTheme({
+    required Brightness brightness,
+    required AppFontFamily font,
+    required AppAppearanceTokens tokens,
+  }) {
+    final isDark = brightness == Brightness.dark;
+    final palette = tokens.palette;
+    final cardSurface = tokens.isGlass
+        ? (isDark ? const Color(0xFF14161B) : Colors.white)
+        : tokens.surface;
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: darkBg,
-      colorScheme: const ColorScheme(
-        brightness: Brightness.dark,
-        primary: AppColors.marigold,
-        onPrimary: AppColors.navy,
-        secondary: Color(0xFF38BDF8),
-        onSecondary: Colors.black,
-        tertiary: Color(0xFF34D399),
-        onTertiary: Colors.black,
-        error: Color(0xFFF87171),
-        onError: Colors.black,
-        surface: darkSurface,
-        onSurface: textBright,
-        surfaceContainerHighest: Color(0xFF111827),
+      brightness: brightness,
+      scaffoldBackgroundColor: tokens.canvasBg,
+      colorScheme: ColorScheme(
+        brightness: brightness,
+        primary: palette.solidBg,
+        onPrimary: palette.solidText,
+        secondary: tokens.colorTheme.accent,
+        onSecondary: isDark ? const Color(0xFF04152B) : Colors.white,
+        tertiary: tokens.colorTheme.primary,
+        onTertiary: Colors.white,
+        error: tokens.danger.fg,
+        onError: isDark ? Colors.black : Colors.white,
+        surface: cardSurface,
+        onSurface: tokens.foreground,
+        surfaceContainerHighest: tokens.surfaceSubtle,
       ),
-      textTheme: _getTextTheme(font, textBright, textMuted),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: darkBg,
+      textTheme: AppTypography.textThemeFor(
+        font,
+        tokens.foreground,
+        tokens.fgMuted,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        foregroundColor: tokens.foreground,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        iconTheme: IconThemeData(color: textBright),
+        iconTheme: IconThemeData(color: tokens.foreground),
       ),
       cardTheme: CardThemeData(
-        color: darkSurface,
+        color: tokens.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: darkBorder, width: 1),
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+          side: BorderSide(color: tokens.border, width: 1),
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: darkSurface,
-        disabledColor: darkBorder,
-        selectedColor: AppColors.marigold,
-        secondarySelectedColor: AppColors.marigold,
-        checkmarkColor: AppColors.navy,
+        backgroundColor: tokens.surfaceControl,
+        disabledColor: tokens.hairline,
+        selectedColor: palette.solidBg,
+        secondarySelectedColor: palette.solidBg,
+        checkmarkColor: palette.solidText,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: darkBorder, width: 1),
+          borderRadius: BorderRadius.circular(999),
+          side: BorderSide(color: tokens.borderStrong, width: 1),
         ),
-        labelStyle: const TextStyle(
-          color: textMuted,
+        labelStyle: TextStyle(
+          color: tokens.fgMuted,
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
-        secondaryLabelStyle: const TextStyle(
-          color: AppColors.navy,
+        secondaryLabelStyle: TextStyle(
+          color: palette.solidText,
           fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: darkSurface,
+        fillColor: tokens.surfaceControl,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 12,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: darkBorder, width: 1),
+          borderRadius: BorderRadius.circular(tokens.controlRadius),
+          borderSide: BorderSide(color: tokens.borderStrong, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: darkBorder, width: 1),
+          borderRadius: BorderRadius.circular(tokens.controlRadius),
+          borderSide: BorderSide(color: tokens.borderStrong, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppColors.marigold, width: 1.5),
+          borderRadius: BorderRadius.circular(tokens.controlRadius),
+          borderSide: BorderSide(color: palette.solidBg, width: 1.5),
         ),
-        hintStyle: const TextStyle(color: textMuted, fontSize: 13),
+        hintStyle: TextStyle(color: tokens.fgMuted, fontSize: 13),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.marigold,
-          foregroundColor: AppColors.navy,
+          backgroundColor: palette.solidBg,
+          foregroundColor: palette.solidText,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(tokens.controlRadius),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
@@ -266,24 +154,59 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.marigold,
-          side: const BorderSide(color: AppColors.marigold, width: 1.5),
+          foregroundColor: palette.text,
+          backgroundColor: tokens.surfaceControl,
+          side: BorderSide(color: palette.softBorder, width: 1.2),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(tokens.controlRadius),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: darkSurface,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: palette.text,
+          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
         ),
       ),
-      dividerTheme: const DividerThemeData(
-        color: darkBorder,
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return palette.solidText;
+          return tokens.fgMuted;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return palette.solidBg;
+          return tokens.surfaceControl;
+        }),
+        trackOutlineColor: WidgetStatePropertyAll(tokens.borderStrong),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: palette.solidBg,
+        inactiveTrackColor: palette.softBg,
+        thumbColor: palette.solidBg,
+        overlayColor: palette.ring,
+        trackHeight: 6,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: tokens.surfacePopover,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(tokens.cardRadius),
+          ),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: tokens.surfacePopover,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+          side: BorderSide(color: tokens.borderStrong),
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: tokens.hairline,
         thickness: 1,
         space: 1,
       ),

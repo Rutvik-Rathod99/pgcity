@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/core/utils/currency_formatter.dart';
 import 'package:pgcity/data/models/pg_model.dart';
 
@@ -18,6 +18,8 @@ class CustomPinMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
+
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -30,19 +32,13 @@ class CustomPinMarker extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             margin: const EdgeInsets.only(bottom: 4),
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.navy : AppColors.paper,
+              color: isSelected ? t.palette.solidBg : t.surfacePopover,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: isSelected ? AppColors.marigold : AppColors.line,
+                color: isSelected ? t.colorTheme.accent : t.borderStrong,
                 width: isSelected ? 1.5 : 1,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow: t.pillShadows,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -50,17 +46,15 @@ class CustomPinMarker extends StatelessWidget {
                 Text(
                   CurrencyFormatter.format(pg.monthlyRent),
                   style: AppTypography.monoPrice(
-                    color: isSelected ? AppColors.marigold : AppColors.teal,
+                    color: isSelected ? t.palette.solidText : t.palette.text,
                   ).copyWith(fontSize: 11),
                 ),
                 const SizedBox(width: 4),
                 Text(
                   '· ${pg.name}',
-                  style:
-                      (isSelected
-                              ? AppTypography.monoBadge(color: Colors.white)
-                              : AppTypography.monoBadge(color: AppColors.ink))
-                          .copyWith(fontSize: 10),
+                  style: AppTypography.monoBadge(
+                    color: isSelected ? t.palette.solidText : t.foreground,
+                  ).copyWith(fontSize: 10),
                 ),
               ],
             ),
@@ -76,7 +70,7 @@ class CustomPinMarker extends StatelessWidget {
                   height: 38,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.marigold.withValues(alpha: 0.25),
+                    color: t.colorTheme.primary.withValues(alpha: 0.25),
                   ),
                 ),
               // Pin Shape (rotated -45 deg rounded rect)
@@ -86,17 +80,24 @@ class CustomPinMarker extends StatelessWidget {
                   width: isSelected ? 24 : 18,
                   height: isSelected ? 24 : 18,
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.navy : AppColors.marigold,
+                    color: isSelected ? t.palette.solidBg : t.colorTheme.accent,
                     borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(16),
                       topRight: Radius.circular(16),
                       bottomRight: Radius.circular(16),
                       bottomLeft: Radius.zero,
                     ),
-                    border: isSelected
-                        ? Border.all(color: AppColors.marigold, width: 2.5)
-                        : Border.all(color: Colors.white, width: 1.5),
-                    boxShadow: const [AppColors.pinShadow],
+                    border: Border.all(
+                      color: isSelected ? t.colorTheme.accent : Colors.white,
+                      width: isSelected ? 2.5 : 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.22),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -106,7 +107,7 @@ class CustomPinMarker extends StatelessWidget {
                 height: isSelected ? 6 : 4,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isSelected ? AppColors.marigold : AppColors.navy,
+                  color: isSelected ? t.palette.solidText : t.foreground,
                 ),
               ),
             ],

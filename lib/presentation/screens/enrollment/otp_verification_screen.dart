@@ -4,6 +4,7 @@ import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
 import 'package:pgcity/data/models/pg_model.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 import 'enrollment_success_dialog.dart';
 
 class OTPVerificationScreen extends StatefulWidget {
@@ -54,10 +55,7 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
   void initState() {
     super.initState();
     _startResendTimer();
-    // Generate initial OTP code for phone
     widget.appState.requestOTP(widget.phoneNumber);
-
-    // Auto focus first box
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _focusNodes[0].requestFocus();
     });
@@ -123,7 +121,6 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
       return;
     }
 
-    // Submit enrollment
     await widget.appState.submitEnrollment(
       pg: widget.pg,
       applicantName: widget.applicantName,
@@ -140,8 +137,7 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
     setState(() => _isSubmitting = false);
 
     if (mounted) {
-      // Pop verification screen and show rich confirmation dialog
-      Navigator.pop(context); // Pop OTP Screen
+      Navigator.pop(context);
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -165,201 +161,191 @@ class _OTPVerificationScreenState extends State<OTPVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
+
     return Scaffold(
-      backgroundColor: AppColors.cream,
-      appBar: AppBar(
-        backgroundColor: AppColors.cream,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded, size: 18),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Verify your number',
-          style: AppTypography.titleMedium(color: AppColors.ink),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      backgroundColor: t.canvasBg,
+      body: AppShellCanvas(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Shield Icon Banner (Screen 5)
-            Container(
-              width: 52,
-              height: 52,
-              decoration: const BoxDecoration(
-                color: AppColors.tealLight,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.verified_user_rounded,
-                color: AppColors.teal,
-                size: 24,
-              ),
-            ),
-            const SizedBox(height: 18),
-
-            Text(
-              'Enter the 6-digit code',
-              style: AppTypography.displaySmall(color: AppColors.ink),
-            ),
-            const SizedBox(height: 6),
-            RichText(
-              text: TextSpan(
-                style: AppTypography.bodyMedium(color: AppColors.inkSoft),
-                children: [
-                  const TextSpan(text: 'Sent to '),
-                  TextSpan(
-                    text: widget.phoneNumber,
-                    style: AppTypography.monoPrice(
-                      color: AppColors.navy,
-                    ).copyWith(fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // 6 OTP Digit Input Boxes
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: List.generate(6, (index) {
-                return SizedBox(
-                  width: 44,
-                  height: 52,
-                  child: TextField(
-                    controller: _controllers[index],
-                    focusNode: _focusNodes[index],
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    maxLength: 1,
-                    style: AppTypography.monoPrice(
-                      color: AppColors.navy,
-                    ).copyWith(fontSize: 18, fontWeight: FontWeight.bold),
-                    decoration: InputDecoration(
-                      counterText: '',
-                      filled: true,
-                      fillColor: AppColors.paper,
-                      contentPadding: EdgeInsets.zero,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: AppColors.line),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                          color: AppColors.marigold,
-                          width: 2,
-                        ),
-                      ),
-                    ),
-                    onChanged: (val) {
-                      if (val.isEmpty && index > 0) {
-                        _focusNodes[index - 1].requestFocus();
-                      } else {
-                        _onDigitChanged(index, val);
-                      }
-                    },
-                  ),
-                );
-              }),
-            ),
-            const SizedBox(height: 12),
-
-            if (_errorMessage != null) ...[
-              Text(
-                _errorMessage!,
-                style: const TextStyle(color: AppColors.error, fontSize: 12),
-              ),
-              const SizedBox(height: 8),
-            ],
-
-            // Resend timer and Demo Autofill Button
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  _resendSeconds > 0
-                      ? 'Resend OTP in 00:${_resendSeconds.toString().padLeft(2, '0')}'
-                      : 'Didn\'t get OTP?',
-                  style: AppTypography.bodySmall(color: AppColors.inkSoft),
-                ),
-                if (_resendSeconds == 0)
-                  TextButton(
-                    onPressed: () {
-                      widget.appState.requestOTP(widget.phoneNumber);
-                      _startResendTimer();
-                    },
-                    child: Text(
-                      'Resend Code',
-                      style: AppTypography.button(color: AppColors.teal),
-                    ),
-                  )
-                else
-                  TextButton.icon(
-                    onPressed: _autofillDemoCode,
-                    icon: const Icon(
-                      Icons.flash_on_rounded,
-                      size: 14,
-                      color: AppColors.marigoldDark,
-                    ),
-                    label: Text(
-                      'Demo Fill (482100)',
-                      style: AppTypography.monoBadge(
-                        color: AppColors.marigoldDark,
-                      ).copyWith(fontSize: 10),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // Submit Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _isSubmitting ? null : _verifyAndSubmit,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                child: _isSubmitting
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          color: AppColors.navy,
-                          strokeWidth: 2.5,
-                        ),
-                      )
-                    : const Text('Verify & Submit Enrollment'),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Info note matching Screen 5 in PRD
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.paper,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.line),
+            AppGlassChromeBar(
+              padding: EdgeInsets.fromLTRB(
+                8,
+                MediaQuery.of(context).padding.top + 8,
+                16,
+                10,
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.info_outline_rounded,
-                    color: AppColors.teal,
-                    size: 20,
+                  IconButton(
+                    icon: Icon(
+                      Icons.arrow_back_ios_rounded,
+                      size: 18,
+                      color: t.foreground,
+                    ),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                  const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Your personal details will be securely saved to your profile so you never need to type them again.',
-                      style: AppTypography.bodySmall(color: AppColors.inkSoft),
+                      'Verify your number',
+                      style: AppTypography.titleMedium(color: t.foreground),
                     ),
                   ),
                 ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 20,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        color: t.palette.softBg,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: t.palette.softBorder),
+                      ),
+                      child: Icon(
+                        Icons.verified_user_rounded,
+                        color: t.palette.text,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Enter the 6-digit code',
+                      style: AppTypography.displaySmall(color: t.foreground),
+                    ),
+                    const SizedBox(height: 6),
+                    RichText(
+                      text: TextSpan(
+                        style: AppTypography.bodyMedium(color: t.fgMuted),
+                        children: [
+                          const TextSpan(text: 'Sent to '),
+                          TextSpan(
+                            text: widget.phoneNumber,
+                            style: AppTypography.monoPrice(
+                              color: t.palette.text,
+                            ).copyWith(fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: List.generate(6, (index) {
+                        return SizedBox(
+                          width: 44,
+                          height: 52,
+                          child: TextField(
+                            controller: _controllers[index],
+                            focusNode: _focusNodes[index],
+                            keyboardType: TextInputType.number,
+                            textAlign: TextAlign.center,
+                            maxLength: 1,
+                            style: AppTypography.monoPrice(color: t.foreground)
+                                .copyWith(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                            decoration: const InputDecoration(
+                              counterText: '',
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                            onChanged: (val) {
+                              if (val.isEmpty && index > 0) {
+                                _focusNodes[index - 1].requestFocus();
+                              } else {
+                                _onDigitChanged(index, val);
+                              }
+                            },
+                          ),
+                        );
+                      }),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_errorMessage != null) ...[
+                      Text(
+                        _errorMessage!,
+                        style: TextStyle(color: t.danger.fg, fontSize: 12),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          _resendSeconds > 0
+                              ? 'Resend OTP in 00:${_resendSeconds.toString().padLeft(2, '0')}'
+                              : 'Didn\'t get OTP?',
+                          style: AppTypography.bodySmall(color: t.fgMuted),
+                        ),
+                        if (_resendSeconds == 0)
+                          TextButton(
+                            onPressed: () {
+                              widget.appState.requestOTP(widget.phoneNumber);
+                              _startResendTimer();
+                            },
+                            child: Text(
+                              'Resend Code',
+                              style: AppTypography.button(
+                                color: t.palette.text,
+                              ),
+                            ),
+                          )
+                        else
+                          TextButton.icon(
+                            onPressed: _autofillDemoCode,
+                            icon: Icon(
+                              Icons.flash_on_rounded,
+                              size: 14,
+                              color: t.palette.text,
+                            ),
+                            label: Text(
+                              'Demo Fill (482100)',
+                              style: AppTypography.monoBadge(
+                                color: t.palette.text,
+                              ).copyWith(fontSize: 10),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    AppGlassButton(
+                      label: 'Verify & Submit Enrollment',
+                      expand: true,
+                      isLoading: _isSubmitting,
+                      onPressed: _verifyAndSubmit,
+                    ),
+                    const SizedBox(height: 20),
+                    AppGlassCard(
+                      tone: AppGlassCardTone.subtle,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline_rounded,
+                            color: t.palette.text,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Your personal details will be securely saved to your profile so you never need to type them again.',
+                              style: AppTypography.bodySmall(color: t.fgMuted),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

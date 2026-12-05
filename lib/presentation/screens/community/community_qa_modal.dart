@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class CommunityQAModal extends StatefulWidget {
   final AppState appState;
@@ -112,89 +113,74 @@ class _CommunityQAModalState extends State<CommunityQAModal> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Question submitted to resident forum!'),
-        backgroundColor: AppColors.teal,
-      ),
+      const SnackBar(content: Text('Question submitted to resident forum!')),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
 
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.85,
-      decoration: BoxDecoration(
-        color: context.appSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+    return AppGlassModalSheet(
+      maxHeightFraction: 0.85,
       child: Column(
         children: [
-          // Drag handle
-          Center(
-            child: Container(
-              margin: const EdgeInsets.only(top: 12, bottom: 8),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white24
-                    : AppColors.inkSoft.withAlpha(80),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
+          const AppSheetDragHandle(),
 
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppColors.teal.withAlpha(30),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.forum_rounded,
-                        color: AppColors.teal,
-                        size: 22,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Resident Community Q&A',
-                          style: AppTypography.titleLarge(
-                            color: isDark ? Colors.white : AppColors.ink,
-                          ),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: t.palette.softBg,
+                          border: Border.all(color: t.palette.softBorder),
+                          borderRadius: BorderRadius.circular(t.controlRadius),
                         ),
-                        Text(
-                          widget.pgName != null
-                              ? 'Q&A for ${widget.pgName}'
-                              : 'Verified Tenant Discussions',
-                          style: AppTypography.bodySmall(
-                            color: isDark ? Colors.white60 : AppColors.inkSoft,
-                          ),
+                        child: Icon(
+                          Icons.forum_rounded,
+                          color: t.palette.text,
+                          size: 22,
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Resident Community Q&A',
+                              style: AppTypography.titleLarge(
+                                color: t.foreground,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              widget.pgName != null
+                                  ? 'Q&A for ${widget.pgName}'
+                                  : 'Verified Tenant Discussions',
+                              style: AppTypography.bodySmall(color: t.fgMuted),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded),
+                  icon: Icon(Icons.close_rounded, color: t.fgMuted),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
           ),
-          Divider(color: context.appBorder),
+          Divider(color: t.hairline),
 
           // Ask Question Input Box
           Padding(
@@ -205,35 +191,29 @@ class _CommunityQAModalState extends State<CommunityQAModal> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
-                      color: isDark ? const Color(0xFF0F172A) : AppColors.cream,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: context.appBorder),
+                      color: t.surfaceControl,
+                      borderRadius: BorderRadius.circular(t.controlRadius),
+                      border: Border.all(color: t.borderStrong),
                     ),
                     child: TextField(
                       controller: _questionController,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? Colors.white : AppColors.ink,
-                      ),
-                      decoration: const InputDecoration(
+                      style: TextStyle(fontSize: 12, color: t.foreground),
+                      decoration: InputDecoration(
                         hintText: 'Ask residents about Wi-Fi, food, warden...',
+                        hintStyle: TextStyle(color: t.fgSubtle, fontSize: 12),
                         border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(vertical: 10),
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                        ),
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
-                ElevatedButton(
+                AppGlassButton(
+                  label: 'Post',
+                  isCompact: true,
                   onPressed: _submitQuestion,
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    minimumSize: Size.zero,
-                  ),
-                  child: const Text('Post', style: TextStyle(fontSize: 12)),
                 ),
               ],
             ),
@@ -241,19 +221,18 @@ class _CommunityQAModalState extends State<CommunityQAModal> {
 
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                12,
+                16,
+                20 + MediaQuery.paddingOf(context).bottom,
+              ),
               itemCount: _qaList.length,
               itemBuilder: (context, index) {
                 final qa = _qaList[index];
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 14),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E293B) : AppColors.paper,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: context.appBorder),
-                    boxShadow: const [AppColors.softShadow],
-                  ),
+                return AppGlassCard(
+                  margin: EdgeInsets.only(bottom: t.gridGap),
+                  padding: EdgeInsets.all(t.cardPad),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -267,14 +246,15 @@ class _CommunityQAModalState extends State<CommunityQAModal> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.marigold.withAlpha(40),
+                              color: t.palette.softBg,
+                              border: Border.all(color: t.palette.softBorder),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Q',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: AppColors.marigoldDark,
+                                color: t.palette.text,
                                 fontSize: 11,
                               ),
                             ),
@@ -286,7 +266,7 @@ class _CommunityQAModalState extends State<CommunityQAModal> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: isDark ? Colors.white : AppColors.ink,
+                                color: t.foreground,
                               ),
                             ),
                           ),
@@ -295,13 +275,10 @@ class _CommunityQAModalState extends State<CommunityQAModal> {
                       const SizedBox(height: 4),
                       Text(
                         'Asked by ${qa['asker']} · ${qa['date']}',
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: isDark ? Colors.white38 : AppColors.inkSoft,
-                        ),
+                        style: TextStyle(fontSize: 10, color: t.fgSubtle),
                       ),
                       const SizedBox(height: 10),
-                      Divider(color: context.appBorder),
+                      Divider(color: t.hairline),
 
                       // Answers
                       for (final ans in (qa['answers'] as List))
@@ -310,10 +287,9 @@ class _CommunityQAModalState extends State<CommunityQAModal> {
                           child: Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF0F172A)
-                                  : AppColors.cream,
+                              color: t.surfaceSubtle,
                               borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: t.hairline),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,22 +302,20 @@ class _CommunityQAModalState extends State<CommunityQAModal> {
                                           : Icons.person_pin_rounded,
                                       size: 14,
                                       color: ans['isStaff']
-                                          ? AppColors.teal
-                                          : AppColors.marigoldDark,
+                                          ? t.success.fg
+                                          : t.palette.text,
                                     ),
                                     const SizedBox(width: 6),
-                                    Text(
-                                      ans['responder'],
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: ans['isStaff']
-                                            ? (isDark
-                                                  ? const Color(0xFF38BDF8)
-                                                  : AppColors.teal)
-                                            : (isDark
-                                                  ? Colors.white70
-                                                  : AppColors.ink),
+                                    Expanded(
+                                      child: Text(
+                                        ans['responder'],
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: ans['isStaff']
+                                              ? t.success.fg
+                                              : t.foreground,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -351,9 +325,7 @@ class _CommunityQAModalState extends State<CommunityQAModal> {
                                   ans['text'],
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: isDark
-                                        ? Colors.white70
-                                        : AppColors.ink,
+                                    color: t.fgMuted,
                                   ),
                                 ),
                               ],

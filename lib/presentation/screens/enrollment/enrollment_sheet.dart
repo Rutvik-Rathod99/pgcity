@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/data/models/pg_model.dart';
 import 'package:pgcity/data/models/user_model.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
-import 'otp_verification_screen.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 import 'enrollment_success_dialog.dart';
+import 'otp_verification_screen.dart';
 
 class EnrollmentSheet extends StatefulWidget {
   final PGModel pg;
@@ -75,18 +76,6 @@ class _EnrollmentSheetState extends State<EnrollmentSheet> {
       initialDate: _selectedMoveInDate,
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 180)),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: AppColors.navy,
-              onPrimary: Colors.white,
-              onSurface: AppColors.ink,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (picked != null) {
       setState(() => _selectedMoveInDate = picked);
@@ -101,7 +90,6 @@ class _EnrollmentSheetState extends State<EnrollmentSheet> {
     final isAlreadyVerified =
         user?.isVerified == true && user?.mobileNumber == phone;
 
-    // Save/Update user profile model
     final updatedUser = UserModel(
       id: user?.id ?? 'usr_${DateTime.now().millisecondsSinceEpoch}',
       fullName: _nameController.text.trim(),
@@ -121,7 +109,6 @@ class _EnrollmentSheetState extends State<EnrollmentSheet> {
     widget.appState.saveUserProfile(updatedUser);
 
     if (!isAlreadyVerified) {
-      // Navigate to OTP verification
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -141,7 +128,6 @@ class _EnrollmentSheetState extends State<EnrollmentSheet> {
         ),
       );
     } else {
-      // Directly submit enrollment
       widget.appState.submitEnrollment(
         pg: widget.pg,
         applicantName: _nameController.text.trim(),
@@ -155,7 +141,7 @@ class _EnrollmentSheetState extends State<EnrollmentSheet> {
         message: _messageController.text.trim(),
       );
 
-      Navigator.pop(context); // Close sheet
+      Navigator.pop(context);
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -171,311 +157,278 @@ class _EnrollmentSheetState extends State<EnrollmentSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.88,
-      ),
-      child: Scaffold(
-        backgroundColor: context.appBg,
-        appBar: AppBar(
-          backgroundColor: context.appBg,
-          elevation: 0,
-          leading: IconButton(
-            icon: Icon(
-              Icons.close_rounded,
-              size: 20,
-              color: isDark ? Colors.white : AppColors.ink,
-            ),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Enroll — ${widget.pg.name}',
-                style: AppTypography.titleSmall(
-                  color: isDark ? Colors.white : AppColors.ink,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                'Step 1 of 2 · Your Details',
-                style: AppTypography.bodySmall(
-                  color: isDark ? Colors.white60 : AppColors.inkSoft,
-                ),
-              ),
-            ],
-          ),
-        ),
-        body: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 90),
-            children: [
-              // Saved Profile Notice
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF0F3934) : AppColors.tealLight,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: AppColors.teal.withAlpha(isDark ? 100 : 75),
+    return AppGlassModalSheet(
+      maxHeightFraction: 0.9,
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          const AppSheetDragHandle(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 2, 12, 10),
+            child: Row(
+              children: [
+                IconButton(
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: t.foreground,
                   ),
+                  onPressed: () => Navigator.pop(context),
                 ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.flash_on_rounded,
-                      size: 16,
-                      color: AppColors.teal,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Details pre-filled from your saved profile.',
-                        style: AppTypography.bodySmall(
-                          color: isDark
-                              ? const Color(0xFF38BDF8)
-                              : AppColors.teal,
-                        ).copyWith(fontWeight: FontWeight.w600),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Enroll — ${widget.pg.name}',
+                        style: AppTypography.titleSmall(color: t.foreground),
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
+                      Text(
+                        'Step 1 of 2 · Your Details',
+                        style: AppTypography.bodySmall(color: t.fgMuted),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-
-              // Full Name
-              _buildFieldLabel('Full Name', isDark),
-              TextFormField(
-                controller: _nameController,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isDark ? Colors.white : AppColors.ink,
+              ],
+            ),
+          ),
+          Divider(color: t.hairline),
+          Expanded(
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  14,
+                  20,
+                  MediaQuery.of(context).viewInsets.bottom + 24,
                 ),
-                validator: (val) =>
-                    val == null || val.isEmpty ? 'Required' : null,
-                decoration: const InputDecoration(hintText: 'Enter full name'),
-              ),
-              const SizedBox(height: 14),
-
-              // Mobile Number
-              _buildFieldLabel('Mobile Number', isDark),
-              TextFormField(
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isDark ? Colors.white : AppColors.ink,
-                ),
-                validator: (val) =>
-                    val == null || val.isEmpty ? 'Required' : null,
-                decoration: const InputDecoration(hintText: '+91 XXXXX XXXXX'),
-              ),
-              const SizedBox(height: 14),
-
-              // Email
-              _buildFieldLabel('Email Address', isDark),
-              TextFormField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isDark ? Colors.white : AppColors.ink,
-                ),
-                validator: (val) =>
-                    val == null || val.isEmpty ? 'Required' : null,
-                decoration: const InputDecoration(
-                  hintText: 'Enter email address',
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Gender Selector Chips
-              _buildFieldLabel('Gender', isDark),
-              Row(
-                children: ['Male', 'Female', 'Other'].map((g) {
-                  final isSel = _selectedGender == g;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(g),
-                      selected: isSel,
-                      onSelected: (val) {
-                        if (val) setState(() => _selectedGender = g);
-                      },
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 14),
-
-              // Age & Move-in Date Row
-              Row(
                 children: [
-                  Expanded(
-                    flex: 1,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  AppGlassCard(
+                    tone: AppGlassCardTone.accent,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    margin: const EdgeInsets.only(bottom: 16),
+                    child: Row(
                       children: [
-                        _buildFieldLabel('Age', isDark),
-                        TextFormField(
-                          controller: _ageController,
-                          keyboardType: TextInputType.number,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: isDark ? Colors.white : AppColors.ink,
+                        Icon(
+                          Icons.flash_on_rounded,
+                          size: 16,
+                          color: t.palette.text,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Details pre-filled from your saved profile.',
+                            style: AppTypography.bodySmall(
+                              color: t.palette.text,
+                            ).copyWith(fontWeight: FontWeight.w600),
                           ),
-                          validator: (val) =>
-                              val == null || val.isEmpty ? 'Required' : null,
-                          decoration: const InputDecoration(hintText: '21'),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    flex: 2,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildFieldLabel('Move-in Date', isDark),
-                        InkWell(
-                          onTap: _selectMoveInDate,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 12,
-                            ),
-                            decoration: BoxDecoration(
-                              color: context.appSurface,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: context.appBorder),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  DateFormat(
-                                    'dd MMM yyyy',
-                                  ).format(_selectedMoveInDate),
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: isDark
-                                        ? Colors.white
-                                        : AppColors.ink,
-                                  ),
-                                ),
-                                Icon(
-                                  Icons.calendar_month_rounded,
-                                  size: 18,
-                                  color: isDark
-                                      ? Colors.white60
-                                      : AppColors.inkSoft,
-                                ),
-                              ],
-                            ),
+                  _buildFieldLabel(t, 'Full Name'),
+                  TextFormField(
+                    controller: _nameController,
+                    style: TextStyle(fontSize: 14, color: t.foreground),
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Required' : null,
+                    decoration: const InputDecoration(
+                      hintText: 'Enter full name',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildFieldLabel(t, 'Mobile Number'),
+                  TextFormField(
+                    controller: _phoneController,
+                    keyboardType: TextInputType.phone,
+                    style: TextStyle(fontSize: 14, color: t.foreground),
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Required' : null,
+                    decoration: const InputDecoration(
+                      hintText: '+91 XXXXX XXXXX',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildFieldLabel(t, 'Email Address'),
+                  TextFormField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    style: TextStyle(fontSize: 14, color: t.foreground),
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Required' : null,
+                    decoration: const InputDecoration(
+                      hintText: 'Enter email address',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildFieldLabel(t, 'Gender'),
+                  Row(
+                    children: ['Male', 'Female', 'Other'].map((g) {
+                      final isSel = _selectedGender == g;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: AppGlassControl(
+                          isPill: true,
+                          isSelected: isSel,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          onTap: () => setState(() => _selectedGender = g),
+                          child: Text(
+                            g,
+                            style: AppTypography.bodySmall(
+                              color: isSel ? t.foreground : t.fgMuted,
+                            ).copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
-                      ],
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 1,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFieldLabel(t, 'Age'),
+                            TextFormField(
+                              controller: _ageController,
+                              keyboardType: TextInputType.number,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: t.foreground,
+                              ),
+                              validator: (val) => val == null || val.isEmpty
+                                  ? 'Required'
+                                  : null,
+                              decoration: const InputDecoration(hintText: '21'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 2,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFieldLabel(t, 'Move-in Date'),
+                            AppGlassControl(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
+                              onTap: _selectMoveInDate,
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    DateFormat(
+                                      'dd MMM yyyy',
+                                    ).format(_selectedMoveInDate),
+                                    style: AppTypography.bodySmall(
+                                      color: t.foreground,
+                                    ).copyWith(fontSize: 13),
+                                  ),
+                                  Icon(
+                                    Icons.calendar_month_rounded,
+                                    size: 18,
+                                    color: t.fgMuted,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  _buildFieldLabel(t, 'Preferred Sharing'),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: ['1 Sharing', '2 Sharing', '3 Sharing'].map((s) {
+                      final isSel = _selectedSharing == s;
+                      return AppGlassControl(
+                        isPill: true,
+                        isSelected: isSel,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        onTap: () => setState(() => _selectedSharing = s),
+                        child: Text(
+                          s,
+                          style: AppTypography.bodySmall(
+                            color: isSel ? t.foreground : t.fgMuted,
+                          ).copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildFieldLabel(t, 'Occupation / College Name'),
+                  TextFormField(
+                    controller: _occupationController,
+                    style: TextStyle(fontSize: 14, color: t.foreground),
+                    decoration: const InputDecoration(
+                      hintText: 'e.g. CEPT University or TCS Gandhinagar',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildFieldLabel(
+                    t,
+                    'Message for Property Manager (Optional)',
+                  ),
+                  TextFormField(
+                    controller: _messageController,
+                    maxLines: 3,
+                    style: TextStyle(fontSize: 14, color: t.foreground),
+                    decoration: const InputDecoration(
+                      hintText:
+                          'Any special requirements or dietary preferences?',
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
-
-              // Sharing Preference Chips
-              _buildFieldLabel('Preferred Sharing', isDark),
-              Row(
-                children: ['1 Sharing', '2 Sharing', '3 Sharing'].map((s) {
-                  final isSel = _selectedSharing == s;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(s),
-                      selected: isSel,
-                      onSelected: (val) {
-                        if (val) setState(() => _selectedSharing = s);
-                      },
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 14),
-
-              // Occupation / College Name
-              _buildFieldLabel('Occupation / College Name', isDark),
-              TextFormField(
-                controller: _occupationController,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isDark ? Colors.white : AppColors.ink,
-                ),
-                decoration: const InputDecoration(
-                  hintText: 'e.g. CEPT University or TCS Gandhinagar',
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Message (Optional)
-              _buildFieldLabel(
-                'Message for Property Manager (Optional)',
-                isDark,
-              ),
-              TextFormField(
-                controller: _messageController,
-                maxLines: 3,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isDark ? Colors.white : AppColors.ink,
-                ),
-                decoration: const InputDecoration(
-                  hintText: 'Any special requirements or dietary preferences?',
-                ),
-              ),
-            ],
-          ),
-        ),
-        bottomSheet: Container(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            12,
-            20,
-            MediaQuery.of(context).padding.bottom + 12,
-          ),
-          decoration: BoxDecoration(
-            color: context.appSurface,
-            border: Border(top: BorderSide(color: context.appBorder)),
-          ),
-          child: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _onContinue,
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: const Text('Continue to Confirmation'),
             ),
           ),
-        ),
+          AppGlassChromeBar(
+            border: Border(top: BorderSide(color: t.hairline)),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              MediaQuery.of(context).padding.bottom + 12,
+            ),
+            child: AppGlassButton(
+              label: 'Continue to Confirmation',
+              expand: true,
+              onPressed: _onContinue,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildFieldLabel(String label, bool isDark) {
+  Widget _buildFieldLabel(AppAppearanceTokens t, String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(
-        label,
-        style: AppTypography.monoLabel(
-          color: isDark ? Colors.white70 : AppColors.inkSoft,
-        ),
-      ),
+      child: Text(label, style: AppTypography.monoLabel(color: t.fgMuted)),
     );
   }
 }

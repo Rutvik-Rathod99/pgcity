@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
 import 'package:pgcity/core/localization/app_strings.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/data/models/pg_model.dart';
 import 'package:pgcity/data/models/user_model.dart';
 import 'package:pgcity/data/models/enrollment_model.dart';
@@ -93,15 +94,46 @@ class AppState extends ChangeNotifier {
   bool _isMapView = true;
   bool get isMapView => _isMapView;
 
-  // Appearance, Font, Language & Version States
+  // Appearance, Liquid Glass, Font, Language & Version States
+  static const String _appearanceSchemaVersion = 'v4-liquid-glass-unlocked';
+
   ThemeMode _themeMode = ThemeMode.system;
   ThemeMode get themeMode => _themeMode;
 
-  AppFontFamily _appFont = AppFontFamily.inter;
+  AppColorTheme _colorTheme = AppAppearanceDefaults.colorTheme;
+  AppColorTheme get colorTheme => _colorTheme;
+
+  AppSurfaceStyle _surfaceStyle = AppAppearanceDefaults.surfaceStyle;
+  AppSurfaceStyle get surfaceStyle => _surfaceStyle;
+
+  int _glassTransparency = AppAppearanceDefaults.defaultGlassTransparency;
+  int get glassTransparency => _glassTransparency;
+  bool get isGlassActive => _surfaceStyle == AppSurfaceStyle.glass;
+
+  AppFontFamily _appFont = AppFontFamily.plusJakartaSans;
   AppFontFamily get appFont => _appFont;
+
+  AppFontSizeScale _fontSize = AppAppearanceDefaults.fontSize;
+  AppFontSizeScale get fontSize => _fontSize;
+
+  AppInterfaceDensity _density = AppAppearanceDefaults.density;
+  AppInterfaceDensity get density => _density;
+
+  AppCornerRadius _cornerRadius = AppAppearanceDefaults.cornerRadius;
+  AppCornerRadius get cornerRadius => _cornerRadius;
 
   AppLanguage _appLanguage = AppLanguage.english;
   AppLanguage get appLanguage => _appLanguage;
+
+  AppAppearanceTokens tokensFor(bool isDark) => AppAppearanceTokens.resolve(
+    isDark: isDark,
+    colorTheme: _colorTheme,
+    surfaceStyle: _surfaceStyle,
+    glassTransparency: _glassTransparency,
+    fontSize: _fontSize,
+    density: _density,
+    cornerRadius: _cornerRadius,
+  );
 
   int? _userAppRating;
   int? get userAppRating => _userAppRating;
@@ -116,7 +148,15 @@ class AppState extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    // Load appearance & locale preferences
+    // Hydrate SchoolzOk Liquid Glass appearance & locale preferences
+    final schemaVersion = prefs?.getString('pgcity_appearance_schema');
+    if (schemaVersion != _appearanceSchemaVersion) {
+      await prefs?.setString(
+        'pgcity_appearance_schema',
+        _appearanceSchemaVersion,
+      );
+    }
+
     final savedTheme = prefs?.getString('pgcity_theme_mode');
     if (savedTheme != null) {
       _themeMode = ThemeMode.values.firstWhere(
@@ -125,13 +165,61 @@ class AppState extends ChangeNotifier {
       );
     }
 
+    final savedColor = prefs?.getString('pgcity_color_theme');
+    if (savedColor != null) {
+      _colorTheme = AppColorTheme.values.firstWhere(
+        (c) => c.id == savedColor || c.name == savedColor,
+        orElse: () => AppAppearanceDefaults.colorTheme,
+      );
+    }
+
+    final savedSurface = prefs?.getString('pgcity_surface_style');
+    if (savedSurface != null) {
+      _surfaceStyle = AppSurfaceStyle.values.firstWhere(
+        (s) => s.id == savedSurface || s.name == savedSurface,
+        orElse: () => AppAppearanceDefaults.surfaceStyle,
+      );
+    }
+
+    final savedTransparency = prefs?.getInt('pgcity_glass_transparency');
+    if (savedTransparency != null) {
+      _glassTransparency = AppAppearanceDefaults.normalizeGlassTransparency(
+        savedTransparency,
+      );
+    }
+
     final savedFont = prefs?.getString('pgcity_font_family');
     if (savedFont != null) {
       _appFont = AppFontFamily.values.firstWhere(
-        (f) => f.name == savedFont,
-        orElse: () => AppFontFamily.inter,
+        (f) => f.name == savedFont || f.id == savedFont,
+        orElse: () => AppFontFamily.plusJakartaSans,
       );
-      AppTypography.currentFont = _appFont;
+    }
+    AppTypography.currentFont = _appFont;
+
+    final savedFontSize = prefs?.getString('pgcity_font_size');
+    if (savedFontSize != null) {
+      _fontSize = AppFontSizeScale.values.firstWhere(
+        (s) => s.id == savedFontSize || s.name == savedFontSize,
+        orElse: () => AppAppearanceDefaults.fontSize,
+      );
+    }
+    AppTypography.currentFontScale = _fontSize.factor;
+
+    final savedDensity = prefs?.getString('pgcity_interface_density');
+    if (savedDensity != null) {
+      _density = AppInterfaceDensity.values.firstWhere(
+        (d) => d.id == savedDensity || d.name == savedDensity,
+        orElse: () => AppAppearanceDefaults.density,
+      );
+    }
+
+    final savedRadius = prefs?.getString('pgcity_corner_radius');
+    if (savedRadius != null) {
+      _cornerRadius = AppCornerRadius.values.firstWhere(
+        (r) => r.id == savedRadius || r.name == savedRadius,
+        orElse: () => AppAppearanceDefaults.cornerRadius,
+      );
     }
 
     final savedLang = prefs?.getString('pgcity_language');
@@ -141,6 +229,7 @@ class AppState extends ChangeNotifier {
         orElse: () => AppLanguage.english,
       );
     }
+    AppTypography.currentLanguage = _appLanguage;
 
     _userAppRating = prefs?.getInt('pgcity_user_rating');
 
@@ -184,6 +273,40 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setColorTheme(AppColorTheme color) async {
+    _colorTheme = color;
+    await prefs?.setString('pgcity_color_theme', color.id);
+    notifyListeners();
+  }
+
+  Future<void> setSurfaceStyle(AppSurfaceStyle surface) async {
+    _surfaceStyle = surface;
+    await prefs?.setString(
+      'pgcity_appearance_schema',
+      _appearanceSchemaVersion,
+    );
+    await prefs?.setString('pgcity_surface_style', surface.id);
+    notifyListeners();
+  }
+
+  Future<void> setGlassTransparency(int transparency) async {
+    _glassTransparency = AppAppearanceDefaults.normalizeGlassTransparency(
+      transparency,
+    );
+    _surfaceStyle = AppSurfaceStyle.glass;
+    await prefs?.setString(
+      'pgcity_appearance_schema',
+      _appearanceSchemaVersion,
+    );
+    await prefs?.setString('pgcity_surface_style', AppSurfaceStyle.glass.id);
+    await prefs?.setInt('pgcity_glass_transparency', _glassTransparency);
+    notifyListeners();
+  }
+
+  Future<void> applyGlassUiPreset() async {
+    await setSurfaceStyle(AppSurfaceStyle.glass);
+  }
+
   Future<void> setAppFont(AppFontFamily font) async {
     _appFont = font;
     AppTypography.currentFont = font;
@@ -191,9 +314,57 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setFontSize(AppFontSizeScale size) async {
+    _fontSize = size;
+    AppTypography.currentFontScale = size.factor;
+    await prefs?.setString('pgcity_font_size', size.id);
+    notifyListeners();
+  }
+
+  Future<void> setDensity(AppInterfaceDensity next) async {
+    _density = next;
+    await prefs?.setString('pgcity_interface_density', next.id);
+    notifyListeners();
+  }
+
+  Future<void> setCornerRadius(AppCornerRadius radius) async {
+    _cornerRadius = radius;
+    await prefs?.setString('pgcity_corner_radius', radius.id);
+    notifyListeners();
+  }
+
   Future<void> setAppLanguage(AppLanguage lang) async {
     _appLanguage = lang;
+    AppTypography.currentLanguage = lang;
     await prefs?.setString('pgcity_language', lang.name);
+    notifyListeners();
+  }
+
+  Future<void> resetAppearance() async {
+    _themeMode = ThemeMode.system;
+    _colorTheme = AppAppearanceDefaults.colorTheme;
+    _surfaceStyle = AppAppearanceDefaults.surfaceStyle;
+    _glassTransparency = AppAppearanceDefaults.defaultGlassTransparency;
+    _appFont = AppFontFamily.plusJakartaSans;
+    _fontSize = AppAppearanceDefaults.fontSize;
+    _density = AppAppearanceDefaults.density;
+    _cornerRadius = AppAppearanceDefaults.cornerRadius;
+
+    AppTypography.currentFont = _appFont;
+    AppTypography.currentFontScale = _fontSize.factor;
+
+    await prefs?.setString(
+      'pgcity_appearance_schema',
+      _appearanceSchemaVersion,
+    );
+    await prefs?.setString('pgcity_theme_mode', _themeMode.name);
+    await prefs?.setString('pgcity_color_theme', _colorTheme.id);
+    await prefs?.setString('pgcity_surface_style', _surfaceStyle.id);
+    await prefs?.setInt('pgcity_glass_transparency', _glassTransparency);
+    await prefs?.setString('pgcity_font_family', _appFont.name);
+    await prefs?.setString('pgcity_font_size', _fontSize.id);
+    await prefs?.setString('pgcity_interface_density', _density.id);
+    await prefs?.setString('pgcity_corner_radius', _cornerRadius.id);
     notifyListeners();
   }
 

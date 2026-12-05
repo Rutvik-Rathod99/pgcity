@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class CitySelectorSheet extends StatelessWidget {
   final String currentCity;
@@ -47,142 +48,106 @@ class CitySelectorSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+    return AppGlassModalSheet(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        4,
+        20,
+        28 + MediaQuery.paddingOf(context).bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: context.appBorder,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
+          const AppSheetDragHandle(),
+          const SizedBox(height: 10),
 
           Text(
             'Select Discovery City',
-            style: AppTypography.displaySmall(
-              color: isDark ? Colors.white : AppColors.ink,
-            ),
+            style: AppTypography.displaySmall(color: t.foreground),
           ),
           const SizedBox(height: 4),
           Text(
             'PGCity is currently live across major student & corporate hubs in Ahmedabad.',
-            style: AppTypography.bodyMedium(
-              color: isDark ? Colors.white60 : AppColors.inkSoft,
-            ),
+            style: AppTypography.bodyMedium(color: t.fgMuted),
           ),
           const SizedBox(height: 18),
 
           for (final c in cities) ...[
-            InkWell(
-              onTap: c['isAvailable'] as bool
-                  ? () {
-                      onSelectCity(c['name'] as String);
-                      Navigator.pop(context);
-                    }
-                  : null,
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                margin: const EdgeInsets.only(bottom: 8),
-                decoration: BoxDecoration(
-                  color: currentCity == c['name']
-                      ? (isDark ? const Color(0xFF0F3934) : AppColors.tealLight)
-                      : context.appSurface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: currentCity == c['name']
-                        ? AppColors.teal
-                        : context.appBorder,
-                    width: currentCity == c['name'] ? 1.5 : 1,
+            Builder(
+              builder: (context) {
+                final isSelected = currentCity == c['name'];
+                final isAvailable = c['isAvailable'] as bool;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: AppGlassCard(
+                    tone: isSelected
+                        ? AppGlassCardTone.accent
+                        : AppGlassCardTone.standard,
+                    borderColor: isSelected ? t.palette.solidBg : t.border,
+                    borderWidth: isSelected ? 1.5 : 1,
+                    borderRadius: t.controlRadius + 2,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    onTap: isAvailable
+                        ? () {
+                            onSelectCity(c['name'] as String);
+                            Navigator.pop(context);
+                          }
+                        : null,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.location_city_rounded,
+                          size: 20,
+                          color: isSelected ? t.palette.text : t.fgMuted,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                c['name'] as String,
+                                style: AppTypography.titleSmall(
+                                  color: isSelected
+                                      ? t.palette.text
+                                      : (isAvailable
+                                            ? t.foreground
+                                            : t.fgSubtle),
+                                ),
+                              ),
+                              Text(
+                                c['localityCount'] as String,
+                                style: AppTypography.bodySmall(
+                                  color: isSelected
+                                      ? t.palette.text
+                                      : t.fgMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (isSelected)
+                          Icon(
+                            Icons.check_circle_rounded,
+                            color: t.palette.text,
+                            size: 20,
+                          )
+                        else if (!isAvailable)
+                          const AppStatusChip(
+                            label: 'EXPANDING',
+                            tone: AppStatusTone.neutral,
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.location_city_rounded,
-                      size: 20,
-                      color: currentCity == c['name']
-                          ? AppColors.teal
-                          : (isDark ? Colors.white60 : AppColors.inkSoft),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            c['name'] as String,
-                            style: AppTypography.titleSmall(
-                              color: currentCity == c['name']
-                                  ? (isDark
-                                        ? const Color(0xFF38BDF8)
-                                        : AppColors.navy)
-                                  : (c['isAvailable'] as bool
-                                        ? (isDark
-                                              ? Colors.white
-                                              : AppColors.ink)
-                                        : (isDark
-                                              ? Colors.white38
-                                              : AppColors.inkSoft)),
-                            ),
-                          ),
-                          Text(
-                            c['localityCount'] as String,
-                            style: AppTypography.bodySmall(
-                              color: currentCity == c['name']
-                                  ? (isDark
-                                        ? const Color(0xFF38BDF8)
-                                        : AppColors.teal)
-                                  : (isDark
-                                        ? Colors.white60
-                                        : AppColors.inkSoft),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (currentCity == c['name'])
-                      const Icon(
-                        Icons.check_circle_rounded,
-                        color: AppColors.teal,
-                        size: 20,
-                      )
-                    else if (!(c['isAvailable'] as bool))
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF334155)
-                              : AppColors.line,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          'EXPANDING',
-                          style: AppTypography.monoBadge(
-                            color: isDark ? Colors.white70 : AppColors.inkSoft,
-                          ).copyWith(fontSize: 8),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+                );
+              },
             ),
           ],
         ],

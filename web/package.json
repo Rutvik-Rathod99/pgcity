@@ -1,0 +1,24 @@
+{
+  "name": "pgcity-web-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "landing",
+    "portal",
+    "admin"
+  ],
+  "scripts": {
+    "migrate": "node packages/shared/db/migrate.mjs",
+    "dev:landing": "npm --workspace=@pgcity/landing run dev",
+    "dev:portal": "npm --workspace=@pgcity/portal run dev",
+    "dev:admin": "npm --workspace=@pgcity/admin run dev",
+    "start:landing": "npm --workspace=@pgcity/landing run start",
+    "start:portal": "npm --workspace=@pgcity/portal run start",
+    "start:admin": "npm --workspace=@pgcity/admin run start",
+    "build:landing": "npm --workspace=@pgcity/landing run build",
+    "build:portal": "npm --workspace=@pgcity/portal run build",
+    "build:admin": "npm --workspace=@pgcity/admin run build",
+    "build:all": "npm run build:landing && npm run build:portal && npm run build:admin"
+  }
+}

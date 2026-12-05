@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
 import 'package:pgcity/core/services/pg_share_service.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/core/utils/currency_formatter.dart';
 import 'package:pgcity/data/models/pg_model.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class PGBrochureModal extends StatelessWidget {
   final PGModel pg;
@@ -12,55 +13,42 @@ class PGBrochureModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.88,
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-      decoration: BoxDecoration(
-        color: context.appSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+    return AppGlassModalSheet(
+      maxHeightFraction: 0.88,
+      padding: EdgeInsets.fromLTRB(
+        20,
+        4,
+        20,
+        24 + MediaQuery.paddingOf(context).bottom,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: context.appBorder,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
+          const AppSheetDragHandle(),
+          const SizedBox(height: 8),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Parent Share & Brochure',
-                    style: AppTypography.titleMedium(
-                      color: isDark ? Colors.white : AppColors.ink,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Parent Share & Brochure',
+                      style: AppTypography.titleMedium(color: t.foreground),
                     ),
-                  ),
-                  Text(
-                    'Formatted property card with verified specs',
-                    style: AppTypography.bodySmall(
-                      color: isDark ? Colors.white60 : AppColors.inkSoft,
+                    Text(
+                      'Formatted property card with verified specs',
+                      style: AppTypography.bodySmall(color: t.fgMuted),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded),
+                icon: Icon(Icons.close_rounded, color: t.fgMuted),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -70,13 +58,9 @@ class PGBrochureModal extends StatelessWidget {
           // Visual Brochure Card
           Expanded(
             child: SingleChildScrollView(
-              child: Container(
+              child: AppGlassCard(
+                tone: AppGlassCardTone.subtle,
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF0F172A) : AppColors.cream,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: context.appBorder),
-                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -91,9 +75,9 @@ class PGBrochureModal extends StatelessWidget {
                               child: Container(
                                 width: 14,
                                 height: 14,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.marigold,
-                                  borderRadius: BorderRadius.only(
+                                decoration: BoxDecoration(
+                                  color: t.palette.solidBg,
+                                  borderRadius: const BorderRadius.only(
                                     topLeft: Radius.circular(6),
                                     topRight: Radius.circular(6),
                                     bottomRight: Radius.circular(6),
@@ -105,31 +89,15 @@ class PGBrochureModal extends StatelessWidget {
                             Text(
                               'PGCity Verified Listing',
                               style: AppTypography.monoBadge(
-                                color: isDark
-                                    ? AppColors.marigold
-                                    : AppColors.navy,
+                                color: t.palette.text,
                               ).copyWith(fontSize: 10),
                             ),
                           ],
                         ),
                         if (pg.isVerified)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.teal,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: const Text(
-                              '100% INSPECTED',
-                              style: TextStyle(
-                                fontSize: 8,
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                          const AppStatusChip(
+                            label: '100% INSPECTED',
+                            tone: AppStatusTone.success,
                           ),
                       ],
                     ),
@@ -145,8 +113,12 @@ class PGBrochureModal extends StatelessWidget {
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => Container(
                           height: 140,
-                          color: AppColors.marigold.withAlpha(40),
-                          child: const Icon(Icons.apartment_rounded, size: 36),
+                          color: t.palette.softBg,
+                          child: Icon(
+                            Icons.apartment_rounded,
+                            size: 36,
+                            color: t.palette.text,
+                          ),
                         ),
                       ),
                     ),
@@ -155,14 +127,12 @@ class PGBrochureModal extends StatelessWidget {
                     Text(
                       pg.name,
                       style: AppTypography.displaySmall(
-                        color: isDark ? Colors.white : AppColors.ink,
+                        color: t.foreground,
                       ).copyWith(fontSize: 18),
                     ),
                     Text(
                       '${pg.address}, ${pg.locality}, Ahmedabad',
-                      style: AppTypography.bodySmall(
-                        color: isDark ? Colors.white70 : AppColors.inkSoft,
-                      ),
+                      style: AppTypography.bodySmall(color: t.fgMuted),
                     ),
                     const SizedBox(height: 12),
 
@@ -170,30 +140,22 @@ class PGBrochureModal extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Container(
+                          child: AppGlassCard(
+                            borderRadius: t.controlRadius,
                             padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: context.appSurface,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: context.appBorder),
-                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   'Monthly Rent',
                                   style: AppTypography.monoLabel(
-                                    color: isDark
-                                        ? Colors.white38
-                                        : AppColors.inkSoft,
+                                    color: t.fgSubtle,
                                   ).copyWith(fontSize: 9),
                                 ),
                                 Text(
                                   '${CurrencyFormatter.format(pg.monthlyRent)}/mo',
                                   style: AppTypography.monoPrice(
-                                    color: isDark
-                                        ? const Color(0xFF38BDF8)
-                                        : AppColors.teal,
+                                    color: t.palette.text,
                                   ).copyWith(fontSize: 13),
                                 ),
                               ],
@@ -202,30 +164,22 @@ class PGBrochureModal extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Container(
+                          child: AppGlassCard(
+                            borderRadius: t.controlRadius,
                             padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: context.appSurface,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: context.appBorder),
-                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   'Security Deposit',
                                   style: AppTypography.monoLabel(
-                                    color: isDark
-                                        ? Colors.white38
-                                        : AppColors.inkSoft,
+                                    color: t.fgSubtle,
                                   ).copyWith(fontSize: 9),
                                 ),
                                 Text(
                                   CurrencyFormatter.format(pg.securityDeposit),
                                   style: AppTypography.titleSmall(
-                                    color: isDark
-                                        ? Colors.white
-                                        : AppColors.ink,
+                                    color: t.foreground,
                                   ).copyWith(fontSize: 13),
                                 ),
                               ],
@@ -237,39 +191,30 @@ class PGBrochureModal extends StatelessWidget {
                     const SizedBox(height: 12),
 
                     // Specs List
-                    _buildSpecRow('Room Sharing', pg.sharingType, isDark),
-                    _buildSpecRow('Food Included', pg.foodOption, isDark),
-                    _buildSpecRow('Electricity', pg.electricityOption, isDark),
-                    _buildSpecRow(
-                      'Lock-in / Minimum Stay',
-                      pg.minimumStay,
-                      isDark,
-                    ),
-                    _buildSpecRow('Verified Contact', pg.contactNumber, isDark),
+                    _buildSpecRow('Room Sharing', pg.sharingType, t),
+                    _buildSpecRow('Food Included', pg.foodOption, t),
+                    _buildSpecRow('Electricity', pg.electricityOption, t),
+                    _buildSpecRow('Lock-in / Minimum Stay', pg.minimumStay, t),
+                    _buildSpecRow('Verified Contact', pg.contactNumber, t),
                     const SizedBox(height: 14),
 
                     // QR Code Simulation for 360 Tour
-                    Container(
+                    AppGlassCard(
+                      tone: AppGlassCardTone.elevated,
+                      borderRadius: t.controlRadius,
                       padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: context.appBorder),
-                      ),
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF334155)
-                                  : AppColors.cream,
+                              color: t.surfaceSubtle,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.qr_code_2_rounded,
                               size: 36,
-                              color: AppColors.navy,
+                              color: t.palette.text,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -280,17 +225,13 @@ class PGBrochureModal extends StatelessWidget {
                                 Text(
                                   '360° Virtual Tour & Location',
                                   style: AppTypography.titleSmall(
-                                    color: isDark
-                                        ? Colors.white
-                                        : AppColors.ink,
+                                    color: t.foreground,
                                   ).copyWith(fontSize: 12),
                                 ),
                                 Text(
                                   'Scan QR or click link in WhatsApp message to inspect rooms virtually.',
                                   style: AppTypography.bodySmall(
-                                    color: isDark
-                                        ? Colors.white60
-                                        : AppColors.inkSoft,
+                                    color: t.fgMuted,
                                   ).copyWith(fontSize: 10),
                                 ),
                               ],
@@ -344,22 +285,18 @@ class PGBrochureModal extends StatelessWidget {
     );
   }
 
-  Widget _buildSpecRow(String label, String value, bool isDark) {
+  Widget _buildSpecRow(String label, String value, AppAppearanceTokens t) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: AppTypography.bodySmall(
-              color: isDark ? Colors.white60 : AppColors.inkSoft,
-            ),
-          ),
-          Text(
-            value,
-            style: AppTypography.titleSmall(
-              color: isDark ? Colors.white : AppColors.ink,
+          Text(label, style: AppTypography.bodySmall(color: t.fgMuted)),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppTypography.titleSmall(color: t.foreground),
             ),
           ),
         ],

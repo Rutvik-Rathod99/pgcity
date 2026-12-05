@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/data/models/user_model.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class EditProfileSheet extends StatefulWidget {
   final AppState appState;
@@ -59,6 +60,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   void _save() {
     if (!_formKey.currentState!.validate()) return;
 
+    final t = context.tokens;
     final cur = widget.appState.currentUser;
     final updated = UserModel(
       id: cur?.id ?? 'usr_${DateTime.now().millisecondsSinceEpoch}',
@@ -79,138 +81,156 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     widget.appState.saveUserProfile(updated);
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Profile updated successfully'),
-        backgroundColor: AppColors.teal,
+      SnackBar(
+        content: const Text('Profile updated successfully'),
+        backgroundColor: t.palette.solidBg,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.85,
-      ),
-      child: Scaffold(
-        backgroundColor: AppColors.cream,
-        appBar: AppBar(
-          backgroundColor: AppColors.cream,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.close_rounded, size: 20),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text(
-            'Edit Profile',
-            style: AppTypography.titleMedium(color: AppColors.ink),
-          ),
-        ),
-        body: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 90),
-            children: [
-              _buildLabel('Full Name'),
-              TextFormField(
-                controller: _nameController,
-                validator: (val) =>
-                    val == null || val.isEmpty ? 'Required' : null,
-                decoration: const InputDecoration(hintText: 'Full Name'),
-              ),
-              const SizedBox(height: 14),
+    final t = context.tokens;
 
-              _buildLabel('Phone Number'),
-              TextFormField(
-                controller: _phoneController,
-                validator: (val) =>
-                    val == null || val.isEmpty ? 'Required' : null,
-                decoration: const InputDecoration(hintText: '+91 XXXXX XXXXX'),
-              ),
-              const SizedBox(height: 14),
-
-              _buildLabel('Email Address'),
-              TextFormField(
-                controller: _emailController,
-                validator: (val) =>
-                    val == null || val.isEmpty ? 'Required' : null,
-                decoration: const InputDecoration(hintText: 'Email'),
-              ),
-              const SizedBox(height: 14),
-
-              _buildLabel('Gender'),
-              Row(
-                children: ['Male', 'Female', 'Other'].map((g) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(g),
-                      selected: _gender == g,
-                      onSelected: (val) {
-                        if (val) setState(() => _gender = g);
-                      },
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 14),
-
-              _buildLabel('Occupation / College'),
-              TextFormField(
-                controller: _occupationController,
-                decoration: const InputDecoration(
-                  hintText: 'College or Company name',
+    return AppGlassModalSheet(
+      maxHeightFraction: 0.88,
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          const AppSheetDragHandle(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 2, 10, 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Edit Profile',
+                  style: AppTypography.titleLarge(color: t.foreground),
                 ),
-              ),
-              const SizedBox(height: 14),
-
-              _buildLabel('Current City'),
-              TextFormField(
-                controller: _cityController,
-                decoration: const InputDecoration(hintText: 'City'),
-              ),
-              const SizedBox(height: 14),
-
-              _buildLabel('Emergency Contact (Optional)'),
-              TextFormField(
-                controller: _emergencyController,
-                decoration: const InputDecoration(
-                  hintText: 'Parent or Guardian Number',
+                IconButton(
+                  icon: Icon(Icons.close_rounded, size: 20, color: t.fgMuted),
+                  onPressed: () => Navigator.pop(context),
                 ),
-              ),
-            ],
-          ),
-        ),
-        bottomSheet: Container(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            12,
-            20,
-            MediaQuery.of(context).padding.bottom + 12,
-          ),
-          decoration: const BoxDecoration(
-            color: AppColors.paper,
-            border: Border(top: BorderSide(color: AppColors.line)),
-          ),
-          child: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _save,
-              child: const Text('Save Profile Changes'),
+              ],
             ),
           ),
-        ),
+          Divider(color: t.hairline),
+          Expanded(
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  14,
+                  20,
+                  MediaQuery.of(context).viewInsets.bottom + 24,
+                ),
+                children: [
+                  _buildLabel(t, 'Full Name'),
+                  TextFormField(
+                    controller: _nameController,
+                    style: TextStyle(color: t.foreground),
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Required' : null,
+                    decoration: const InputDecoration(hintText: 'Full Name'),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildLabel(t, 'Phone Number'),
+                  TextFormField(
+                    controller: _phoneController,
+                    style: TextStyle(color: t.foreground),
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Required' : null,
+                    decoration: const InputDecoration(
+                      hintText: '+91 XXXXX XXXXX',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildLabel(t, 'Email Address'),
+                  TextFormField(
+                    controller: _emailController,
+                    style: TextStyle(color: t.foreground),
+                    validator: (val) =>
+                        val == null || val.isEmpty ? 'Required' : null,
+                    decoration: const InputDecoration(hintText: 'Email'),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildLabel(t, 'Gender'),
+                  Row(
+                    children: ['Male', 'Female', 'Other'].map((g) {
+                      final active = _gender == g;
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: AppGlassControl(
+                          isPill: true,
+                          isSelected: active,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          onTap: () => setState(() => _gender = g),
+                          child: Text(
+                            g,
+                            style: AppTypography.bodySmall(
+                              color: active ? t.foreground : t.fgMuted,
+                            ).copyWith(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildLabel(t, 'Occupation / College'),
+                  TextFormField(
+                    controller: _occupationController,
+                    style: TextStyle(color: t.foreground),
+                    decoration: const InputDecoration(
+                      hintText: 'College or Company name',
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildLabel(t, 'Current City'),
+                  TextFormField(
+                    controller: _cityController,
+                    style: TextStyle(color: t.foreground),
+                    decoration: const InputDecoration(hintText: 'City'),
+                  ),
+                  const SizedBox(height: 14),
+                  _buildLabel(t, 'Emergency Contact (Optional)'),
+                  TextFormField(
+                    controller: _emergencyController,
+                    style: TextStyle(color: t.foreground),
+                    decoration: const InputDecoration(
+                      hintText: 'Parent or Guardian Number',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AppGlassChromeBar(
+            border: Border(top: BorderSide(color: t.hairline)),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              MediaQuery.of(context).padding.bottom + 12,
+            ),
+            child: AppGlassButton(
+              label: 'Save Profile Changes',
+              expand: true,
+              onPressed: _save,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildLabel(String label) {
+  Widget _buildLabel(AppAppearanceTokens t, String label) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Text(
-        label,
-        style: AppTypography.monoLabel(color: AppColors.inkSoft),
-      ),
+      child: Text(label, style: AppTypography.monoLabel(color: t.fgMuted)),
     );
   }
 }

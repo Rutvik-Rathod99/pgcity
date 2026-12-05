@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
 import 'package:pgcity/core/services/groq_ai_service.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
 import 'package:pgcity/presentation/screens/pg_detail/pg_web_screen.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class PGAiAssistantScreen extends StatefulWidget {
   final AppState appState;
@@ -152,194 +153,149 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
+    final topInset = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
-      backgroundColor: context.appBg,
-      appBar: AppBar(
-        backgroundColor: context.appSurface,
-        elevation: 0,
-        scrolledUnderElevation: 1,
-        shadowColor: Colors.black12,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: isDark ? Colors.white : AppColors.ink,
-            size: 18,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        titleSpacing: 0,
-        title: Row(
+      backgroundColor: t.canvasBg,
+      body: AppShellCanvas(
+        child: Column(
           children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF6366F1),
-                    Color(0xFFA855F7),
-                    Color(0xFFEC4899),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF6366F1).withAlpha(80),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.auto_awesome_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+            AppGlassChromeBar(
+              padding: EdgeInsets.fromLTRB(6, topInset + 4, 8, 8),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        'PGCity AI',
-                        style: AppTypography.titleMedium(
-                          color: isDark ? Colors.white : AppColors.ink,
-                        ).copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF6366F1).withAlpha(30),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: const Color(0xFF6366F1).withAlpha(80),
-                            width: 0.8,
-                          ),
-                        ),
-                        child: const Text(
-                          'Smart AI',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF6366F1),
-                          ),
-                        ),
-                      ),
-                    ],
+                  IconButton(
+                    icon: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      color: t.foreground,
+                      size: 18,
+                    ),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                  const SizedBox(height: 2),
-                  Row(
-                    children: [
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF10B981),
-                          shape: BoxShape.circle,
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      gradient: t.colorTheme.gradient,
+                      borderRadius: BorderRadius.circular(t.controlRadius),
+                      boxShadow: [
+                        BoxShadow(
+                          color: t.colorTheme.primary.withValues(alpha: 0.30),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
                         ),
+                      ],
+                    ),
+                    child: Center(
+                      child: Icon(
+                        Icons.auto_awesome_rounded,
+                        color: t.palette.solidText,
+                        size: 20,
                       ),
-                      const SizedBox(width: 5),
-                      Text(
-                        'Online · Real-time PG Data',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: isDark ? Colors.white60 : AppColors.inkSoft,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              'PGCity AI',
+                              style: AppTypography.titleMedium(
+                                color: t.foreground,
+                              ).copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(width: 6),
+                            const AppStatusChip(
+                              label: 'Smart AI',
+                              tone: AppStatusTone.primary,
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Container(
+                              width: 7,
+                              height: 7,
+                              decoration: BoxDecoration(
+                                color: t.success.fg,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              'Online · Real-time PG Data',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: t.fgMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      Icons.refresh_rounded,
+                      color: t.fgMuted,
+                      size: 22,
+                    ),
+                    tooltip: 'Reset Conversation',
+                    onPressed: () {
+                      setState(() {
+                        _messages.clear();
+                        _messages.add(
+                          AiChatMessage(
+                            id: 'ai_welcome_reset',
+                            text:
+                                '✨ Conversation reset. Ask me anything about student & professional PGs in Ahmedabad!',
+                            isUser: false,
+                            timestamp: DateTime.now(),
+                          ),
+                        );
+                      });
+                    },
                   ),
                 ],
               ),
             ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(
-              Icons.refresh_rounded,
-              color: isDark ? Colors.white70 : AppColors.inkSoft,
-              size: 22,
-            ),
-            tooltip: 'Reset Conversation',
-            onPressed: () {
-              setState(() {
-                _messages.clear();
-                _messages.add(
-                  AiChatMessage(
-                    id: 'ai_welcome_reset',
-                    text:
-                        '✨ Conversation reset. Ask me anything about student & professional PGs in Ahmedabad!',
-                    isUser: false,
-                    timestamp: DateTime.now(),
-                  ),
-                );
-              });
-            },
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Quick Prompts Carousel
-          Container(
-            height: 44,
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            decoration: BoxDecoration(
-              color: context.appSurface.withAlpha(180),
-              border: Border(
-                bottom: BorderSide(color: context.appBorder, width: 0.8),
+
+            // Quick Prompts Carousel
+            Container(
+              height: 46,
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              decoration: BoxDecoration(
+                color: t.surfaceSubtle,
+                border: Border(bottom: BorderSide(color: t.hairline, width: 1)),
               ),
-            ),
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              scrollDirection: Axis.horizontal,
-              itemCount: _quickPrompts.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, idx) {
-                final item = _quickPrompts[idx];
-                return InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () => _sendMessage(item['query'] as String),
-                  child: Container(
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                scrollDirection: Axis.horizontal,
+                itemCount: _quickPrompts.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, idx) {
+                  final item = _quickPrompts[idx];
+                  return AppGlassControl(
+                    isPill: true,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
-                      vertical: 6,
+                      vertical: 5,
                     ),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF1E293B)
-                          : const Color(0xFFF1F5F9),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: isDark
-                            ? const Color(0xFF334155)
-                            : const Color(0xFFE2E8F0),
-                        width: 1,
-                      ),
-                    ),
+                    onTap: () => _sendMessage(item['query'] as String),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           item['icon'] as IconData,
                           size: 13,
-                          color: const Color(0xFF6366F1),
+                          color: t.palette.text,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -347,78 +303,60 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,
-                            color: isDark
-                                ? const Color(0xFFE2E8F0)
-                                : AppColors.ink,
+                            color: t.foreground,
                           ),
                         ),
                       ],
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
 
-          // Message Thread
-          Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
-              itemCount: _messages.length + (_isLoading ? 1 : 0),
-              itemBuilder: (context, index) {
-                if (index == _messages.length && _isLoading) {
-                  return _buildLoadingBubble(isDark);
-                }
-                final msg = _messages[index];
-                return _buildMessageBubble(msg, isDark);
-              },
+            // Message Thread
+            Expanded(
+              child: ListView.builder(
+                controller: _scrollController,
+                padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+                itemCount: _messages.length + (_isLoading ? 1 : 0),
+                itemBuilder: (context, index) {
+                  if (index == _messages.length && _isLoading) {
+                    return _buildLoadingBubble(t);
+                  }
+                  final msg = _messages[index];
+                  return _buildMessageBubble(msg, t);
+                },
+              ),
             ),
-          ),
 
-          // Redesigned Integrated Text Input Box
-          _buildInputBar(isDark),
-        ],
+            // Redesigned Integrated Text Input Box
+            _buildInputBar(t),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildInputBar(bool isDark) {
-    return Container(
+  Widget _buildInputBar(AppAppearanceTokens t) {
+    return AppGlassChromeBar(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
-      decoration: BoxDecoration(
-        color: context.appSurface,
-        border: Border(
-          top: BorderSide(
-            color: context.appBorder.withAlpha(isDark ? 80 : 120),
-            width: 0.8,
-          ),
-        ),
-      ),
+      border: Border(top: BorderSide(color: t.isGlass ? t.border : t.hairline)),
       child: SafeArea(
         top: false,
         child: Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
+            color: t.surfaceControl,
             borderRadius: BorderRadius.circular(26),
             border: Border.all(
-              color: _focusNode.hasFocus
-                  ? const Color(0xFF6366F1)
-                  : (isDark
-                        ? const Color(0xFF334155)
-                        : const Color(0xFFCBD5E1)),
-              width: 1.2,
+              color: _focusNode.hasFocus ? t.palette.solidBg : t.borderStrong,
+              width: _focusNode.hasFocus ? 1.5 : 1,
             ),
           ),
           padding: const EdgeInsets.fromLTRB(14, 3, 6, 3),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.auto_awesome_rounded,
-                size: 18,
-                color: Color(0xFF6366F1),
-              ),
+              Icon(Icons.auto_awesome_rounded, size: 18, color: t.palette.text),
               const SizedBox(width: 8),
               Expanded(
                 child: TextField(
@@ -431,15 +369,12 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                   style: TextStyle(
                     fontSize: 13.5,
                     height: 1.3,
-                    color: isDark ? Colors.white : AppColors.ink,
+                    color: t.foreground,
                     fontWeight: FontWeight.w400,
                   ),
                   decoration: InputDecoration(
                     hintText: widget.appState.tr('ask_ai_hint'),
-                    hintStyle: TextStyle(
-                      fontSize: 12.5,
-                      color: isDark ? Colors.white38 : AppColors.inkSoft,
-                    ),
+                    hintStyle: TextStyle(fontSize: 12.5, color: t.fgSubtle),
                     isDense: true,
                     filled: false,
                     fillColor: Colors.transparent,
@@ -468,7 +403,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                     child: Icon(
                       Icons.cancel_rounded,
                       size: 16,
-                      color: isDark ? Colors.white38 : AppColors.inkSoft,
+                      color: t.fgSubtle,
                     ),
                   ),
                 ),
@@ -482,23 +417,15 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                   height: 36,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: _hasText
-                        ? const LinearGradient(
-                            colors: [Color(0xFF6366F1), Color(0xFFA855F7)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          )
-                        : null,
-                    color: _hasText
-                        ? null
-                        : (isDark
-                              ? const Color(0xFF334155)
-                              : const Color(0xFFCBD5E1)),
+                    gradient: _hasText ? t.colorTheme.gradient : null,
+                    color: _hasText ? null : t.surfaceSubtle,
                     boxShadow: _hasText
                         ? [
                             BoxShadow(
-                              color: const Color(0xFF6366F1).withAlpha(100),
-                              blurRadius: 6,
+                              color: t.colorTheme.primary.withValues(
+                                alpha: 0.35,
+                              ),
+                              blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
                           ]
@@ -507,9 +434,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                   child: Center(
                     child: Icon(
                       Icons.arrow_upward_rounded,
-                      color: _hasText
-                          ? Colors.white
-                          : (isDark ? Colors.white30 : Colors.white70),
+                      color: _hasText ? t.palette.solidText : t.fgSubtle,
                       size: 20,
                     ),
                   ),
@@ -522,7 +447,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
     );
   }
 
-  Widget _buildMessageBubble(AiChatMessage msg, bool isDark) {
+  Widget _buildMessageBubble(AiChatMessage msg, AppAppearanceTokens t) {
     final isUser = msg.isUser;
     final allPGs = widget.appState.allPGs;
 
@@ -546,24 +471,20 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                   height: 32,
                   margin: const EdgeInsets.only(top: 2),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF6366F1), Color(0xFFA855F7)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    gradient: t.colorTheme.gradient,
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF6366F1).withAlpha(60),
+                        color: t.colorTheme.primary.withValues(alpha: 0.25),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),
                     ],
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Icons.auto_awesome_rounded,
-                      color: Colors.white,
+                      color: t.palette.solidText,
                       size: 16,
                     ),
                   ),
@@ -576,35 +497,20 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                   decoration: BoxDecoration(
-                    color: isUser
-                        ? const Color(0xFF6366F1)
-                        : (isDark ? const Color(0xFF1E293B) : Colors.white),
+                    color: isUser ? t.palette.solidBg : t.surface,
                     borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(isUser ? 20 : 4),
-                      topRight: const Radius.circular(20),
-                      bottomLeft: const Radius.circular(20),
-                      bottomRight: Radius.circular(isUser ? 4 : 20),
+                      topLeft: Radius.circular(isUser ? t.cardRadius : 4),
+                      topRight: Radius.circular(t.cardRadius),
+                      bottomLeft: Radius.circular(t.cardRadius),
+                      bottomRight: Radius.circular(isUser ? 4 : t.cardRadius),
                     ),
-                    border: isUser
-                        ? null
-                        : Border.all(
-                            color: isDark
-                                ? const Color(0xFF334155)
-                                : const Color(0xFFE2E8F0),
-                            width: 1,
-                          ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withAlpha(isDark ? 30 : 8),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+                    border: isUser ? null : Border.all(color: t.border),
+                    boxShadow: t.cardShadows,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildFormattedText(msg.text, isUser, isDark),
+                      _buildFormattedText(msg.text, isUser, t),
                       const SizedBox(height: 6),
                       Row(
                         mainAxisSize: MainAxisSize.min,
@@ -614,10 +520,8 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                             style: TextStyle(
                               fontSize: 10,
                               color: isUser
-                                  ? Colors.white70
-                                  : (isDark
-                                        ? Colors.white38
-                                        : AppColors.inkSoft),
+                                  ? t.palette.solidText.withValues(alpha: 0.78)
+                                  : t.fgSubtle,
                             ),
                           ),
                           if (!isUser) ...[
@@ -642,9 +546,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                                 child: Icon(
                                   Icons.copy_rounded,
                                   size: 13,
-                                  color: isDark
-                                      ? Colors.white38
-                                      : AppColors.inkSoft,
+                                  color: t.fgSubtle,
                                 ),
                               ),
                             ),
@@ -664,13 +566,14 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                   height: 32,
                   margin: const EdgeInsets.only(top: 2),
                   decoration: BoxDecoration(
-                    color: AppColors.marigold,
+                    color: t.palette.softBg,
+                    border: Border.all(color: t.palette.softBorder),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Icons.person_rounded,
-                      color: AppColors.navy,
+                      color: t.palette.text,
                       size: 18,
                     ),
                   ),
@@ -689,10 +592,12 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                 children: msg.referencedPGIds.map((pgId) {
                   final matched = allPGs.where((p) => p.id == pgId).firstOrNull;
                   if (matched == null) return const SizedBox.shrink();
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: AppGlassCard(
+                      padding: const EdgeInsets.all(10),
+                      borderRadius: t.controlRadius + 2,
+                      borderColor: t.palette.softBorder,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -704,107 +609,85 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                           ),
                         );
                       },
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? const Color(0xFF0F172A)
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: const Color(0xFF6366F1).withAlpha(100),
-                            width: 1,
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.network(
+                              matched.photos.first,
+                              width: 48,
+                              height: 48,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(
+                                    width: 48,
+                                    height: 48,
+                                    color: t.palette.softBg,
+                                    child: Icon(
+                                      Icons.apartment_rounded,
+                                      color: t.palette.text,
+                                      size: 20,
+                                    ),
+                                  ),
+                            ),
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF6366F1).withAlpha(20),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  matched.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: t.foreground,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${matched.locality} · ₹${matched.monthlyRent.toInt()}/mo',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: t.palette.text,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            ClipRRect(
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: t.palette.solidBg,
                               borderRadius: BorderRadius.circular(8),
-                              child: Image.network(
-                                matched.photos.first,
-                                width: 48,
-                                height: 48,
-                                fit: BoxFit.cover,
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Container(
-                                      width: 48,
-                                      height: 48,
-                                      color: AppColors.navy,
-                                      child: const Icon(
-                                        Icons.apartment_rounded,
-                                        color: Colors.white,
-                                        size: 20,
-                                      ),
-                                    ),
-                              ),
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    matched.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      color: isDark
-                                          ? Colors.white
-                                          : AppColors.ink,
-                                    ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'View',
+                                  style: TextStyle(
+                                    color: t.palette.solidText,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${matched.locality} · ₹${matched.monthlyRent.toInt()}/mo',
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF6366F1),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                                const SizedBox(width: 2),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: t.palette.solidText,
+                                  size: 12,
+                                ),
+                              ],
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF6366F1),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'View',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  SizedBox(width: 2),
-                                  Icon(
-                                    Icons.arrow_forward_rounded,
-                                    color: Colors.white,
-                                    size: 12,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   );
@@ -817,7 +700,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
     );
   }
 
-  Widget _buildLoadingBubble(bool isDark) {
+  Widget _buildLoadingBubble(AppAppearanceTokens t) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
@@ -827,17 +710,13 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF6366F1), Color(0xFFA855F7)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              gradient: t.colorTheme.gradient,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.auto_awesome_rounded,
-                color: Colors.white,
+                color: t.palette.solidText,
                 size: 16,
               ),
             ),
@@ -846,38 +725,25 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B) : Colors.white,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(4),
-                topRight: Radius.circular(20),
-                bottomLeft: Radius.circular(20),
-                bottomRight: Radius.circular(20),
+              color: t.surface,
+              borderRadius: BorderRadius.only(
+                topLeft: const Radius.circular(4),
+                topRight: Radius.circular(t.cardRadius),
+                bottomLeft: Radius.circular(t.cardRadius),
+                bottomRight: Radius.circular(t.cardRadius),
               ),
-              border: Border.all(
-                color: isDark
-                    ? const Color(0xFF334155)
-                    : const Color(0xFFE2E8F0),
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withAlpha(isDark ? 30 : 8),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              border: Border.all(color: t.border),
+              boxShadow: t.cardShadows,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 14,
                   height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      Color(0xFF6366F1),
-                    ),
+                    valueColor: AlwaysStoppedAnimation<Color>(t.palette.text),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -886,7 +752,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                   style: TextStyle(
                     fontSize: 12.5,
                     fontStyle: FontStyle.italic,
-                    color: isDark ? Colors.white70 : AppColors.inkSoft,
+                    color: t.fgMuted,
                   ),
                 ),
               ],
@@ -904,14 +770,14 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
     return '$hour:$minute $period';
   }
 
-  Widget _buildFormattedText(String text, bool isUser, bool isDark) {
+  Widget _buildFormattedText(String text, bool isUser, AppAppearanceTokens t) {
     if (isUser) {
       return SelectableText(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13.5,
           height: 1.45,
-          color: Colors.white,
+          color: t.palette.solidText,
           fontWeight: FontWeight.w400,
         ),
       );
@@ -937,9 +803,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: isDark
-                    ? const Color(0xFF38BDF8)
-                    : const Color(0xFF4F46E5),
+                color: t.palette.text,
               ),
             ),
           ),
@@ -955,7 +819,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
               style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w800,
-                color: isDark ? Colors.white : AppColors.ink,
+                color: t.foreground,
               ),
             ),
           ),
@@ -993,12 +857,10 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,
-                    color: isDark
-                        ? const Color(0xFF818CF8)
-                        : const Color(0xFF6366F1),
+                    color: t.palette.text,
                   ),
                 ),
-                Expanded(child: _buildRichSpanText(bulletContent, isDark)),
+                Expanded(child: _buildRichSpanText(bulletContent, t)),
               ],
             ),
           ),
@@ -1010,7 +872,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
       widgets.add(
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
-          child: _buildRichSpanText(trimmed, isDark),
+          child: _buildRichSpanText(trimmed, t),
         ),
       );
     }
@@ -1021,7 +883,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
     );
   }
 
-  Widget _buildRichSpanText(String rawText, bool isDark) {
+  Widget _buildRichSpanText(String rawText, AppAppearanceTokens t) {
     final spans = <InlineSpan>[];
     final regex = RegExp(r'(\*\*.*?\*\*|\*.*?\*|`.*?`)');
     int lastIndex = 0;
@@ -1034,7 +896,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
             style: TextStyle(
               fontSize: 13.5,
               height: 1.45,
-              color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF1E293B),
+              color: t.foreground,
               fontWeight: FontWeight.w400,
             ),
           ),
@@ -1050,7 +912,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
             style: TextStyle(
               fontSize: 13.5,
               height: 1.45,
-              color: isDark ? Colors.white : AppColors.ink,
+              color: t.foreground,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -1064,7 +926,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
               fontSize: 13.5,
               height: 1.45,
               fontStyle: FontStyle.italic,
-              color: isDark ? const Color(0xFFE2E8F0) : AppColors.ink,
+              color: t.fgMuted,
             ),
           ),
         );
@@ -1077,9 +939,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
               margin: const EdgeInsets.symmetric(horizontal: 2),
               decoration: BoxDecoration(
-                color: isDark
-                    ? const Color(0xFF334155)
-                    : const Color(0xFFE2E8F0),
+                color: t.palette.softBg,
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
@@ -1088,9 +948,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
                   fontSize: 11.5,
                   fontFamily: 'monospace',
                   fontWeight: FontWeight.w600,
-                  color: isDark
-                      ? const Color(0xFF38BDF8)
-                      : const Color(0xFF4F46E5),
+                  color: t.palette.text,
                 ),
               ),
             ),
@@ -1108,7 +966,7 @@ class _PGAiAssistantScreenState extends State<PGAiAssistantScreen>
           style: TextStyle(
             fontSize: 13.5,
             height: 1.45,
-            color: isDark ? const Color(0xFFF1F5F9) : const Color(0xFF1E293B),
+            color: t.foreground,
             fontWeight: FontWeight.w400,
           ),
         ),

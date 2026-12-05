@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/core/utils/currency_formatter.dart';
 import 'package:pgcity/data/models/enrollment_model.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
 import 'package:pgcity/presentation/screens/pg_detail/pg_web_screen.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class MyEnrollmentsScreen extends StatefulWidget {
   final AppState appState;
@@ -21,7 +22,8 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
+    final topInset = MediaQuery.paddingOf(context).top;
     final allEnrollments = widget.appState.enrollments;
 
     final filtered = allEnrollments.where((e) {
@@ -38,62 +40,84 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: context.appBg,
-      appBar: AppBar(
-        backgroundColor: context.appBg,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: isDark ? Colors.white : AppColors.ink,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          '${widget.appState.tr('my_enrollments')} (${allEnrollments.length})',
-          style: AppTypography.titleMedium(
-            color: isDark ? Colors.white : AppColors.ink,
-          ),
-        ),
-      ),
-      body: Column(
-        children: [
-          // Filter Chips Row
-          if (allEnrollments.isNotEmpty)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      backgroundColor: t.canvasBg,
+      body: AppShellCanvas(
+        child: Column(
+          children: [
+            AppGlassChromeBar(
+              padding: EdgeInsets.fromLTRB(6, topInset + 4, 16, 8),
               child: Row(
-                children: ['All', 'In Review', 'Accepted', 'Rejected'].map((f) {
-                  final isSel = _filter == f;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(f),
-                      selected: isSel,
-                      onSelected: (val) {
-                        if (val) setState(() => _filter = f);
-                      },
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.arrow_back_rounded, color: t.foreground),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      '${widget.appState.tr('my_enrollments')} (${allEnrollments.length})',
+                      style: AppTypography.titleMedium(color: t.foreground),
                     ),
-                  );
-                }).toList(),
+                  ),
+                ],
               ),
             ),
 
-          Expanded(
-            child: filtered.isEmpty
-                ? _buildEmptyState(context, isDark, allEnrollments.isEmpty)
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      final enr = filtered[index];
-                      return _buildEnrollmentCard(context, enr, isDark);
-                    },
-                  ),
-          ),
-        ],
+            // Filter Chips Row
+            if (allEnrollments.isNotEmpty)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                child: Row(
+                  children: ['All', 'In Review', 'Accepted', 'Rejected'].map((
+                    f,
+                  ) {
+                    final isSel = _filter == f;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: AppGlassControl(
+                        isPill: true,
+                        isSelected: isSel,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        onTap: () => setState(() => _filter = f),
+                        child: Text(
+                          f,
+                          style: AppTypography.titleSmall(
+                            color: isSel ? t.palette.text : t.fgMuted,
+                          ).copyWith(fontSize: 12),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+
+            Expanded(
+              child: filtered.isEmpty
+                  ? _buildEmptyState(context, t, allEnrollments.isEmpty)
+                  : ListView.separated(
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        8,
+                        16,
+                        30 + MediaQuery.paddingOf(context).bottom,
+                      ),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => SizedBox(height: t.gridGap),
+                      itemBuilder: (context, index) {
+                        final enr = filtered[index];
+                        return _buildEnrollmentCard(context, enr, t);
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -101,16 +125,10 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
   Widget _buildEnrollmentCard(
     BuildContext context,
     EnrollmentModel enr,
-    bool isDark,
+    AppAppearanceTokens t,
   ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.appSurface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: context.appBorder),
-        boxShadow: const [AppColors.softShadow],
-      ),
+    return AppGlassCard(
+      padding: EdgeInsets.all(t.cardPad),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -124,18 +142,12 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
                   children: [
                     Text(
                       enr.pgName,
-                      style: AppTypography.titleMedium(
-                        color: isDark ? Colors.white : AppColors.ink,
-                      ),
+                      style: AppTypography.titleMedium(color: t.foreground),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       'Submitted on ${DateFormat('dd MMM yyyy, hh:mm a').format(enr.submittedAt)}',
-                      style: AppTypography.bodySmall(
-                        color: isDark
-                            ? const Color(0xFF94A3B8)
-                            : AppColors.inkSoft,
-                      ),
+                      style: AppTypography.bodySmall(color: t.fgMuted),
                     ),
                   ],
                 ),
@@ -145,7 +157,7 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
             ],
           ),
           const SizedBox(height: 14),
-          Divider(color: context.appBorder),
+          Divider(color: t.hairline),
           const SizedBox(height: 10),
 
           // Details Grid
@@ -156,7 +168,7 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
                   'Room Sharing',
                   enr.sharingType,
                   Icons.meeting_room_outlined,
-                  isDark,
+                  t,
                 ),
               ),
               Expanded(
@@ -164,8 +176,8 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
                   'Monthly Rent',
                   CurrencyFormatter.format(enr.pgRent),
                   Icons.payments_outlined,
-                  isDark,
-                  valueColor: isDark ? const Color(0xFF38BDF8) : AppColors.teal,
+                  t,
+                  valueColor: t.palette.text,
                 ),
               ),
             ],
@@ -179,7 +191,7 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
                   'Move-in Date',
                   DateFormat('dd MMM yyyy').format(enr.moveInDate),
                   Icons.calendar_today_outlined,
-                  isDark,
+                  t,
                 ),
               ),
               Expanded(
@@ -187,7 +199,7 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
                   'Applicant Mobile',
                   enr.applicantPhone,
                   Icons.phone_outlined,
-                  isDark,
+                  t,
                 ),
               ),
             ],
@@ -201,7 +213,7 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
               Text(
                 'Application ID: ${enr.id.substring(0, enr.id.length > 12 ? 12 : enr.id.length)}...',
                 style: AppTypography.monoLabel(
-                  color: isDark ? Colors.white38 : AppColors.inkSoft,
+                  color: t.fgSubtle,
                 ).copyWith(fontSize: 10),
               ),
               GestureDetector(
@@ -223,7 +235,6 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
                         content: Text(
                           'Viewing application details for ${enr.pgName}',
                         ),
-                        backgroundColor: AppColors.teal,
                       ),
                     );
                   }
@@ -236,16 +247,14 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: isDark
-                            ? const Color(0xFF38BDF8)
-                            : AppColors.teal,
+                        color: t.palette.text,
                       ),
                     ),
                     const SizedBox(width: 4),
                     Icon(
                       Icons.arrow_forward_ios_rounded,
                       size: 11,
-                      color: isDark ? const Color(0xFF38BDF8) : AppColors.teal,
+                      color: t.palette.text,
                     ),
                   ],
                 ),
@@ -261,17 +270,13 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
     String label,
     String value,
     IconData icon,
-    bool isDark, {
+    AppAppearanceTokens t, {
     Color? valueColor,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          size: 15,
-          color: isDark ? Colors.white60 : AppColors.inkSoft,
-        ),
+        Icon(icon, size: 15, color: t.fgMuted),
         const SizedBox(width: 6),
         Expanded(
           child: Column(
@@ -281,7 +286,7 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
                 label,
                 style: TextStyle(
                   fontSize: 10.5,
-                  color: isDark ? const Color(0xFF94A3B8) : AppColors.inkSoft,
+                  color: t.fgMuted,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -290,7 +295,7 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: valueColor ?? (isDark ? Colors.white : AppColors.ink),
+                  color: valueColor ?? t.foreground,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -302,124 +307,92 @@ class _MyEnrollmentsScreenState extends State<MyEnrollmentsScreen> {
   }
 
   Widget _buildStatusBadge(EnrollmentStatus status) {
-    Color bg;
-    Color fg;
-    String label;
-    IconData icon;
-
     switch (status) {
       case EnrollmentStatus.underReview:
       case EnrollmentStatus.submitted:
-        bg = AppColors.marigold.withAlpha(40);
-        fg = AppColors.marigoldDark;
-        label = status == EnrollmentStatus.submitted
-            ? 'Submitted'
-            : 'Under Review';
-        icon = Icons.hourglass_top_rounded;
-        break;
+        return AppStatusChip(
+          label: status == EnrollmentStatus.submitted
+              ? 'Submitted'
+              : 'Under Review',
+          tone: AppStatusTone.warning,
+          icon: Icons.hourglass_top_rounded,
+        );
       case EnrollmentStatus.accepted:
-        bg = AppColors.teal.withAlpha(40);
-        fg = AppColors.teal;
-        label = 'Accepted';
-        icon = Icons.check_circle_outline_rounded;
-        break;
+        return const AppStatusChip(
+          label: 'Accepted',
+          tone: AppStatusTone.success,
+          icon: Icons.check_circle_outline_rounded,
+        );
       case EnrollmentStatus.rejected:
-        bg = AppColors.error.withAlpha(30);
-        fg = AppColors.error;
-        label = 'Declined';
-        icon = Icons.cancel_outlined;
-        break;
+        return const AppStatusChip(
+          label: 'Declined',
+          tone: AppStatusTone.danger,
+          icon: Icons.cancel_outlined,
+        );
       case EnrollmentStatus.cancelled:
-        bg = Colors.grey.withAlpha(40);
-        fg = Colors.grey;
-        label = 'Cancelled';
-        icon = Icons.cancel_outlined;
-        break;
+        return const AppStatusChip(
+          label: 'Cancelled',
+          tone: AppStatusTone.neutral,
+          icon: Icons.cancel_outlined,
+        );
     }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: fg),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: fg,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   Widget _buildEmptyState(
     BuildContext context,
-    bool isDark,
+    AppAppearanceTokens t,
     bool noEnrollmentsAtAll,
   ) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : AppColors.tealLight,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.assignment_outlined,
-                size: 36,
-                color: isDark ? const Color(0xFF38BDF8) : AppColors.teal,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              noEnrollmentsAtAll
-                  ? 'No Enrollment Applications Yet'
-                  : 'No Applications in this Category',
-              style: AppTypography.titleMedium(
-                color: isDark ? Colors.white : AppColors.ink,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              noEnrollmentsAtAll
-                  ? 'When you apply to a PG using "Enroll Now", your application and manager status will appear here.'
-                  : 'Try selecting a different filter above.',
-              style: AppTypography.bodySmall(
-                color: isDark ? Colors.white60 : AppColors.inkSoft,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            if (noEnrollmentsAtAll) ...[
-              const SizedBox(height: 20),
-              ElevatedButton.icon(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.search_rounded, size: 16),
-                label: const Text('Explore PGs'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
+        padding: const EdgeInsets.all(28),
+        child: AppGlassCard(
+          tone: AppGlassCardTone.elevated,
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: t.palette.softBg,
+                  border: Border.all(color: t.palette.softBorder),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.assignment_outlined,
+                  size: 36,
+                  color: t.palette.text,
                 ),
               ),
+              const SizedBox(height: 16),
+              Text(
+                noEnrollmentsAtAll
+                    ? 'No Enrollment Applications Yet'
+                    : 'No Applications in this Category',
+                style: AppTypography.titleMedium(color: t.foreground),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                noEnrollmentsAtAll
+                    ? 'When you apply to a PG using "Enroll Now", your application and manager status will appear here.'
+                    : 'Try selecting a different filter above.',
+                style: AppTypography.bodySmall(color: t.fgMuted),
+                textAlign: TextAlign.center,
+              ),
+              if (noEnrollmentsAtAll) ...[
+                const SizedBox(height: 20),
+                AppGlassButton(
+                  label: 'Explore PGs',
+                  icon: Icons.search_rounded,
+                  isPill: true,
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

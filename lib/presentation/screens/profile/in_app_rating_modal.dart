@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class InAppRatingModal extends StatefulWidget {
   final AppState appState;
@@ -65,20 +66,28 @@ class _InAppRatingModalState extends State<InAppRatingModal> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final t = context.tokens;
 
-    return Padding(
+    return AppGlassModalSheet(
       padding: EdgeInsets.fromLTRB(
         20,
-        16,
+        8,
         20,
         MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      child: _submitted ? _buildSuccessView(isDark) : _buildRatingForm(isDark),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const AppSheetDragHandle(),
+            _submitted ? _buildSuccessView(t) : _buildRatingForm(t),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildRatingForm(bool isDark) {
+  Widget _buildRatingForm(AppAppearanceTokens t) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,12 +97,10 @@ class _InAppRatingModalState extends State<InAppRatingModal> {
           children: [
             Text(
               'Rate PGCity Ahmedabad',
-              style: AppTypography.titleLarge(
-                color: isDark ? Colors.white : AppColors.ink,
-              ),
+              style: AppTypography.titleLarge(color: t.foreground),
             ),
             IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: Icon(Icons.close_rounded, color: t.fgMuted),
               onPressed: () => Navigator.pop(context),
             ),
           ],
@@ -101,13 +108,9 @@ class _InAppRatingModalState extends State<InAppRatingModal> {
         const SizedBox(height: 4),
         Text(
           'Your feedback helps us curate the best student & professional living spaces in Ahmedabad.',
-          style: AppTypography.bodySmall(
-            color: isDark ? Colors.white70 : AppColors.inkSoft,
-          ),
+          style: AppTypography.bodySmall(color: t.fgMuted),
         ),
         const SizedBox(height: 18),
-
-        // 5 Star Selector
         Center(
           child: Column(
             children: [
@@ -129,8 +132,8 @@ class _InAppRatingModalState extends State<InAppRatingModal> {
                               : Icons.star_outline_rounded,
                           size: 38,
                           color: isFilled
-                              ? AppColors.marigold
-                              : (isDark ? Colors.white38 : AppColors.line),
+                              ? const Color(0xFFF59E0B)
+                              : t.fgSubtle,
                         ),
                       ),
                     ),
@@ -140,19 +143,15 @@ class _InAppRatingModalState extends State<InAppRatingModal> {
               const SizedBox(height: 8),
               Text(
                 _getRatingLabel(_selectedRating),
-                style: AppTypography.titleMedium(color: AppColors.marigoldDark),
+                style: AppTypography.titleMedium(color: t.palette.text),
               ),
             ],
           ),
         ),
         const SizedBox(height: 18),
-
-        // Feedback Tags
         Text(
           'What did you like most?',
-          style: AppTypography.titleSmall(
-            color: isDark ? Colors.white : AppColors.ink,
-          ),
+          style: AppTypography.titleSmall(color: t.foreground),
         ),
         const SizedBox(height: 8),
         Wrap(
@@ -160,79 +159,48 @@ class _InAppRatingModalState extends State<InAppRatingModal> {
           runSpacing: 8,
           children: _availableTags.map((tag) {
             final isSelected = _selectedTags.contains(tag);
-            return FilterChip(
-              label: Text(tag),
-              selected: isSelected,
-              onSelected: (selected) {
+            return AppGlassControl(
+              isPill: true,
+              isSelected: isSelected,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              onTap: () {
                 setState(() {
-                  if (selected) {
-                    _selectedTags.add(tag);
-                  } else {
+                  if (isSelected) {
                     _selectedTags.remove(tag);
+                  } else {
+                    _selectedTags.add(tag);
                   }
                 });
               },
-              selectedColor: AppColors.navy,
-              labelStyle: TextStyle(
-                color: isSelected
-                    ? Colors.white
-                    : (isDark ? Colors.white70 : AppColors.ink),
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-              ),
-              backgroundColor: isDark
-                  ? const Color(0xFF1E293B)
-                  : AppColors.paper,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-                side: BorderSide(
-                  color: isSelected
-                      ? AppColors.navy
-                      : (isDark ? Colors.white24 : AppColors.line),
-                ),
+              child: Text(
+                tag,
+                style: AppTypography.bodySmall(
+                  color: isSelected ? t.foreground : t.fgMuted,
+                ).copyWith(fontSize: 11, fontWeight: FontWeight.w600),
               ),
             );
           }).toList(),
         ),
         const SizedBox(height: 14),
-
-        // Text Feedback
         TextField(
           controller: _feedbackController,
           maxLines: 3,
-          decoration: InputDecoration(
+          style: TextStyle(color: t.foreground),
+          decoration: const InputDecoration(
             hintText: 'Share your experience finding a PG in Ahmedabad...',
-            hintStyle: AppTypography.bodySmall(
-              color: isDark ? Colors.white38 : AppColors.inkSoft,
-            ),
           ),
         ),
         const SizedBox(height: 18),
-
-        // Submit Button
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: _submitRating,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.marigold,
-              foregroundColor: AppColors.navy,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Text(
-              'Submit Rating & Review',
-              style: AppTypography.button(color: AppColors.navy),
-            ),
-          ),
+        AppGlassButton(
+          label: 'Submit Rating & Review',
+          expand: true,
+          onPressed: _submitRating,
         ),
       ],
     );
   }
 
-  Widget _buildSuccessView(bool isDark) {
+  Widget _buildSuccessView(AppAppearanceTokens t) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -240,46 +208,32 @@ class _InAppRatingModalState extends State<InAppRatingModal> {
         Container(
           width: 64,
           height: 64,
-          decoration: const BoxDecoration(
-            color: AppColors.teal,
+          decoration: BoxDecoration(
+            color: t.palette.solidBg,
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.favorite_rounded,
-            color: Colors.white,
-            size: 36,
+            color: t.palette.solidText,
+            size: 32,
           ),
         ),
         const SizedBox(height: 16),
         Text(
           'Thank You for Rating!',
-          style: AppTypography.titleLarge(
-            color: isDark ? Colors.white : AppColors.ink,
-          ),
+          style: AppTypography.titleLarge(color: t.foreground),
         ),
         const SizedBox(height: 6),
         Text(
           'Your feedback directly powers our on-ground verification team in Ahmedabad. We appreciate your support!',
           textAlign: TextAlign.center,
-          style: AppTypography.bodySmall(
-            color: isDark ? Colors.white70 : AppColors.inkSoft,
-          ),
+          style: AppTypography.bodySmall(color: t.fgMuted),
         ),
         const SizedBox(height: 20),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.navy,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: const Text('Close'),
-          ),
+        AppGlassButton(
+          label: 'Close',
+          expand: true,
+          onPressed: () => Navigator.pop(context),
         ),
         const SizedBox(height: 8),
       ],

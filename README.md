@@ -13,8 +13,9 @@
   <a href="#-architecture--tech-stack"><img src="https://img.shields.io/badge/Flutter-v3.41%2B-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter" /></a>
   <a href="#-architecture--tech-stack"><img src="https://img.shields.io/badge/Dart-v3.0%2B-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart" /></a>
   <a href="#-groq-ai-assistant"><img src="https://img.shields.io/badge/AI_Engine-Groq_LLaMA_3.3_70B-6366F1?style=for-the-badge&logo=openai&logoColor=white" alt="Groq AI" /></a>
-  <a href="#-appearance-customization--i18n"><img src="https://img.shields.io/badge/Typography-12%20Fonts%20(Ubuntu%20%7C%20Apple%20%7C%20Mac)-EC4899?style=for-the-badge&logo=googlefonts&logoColor=white" alt="Typography" /></a>
-  <a href="#-testing--quality-assurance"><img src="https://img.shields.io/badge/Tests-25%20Passed-10B981?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Tests" /></a>
+  <a href="#-architecture--tech-stack"><img src="https://img.shields.io/badge/UI_System-SchoolzOk_Liquid_Glass-007AFF?style=for-the-badge" alt="Liquid Glass UI" /></a>
+  <a href="#-appearance-customization--i18n"><img src="https://img.shields.io/badge/Typography-16%20Fonts%20(10%20SchoolzOk%20Core)-EC4899?style=for-the-badge&logo=googlefonts&logoColor=white" alt="Typography" /></a>
+  <a href="#-testing--quality-assurance"><img src="https://img.shields.io/badge/Tests-27%20Passed-10B981?style=for-the-badge&logo=checkmarx&logoColor=white" alt="Tests" /></a>
   <a href="#-testing--quality-assurance"><img src="https://img.shields.io/badge/Analysis-0%20Issues-38BDF8?style=for-the-badge&logo=dart&logoColor=white" alt="Analysis" /></a>
   <a href="#-license"><img src="https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge" alt="License" /></a>
 </p>
@@ -39,7 +40,7 @@
   - [9. 💬 In-App Landlord Chat Assistant](#9--in-app-landlord-chat-assistant)
   - [10. 📄 Digital Tenancy Contract & HRA Invoices](#10--digital-tenancy-contract--hra-invoices)
 - [🔐 Authentication & Security](#-authentication--security)
-- [🎨 Appearance Customization & 12 Typography Styles](#-appearance-customization--i18n)
+- [🎨 Liquid Glass UI, Appearance Studio & 16 Typography Styles](#-appearance-customization--i18n)
 - [📁 Secure Environment Variables (.env)](#-secure-environment-variables-env)
 - [🏗️ Architecture & Directory Structure](#-architecture--tech-stack)
 - [🧪 Testing & Quality Assurance](#-testing--quality-assurance)
@@ -170,10 +171,22 @@ Integrated with Groq Cloud's ultra-fast **LLaMA 3.3 70B Versatile** model (`EnvC
 
 ---
 
-## 🎨 Appearance Customization & 12 Typography Styles
+## 🎨 Appearance Customization & 16 Typography Styles
 
-- **Theme Modes**: Crisp Light Mode (`#F6F1E6`), Sleek Dark Mode (`#0F172A`), and System Default.
-- **12 Curated Typography Options (`AppFontFamily`)**:
+PGCity implements the full **SchoolzOk Liquid Glass Material System** (`AppAppearanceTokens` + `AppearanceScope` + `glass_ui.dart`) with synchronized SharedPreferences persistence and top-bar `AppearanceQuickControls`:
+
+- **Theme Modes**: Crisp Light Mode (`#F5F6F8`), Obsidian Dark Mode (`#090A0D`), and System Default.
+- **4 Surface Backdrops (`AppSurfaceStyle`)**:
+  - **Liquid Glass** (frosted translucent blur with corner radial mist)
+  - **Ivory Paper** (`#FDFBF7` / `#070D17`)
+  - **Crisp Pure** (`#F8FAFC` / `#09090B`)
+  - **Warm Sand** (`#F4F1EA` / `#0B1322`)
+- **Glass Transparency Slider**: Interactive `10%–80%` slider + 4 quick presets (**Frosted `15%`**, **Balanced `35%`**, **Crystal `55%`**, **Sheer `75%`**).
+- **13 WCAG 2.1 AA Color Palettes (`AppColorTheme`)**: Glass Azure (default), Emerald Silk, Royal Gold, Crimson Velvet, Midnight Indigo, Ruby Velvet, Antique Bronze, Royal Amethyst, Ocean Teal, Blush Rose, Sapphire Ice, Champagne Glow, and Deep Burgundy.
+- **3 Interface Densities (`AppInterfaceDensity`)**: `Compact`, `Comfortable`, and `Spacious`.
+- **3 Corner Radius Presets (`AppCornerRadius`)**: `Sharp`, `Rounded`, and `Soft`.
+- **3 Reading Scales (`AppFontSizeScale`)**: `13px` (`sm`), `14px` (`md`), and `16px` (`lg`).
+- **16 Curated Typography Options (`AppFontFamily`)** — featuring all **10 SchoolzOk core Liquid Glass fonts** (`Plus Jakarta Sans` default, `Inter`, `Outfit`, `Poppins`, `Playfair Display`, `Cinzel`, `Cormorant Garamond`, `Roboto`, `Noto Sans Indic`, `JetBrains Mono`) plus legacy presets (`SF Pro`, `Ubuntu`, `DM Sans`, `Montserrat`, `Nunito`, `Fira Sans`).
 
 | Font Style | Tagline | Best For | Engine |
 | :--- | :--- | :--- | :--- |
@@ -217,10 +230,10 @@ GROQ_BASE_URL=https://api.groq.com/openai/v1/chat/completions
 lib/
 ├── core/
 │   ├── config/           # EnvConfig (.env parser & environment variable manager)
-│   ├── constants/        # AppColors, AppTypography (12 font families), AppDimensions
+│   ├── constants/        # AppColors (AppearanceScope bridge), AppTypography (16 font families), AppDimensions
 │   ├── localization/     # AppStrings (EN, HI, GU tri-lingual dictionary)
 │   ├── services/         # GroqAiService, BiometricAuthService, PGShareService, CrashlyticsService
-│   ├── theme/            # AppTheme (Light & Dark theme definitions with dynamic TextTheme)
+│   ├── theme/            # AppAppearanceTokens (Liquid Glass tokens) & AppTheme (M3 Light/Dark)
 │   └── utils/            # AppLogger, CurrencyFormatter
 ├── data/
 │   ├── models/           # PGModel, UserModel, EnrollmentModel, RoommateModel,
@@ -237,13 +250,13 @@ lib/
 │   │   ├── compare/      # PGCompareScreen (Side-by-Side Matrix)
 │   │   ├── enrollment/   # EnrollmentSheet
 │   │   ├── food/         # TiffinMenuScreen (7-day Food Planner & RSVP)
-│   │   ├── home/         # HomeScreen
+│   │   ├── home/         # HomeScreen (with AppearanceQuickControls)
 │   │   ├── pg_detail/    # PGWebScreen, VirtualTour360Screen, VideoTourScreen, etc.
-│   │   ├── profile/      # ProfileScreen, MyEnrollmentsScreen, RentReceiptsScreen, Settings Modals
-│   │   ├── roommates/    # RoommateFinderScreen (Dark Mode Contrast Polish)
+│   │   ├── profile/      # ProfileScreen, AppearanceSettingsScreen, MyEnrollmentsScreen, RentReceiptsScreen, Modals
+│   │   ├── roommates/    # RoommateFinderScreen (Liquid Glass styled cards & filters)
 │   │   ├── safety/       # SafetyCenterModal (Emergency SOS & 1091 Helpline, Overflow Protected)
 │   │   └── saved/        # LikedPGsScreen
-│   └── widgets/          # PGPreviewCard, RentCalculatorModal, PGBrochureModal, etc.
+│   └── widgets/          # glass_ui.dart, appearance_quick_controls.dart, PGPreviewCard, etc.
 └── main.dart             # App Entry point & bootstrap
 ```
 
@@ -258,7 +271,7 @@ dart format .
 # 2. Run Flutter static analyzer (0 warnings, 0 errors)
 flutter analyze
 
-# 3. Run all 25 unit & state test suites
+# 3. Run all 27 unit & state test suites
 flutter test
 ```
 
@@ -272,8 +285,10 @@ flutter test
 - ✅ `OTP validation succeeds with demo and generated codes`
 - ✅ `Authentication: Mobile + OTP, Password, Email, Google, Apple`
 - ✅ `Apple Account Deletion compliance`
-- ✅ `Theme Mode & 12 Font Selection (Ubuntu, SF Pro, Outfit, etc.)`
-- ✅ `Multi-language localization (EN / HI / GU)`
+- ✅ `Theme Mode & 16 Font Selection (10 SchoolzOk Core + Legacy Presets)`
+- ✅ `Liquid Glass Appearance: 13 Color Palettes, 4 Surface Backdrops & 10%–80% Transparency`
+- ✅ `Reading Scale, Interface Density, Corner Radius & Appearance Reset`
+- ✅ `Multi-language localization (EN / HI / GU including Appearance keys)`
 - ✅ `In-App Rating & Feedback`
 - ✅ `PG Comparison matrix limit enforcement (Max 3)`
 - ✅ `Roommate Matcher profile addition & querying`

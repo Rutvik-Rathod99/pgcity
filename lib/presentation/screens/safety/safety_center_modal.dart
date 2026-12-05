@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class SafetyCenterModal extends StatelessWidget {
   final AppState appState;
@@ -17,42 +18,55 @@ class SafetyCenterModal extends StatelessWidget {
   }
 
   void _triggerSos(BuildContext context) {
+    final t = context.tokens;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: context.appSurface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        backgroundColor: t.surfacePopover,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(t.cardRadius),
+          side: BorderSide(color: t.borderStrong),
+        ),
+        title: Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: AppColors.error, size: 24),
-            SizedBox(width: 8),
-            Text('Send Emergency SOS Alert?'),
+            Icon(Icons.warning_amber_rounded, color: t.danger.fg, size: 24),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                'Send Emergency SOS Alert?',
+                style: AppTypography.titleMedium(color: t.foreground),
+              ),
+            ),
           ],
         ),
-        content: const Text(
+        content: Text(
           'This will trigger an emergency dispatch alert via SMS & WhatsApp to your emergency contacts with your live GPS location.',
-          style: TextStyle(fontSize: 13, height: 1.4),
+          style: TextStyle(fontSize: 13, height: 1.4, color: t.fgMuted),
         ),
         actions: [
-          TextButton(
+          AppGlassButton(
+            label: 'Cancel',
+            variant: AppButtonVariant.light,
+            tone: AppButtonTone.neutral,
+            isCompact: true,
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
+          AppGlassButton(
+            label: 'DISPATCH SOS',
+            tone: AppButtonTone.danger,
+            isCompact: true,
             onPressed: () {
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
+                SnackBar(
+                  content: const Text(
                     '🚨 Emergency SOS dispatched to Parents & Guardian.',
                   ),
-                  backgroundColor: AppColors.error,
-                  duration: Duration(seconds: 3),
+                  backgroundColor: t.danger.fg,
+                  duration: const Duration(seconds: 3),
                 ),
               );
             },
-            child: const Text('DISPATCH SOS'),
           ),
         ],
       ),
@@ -61,30 +75,13 @@ class SafetyCenterModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
 
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.85,
-      decoration: BoxDecoration(
-        color: context.appSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+    return AppGlassModalSheet(
+      maxHeightFraction: 0.85,
       child: Column(
         children: [
-          // Drag handle
-          Center(
-            child: Container(
-              margin: const EdgeInsets.only(top: 12, bottom: 8),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white24
-                    : AppColors.inkSoft.withAlpha(80),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
+          const AppSheetDragHandle(),
 
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
@@ -97,12 +94,13 @@ class SafetyCenterModal extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.error.withAlpha(30),
-                          borderRadius: BorderRadius.circular(10),
+                          color: t.danger.bg,
+                          border: Border.all(color: t.danger.border),
+                          borderRadius: BorderRadius.circular(t.controlRadius),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.shield_rounded,
-                          color: AppColors.error,
+                          color: t.danger.fg,
                           size: 22,
                         ),
                       ),
@@ -115,17 +113,13 @@ class SafetyCenterModal extends StatelessWidget {
                             Text(
                               appState.tr('safety_sos'),
                               style: AppTypography.titleLarge(
-                                color: isDark ? Colors.white : AppColors.ink,
+                                color: t.foreground,
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
                             Text(
                               'Ahmedabad 24x7 Emergency Helplines',
-                              style: AppTypography.bodySmall(
-                                color: isDark
-                                    ? Colors.white60
-                                    : AppColors.inkSoft,
-                              ),
+                              style: AppTypography.bodySmall(color: t.fgMuted),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ],
@@ -135,17 +129,22 @@ class SafetyCenterModal extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded),
+                  icon: Icon(Icons.close_rounded, color: t.fgMuted),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
           ),
-          Divider(color: context.appBorder),
+          Divider(color: t.hairline),
 
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                20 + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 // 1. One-Tap Panic Button
                 GestureDetector(
@@ -159,10 +158,10 @@ class SafetyCenterModal extends StatelessWidget {
                       gradient: const LinearGradient(
                         colors: [Color(0xFFEF4444), Color(0xFFB91C1C)],
                       ),
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(t.cardRadius),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFEF4444).withAlpha(100),
+                          color: const Color(0xFFEF4444).withValues(alpha: 0.4),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
@@ -206,9 +205,7 @@ class SafetyCenterModal extends StatelessWidget {
                 // 2. Direct Emergency Hotlines
                 Text(
                   'Instant Emergency Dialers',
-                  style: AppTypography.titleMedium(
-                    color: isDark ? Colors.white : AppColors.ink,
-                  ),
+                  style: AppTypography.titleMedium(color: t.foreground),
                 ),
                 const SizedBox(height: 10),
 
@@ -218,7 +215,7 @@ class SafetyCenterModal extends StatelessWidget {
                   subtitle: '24x7 Gujarat Police dedicated women safety wing',
                   icon: Icons.female_rounded,
                   color: const Color(0xFFEC4899),
-                  isDark: isDark,
+                  t: t,
                 ),
                 const SizedBox(height: 8),
 
@@ -228,7 +225,7 @@ class SafetyCenterModal extends StatelessWidget {
                   subtitle: 'Police, Fire and quick response team',
                   icon: Icons.local_police_rounded,
                   color: const Color(0xFF3B82F6),
-                  isDark: isDark,
+                  t: t,
                 ),
                 const SizedBox(height: 8),
 
@@ -238,7 +235,7 @@ class SafetyCenterModal extends StatelessWidget {
                   subtitle: 'Free rapid ambulance service in Gujarat',
                   icon: Icons.medical_services_rounded,
                   color: const Color(0xFF10B981),
-                  isDark: isDark,
+                  t: t,
                 ),
                 const SizedBox(height: 8),
 
@@ -249,16 +246,14 @@ class SafetyCenterModal extends StatelessWidget {
                       'Toll-free 24/7 mental health & exam stress support',
                   icon: Icons.psychology_rounded,
                   color: const Color(0xFF8B5CF6),
-                  isDark: isDark,
+                  t: t,
                 ),
                 const SizedBox(height: 24),
 
                 // 3. Local Police Stations in Ahmedabad
                 Text(
                   'Local Police Stations (Ahmedabad)',
-                  style: AppTypography.titleMedium(
-                    color: isDark ? Colors.white : AppColors.ink,
-                  ),
+                  style: AppTypography.titleMedium(color: t.foreground),
                 ),
                 const SizedBox(height: 8),
 
@@ -266,25 +261,25 @@ class SafetyCenterModal extends StatelessWidget {
                   'Navrangpura Police Station',
                   'Near University Tower, CG Road',
                   '079 2644 1000',
-                  isDark,
+                  t,
                 ),
                 _buildStationCard(
                   'Vastrapur Police Station',
                   'Near Vastrapur Lake, IIM Road',
                   '079 2673 2000',
-                  isDark,
+                  t,
                 ),
                 _buildStationCard(
                   'Satellite Police Station',
                   'Near Ramdevnagar, Satellite',
                   '079 2692 3000',
-                  isDark,
+                  t,
                 ),
                 _buildStationCard(
                   'Infocity Police Station',
                   'Infocity Gate 1, Gandhinagar',
                   '079 2321 4000',
-                  isDark,
+                  t,
                 ),
               ],
             ),
@@ -300,23 +295,16 @@ class SafetyCenterModal extends StatelessWidget {
     required String subtitle,
     required IconData icon,
     required Color color,
-    required bool isDark,
+    required AppAppearanceTokens t,
   }) {
-    return Container(
+    return AppGlassCard(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : AppColors.paper,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? const Color(0xFF334155) : AppColors.line,
-        ),
-      ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: color.withAlpha(30),
+              color: color.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(icon, color: color, size: 20),
@@ -331,16 +319,13 @@ class SafetyCenterModal extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : AppColors.ink,
+                    color: t.foreground,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: isDark ? Colors.white60 : AppColors.inkSoft,
-                  ),
+                  style: TextStyle(fontSize: 11, color: t.fgMuted),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -375,15 +360,13 @@ class SafetyCenterModal extends StatelessWidget {
     String name,
     String location,
     String phone,
-    bool isDark,
+    AppAppearanceTokens t,
   ) {
-    return Container(
+    return AppGlassCard(
+      tone: AppGlassCardTone.subtle,
       margin: const EdgeInsets.only(bottom: 8),
+      borderRadius: t.controlRadius,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0F172A) : AppColors.cream,
-        borderRadius: BorderRadius.circular(10),
-      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -397,17 +380,14 @@ class SafetyCenterModal extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : AppColors.ink,
+                    color: t.foreground,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   location,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: isDark ? Colors.white60 : AppColors.inkSoft,
-                  ),
+                  style: TextStyle(fontSize: 10, color: t.fgMuted),
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
@@ -415,10 +395,10 @@ class SafetyCenterModal extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.phone_in_talk_rounded,
               size: 18,
-              color: AppColors.teal,
+              color: t.palette.text,
             ),
             onPressed: () => _callHotline(phone.replaceAll(' ', '')),
           ),

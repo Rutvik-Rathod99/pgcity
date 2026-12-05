@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/core/utils/currency_formatter.dart';
 import 'package:pgcity/data/models/pg_model.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class RentCalculatorModal extends StatefulWidget {
   final PGModel pg;
@@ -43,55 +44,42 @@ class _RentCalculatorModalState extends State<RentCalculatorModal> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.88,
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-      decoration: BoxDecoration(
-        color: context.appSurface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+    return AppGlassModalSheet(
+      maxHeightFraction: 0.88,
+      padding: EdgeInsets.fromLTRB(
+        20,
+        4,
+        20,
+        24 + MediaQuery.paddingOf(context).bottom,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: context.appBorder,
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
+          const AppSheetDragHandle(),
+          const SizedBox(height: 8),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'True Rent & Living Calculator',
-                    style: AppTypography.titleMedium(
-                      color: isDark ? Colors.white : AppColors.ink,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'True Rent & Living Calculator',
+                      style: AppTypography.titleMedium(color: t.foreground),
                     ),
-                  ),
-                  Text(
-                    'Estimate exact monthly outflow & move-in costs',
-                    style: AppTypography.bodySmall(
-                      color: isDark ? Colors.white60 : AppColors.inkSoft,
+                    Text(
+                      'Estimate exact monthly outflow & move-in costs',
+                      style: AppTypography.bodySmall(color: t.fgMuted),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               IconButton(
-                icon: const Icon(Icons.close_rounded),
+                icon: Icon(Icons.close_rounded, color: t.fgMuted),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -102,39 +90,30 @@ class _RentCalculatorModalState extends State<RentCalculatorModal> {
             child: ListView(
               children: [
                 // Highlight Total Monthly Card
-                Container(
+                AppGlassCard(
+                  tone: AppGlassCardTone.accent,
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF0F3934)
-                        : AppColors.tealLight,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.teal.withAlpha(isDark ? 100 : 75),
-                    ),
-                  ),
                   child: Column(
                     children: [
                       Text(
                         'TOTAL ESTIMATED MONTHLY OUTFLOW',
                         style: AppTypography.monoBadge(
-                          color: isDark
-                              ? const Color(0xFF38BDF8)
-                              : AppColors.teal,
+                          color: t.palette.text,
                         ).copyWith(fontSize: 10),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${CurrencyFormatter.format(_totalMonthlyPerPerson)} / person',
                         style: AppTypography.monoPrice(
-                          color: isDark ? Colors.white : AppColors.teal,
+                          color: t.palette.text,
                         ).copyWith(fontSize: 24, fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         'Includes Rent + AC Electricity Split + Laundry + Maintenance',
+                        textAlign: TextAlign.center,
                         style: AppTypography.bodySmall(
-                          color: isDark ? Colors.white70 : AppColors.inkSoft,
+                          color: t.fgMuted,
                         ).copyWith(fontSize: 11),
                       ),
                     ],
@@ -145,9 +124,7 @@ class _RentCalculatorModalState extends State<RentCalculatorModal> {
                 // 1. Sharing Selection
                 Text(
                   '1. Select Room Sharing Type',
-                  style: AppTypography.titleSmall(
-                    color: isDark ? Colors.white : AppColors.ink,
-                  ),
+                  style: AppTypography.titleSmall(color: t.foreground),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -156,11 +133,21 @@ class _RentCalculatorModalState extends State<RentCalculatorModal> {
                     return Expanded(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: ChoiceChip(
-                          label: Center(child: Text('$s Sharing')),
-                          selected: isSel,
-                          onSelected: (_) =>
-                              setState(() => _selectedSharing = s),
+                        child: AppGlassControl(
+                          isPill: true,
+                          isSelected: isSel,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          onTap: () => setState(() => _selectedSharing = s),
+                          child: Center(
+                            child: Text(
+                              '$s Sharing',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: isSel ? t.palette.text : t.fgMuted,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     );
@@ -174,16 +161,12 @@ class _RentCalculatorModalState extends State<RentCalculatorModal> {
                   children: [
                     Text(
                       '2. Estimated AC & Room Units',
-                      style: AppTypography.titleSmall(
-                        color: isDark ? Colors.white : AppColors.ink,
-                      ),
+                      style: AppTypography.titleSmall(color: t.foreground),
                     ),
                     Text(
                       '${_electricityUnits.toInt()} Units (${CurrencyFormatter.format(_electricityCost)}/person)',
                       style: AppTypography.monoPrice(
-                        color: isDark
-                            ? const Color(0xFF38BDF8)
-                            : AppColors.teal,
+                        color: t.palette.text,
                       ).copyWith(fontSize: 12),
                     ),
                   ],
@@ -193,7 +176,7 @@ class _RentCalculatorModalState extends State<RentCalculatorModal> {
                   min: 20,
                   max: 200,
                   divisions: 18,
-                  activeColor: AppColors.teal,
+                  activeColor: t.palette.solidBg,
                   onChanged: (val) => setState(() => _electricityUnits = val),
                 ),
                 const SizedBox(height: 8),
@@ -202,61 +185,47 @@ class _RentCalculatorModalState extends State<RentCalculatorModal> {
                 SwitchListTile(
                   title: Text(
                     'Doorstep Laundry & Ironing (+₹450/mo)',
-                    style: AppTypography.bodyMedium(
-                      color: isDark ? Colors.white : AppColors.ink,
-                    ),
+                    style: AppTypography.bodyMedium(color: t.foreground),
                   ),
                   subtitle: Text(
                     'Twice-a-week wash & iron service',
-                    style: AppTypography.bodySmall(
-                      color: isDark ? Colors.white60 : AppColors.inkSoft,
-                    ),
+                    style: AppTypography.bodySmall(color: t.fgMuted),
                   ),
                   value: _includeLaundry,
-                  activeTrackColor: AppColors.teal,
+                  activeTrackColor: t.palette.solidBg,
                   contentPadding: EdgeInsets.zero,
                   onChanged: (v) => setState(() => _includeLaundry = v),
                 ),
                 const SizedBox(height: 12),
 
                 // 4. Move-in Upfront Breakdown
-                Container(
+                AppGlassCard(
+                  tone: AppGlassCardTone.subtle,
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF0F172A) : AppColors.cream,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: context.appBorder),
-                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Upfront Move-In Cost Breakdown',
-                        style: AppTypography.titleSmall(
-                          color: isDark ? Colors.white : AppColors.ink,
-                        ),
+                        style: AppTypography.titleSmall(color: t.foreground),
                       ),
                       const SizedBox(height: 8),
                       _buildRow(
                         '1st Month Rent & Utilities',
                         CurrencyFormatter.format(_totalMonthlyPerPerson),
-                        isDark,
+                        t,
                       ),
                       _buildRow(
                         'Refundable Security Deposit',
                         CurrencyFormatter.format(_depositPerPerson),
-                        isDark,
+                        t,
                       ),
-                      _buildRow(
-                        'PGCity Booking Token (Deducted)',
-                        '₹1,000',
-                        isDark,
-                      ),
-                      const Divider(),
+                      _buildRow('PGCity Booking Token (Deducted)', '₹1,000', t),
+                      Divider(color: t.hairline),
                       _buildRow(
                         'Total Upfront Cash Needed',
                         CurrencyFormatter.format(_upfrontMoveInCost),
-                        isDark,
+                        t,
                         isBold: true,
                       ),
                     ],
@@ -267,15 +236,10 @@ class _RentCalculatorModalState extends State<RentCalculatorModal> {
           ),
           const SizedBox(height: 12),
 
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: const Text('Close Calculator'),
-            ),
+          AppGlassButton(
+            label: 'Close Calculator',
+            expand: true,
+            onPressed: () => Navigator.pop(context),
           ),
         ],
       ),
@@ -285,7 +249,7 @@ class _RentCalculatorModalState extends State<RentCalculatorModal> {
   Widget _buildRow(
     String label,
     String value,
-    bool isDark, {
+    AppAppearanceTokens t, {
     bool isBold = false,
   }) {
     return Padding(
@@ -298,7 +262,7 @@ class _RentCalculatorModalState extends State<RentCalculatorModal> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: isBold ? FontWeight.w700 : FontWeight.normal,
-              color: isDark ? Colors.white70 : AppColors.ink,
+              color: isBold ? t.foreground : t.fgMuted,
             ),
           ),
           Text(
@@ -306,9 +270,7 @@ class _RentCalculatorModalState extends State<RentCalculatorModal> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: isBold ? FontWeight.w800 : FontWeight.w600,
-              color: isBold
-                  ? (isDark ? const Color(0xFF38BDF8) : AppColors.teal)
-                  : (isDark ? Colors.white : AppColors.ink),
+              color: isBold ? t.palette.text : t.foreground,
             ),
           ),
         ],

@@ -5,6 +5,7 @@ import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
 import 'package:pgcity/data/models/pg_model.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class ContactUnlockSheet extends StatefulWidget {
   final PGModel pg;
@@ -63,15 +64,13 @@ class _ContactUnlockSheetState extends State<ContactUnlockSheet> {
     final uri = Uri.parse('tel:$cleaned');
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Dialer: Calling $phoneNumber'),
-            backgroundColor: AppColors.teal,
-          ),
-        );
-      }
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Dialer: Calling $phoneNumber'),
+          backgroundColor: context.tokens.palette.solidBg,
+        ),
+      );
     }
   }
 
@@ -82,61 +81,51 @@ class _ContactUnlockSheetState extends State<ContactUnlockSheet> {
     );
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('WhatsApp message opened for $phoneNumber'),
-            backgroundColor: AppColors.teal,
-          ),
-        );
-      }
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('WhatsApp message opened for $phoneNumber'),
+          backgroundColor: context.tokens.palette.solidBg,
+        ),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final t = context.tokens;
+
+    return AppGlassModalSheet(
       padding: EdgeInsets.fromLTRB(
         20,
-        16,
+        8,
         20,
-        MediaQuery.of(context).padding.bottom + 20,
+        MediaQuery.of(context).padding.bottom + 24,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Drag Handle
-          Container(
-            width: 36,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppColors.line,
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-          const SizedBox(height: 20),
-
-          // Icon Banner
+          const AppSheetDragHandle(),
+          const SizedBox(height: 10),
           Container(
             width: 54,
             height: 54,
-            decoration: const BoxDecoration(
-              color: AppColors.tealLight,
+            decoration: BoxDecoration(
+              color: t.palette.softBg,
               shape: BoxShape.circle,
+              border: Border.all(color: t.palette.softBorder),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.phone_in_talk_rounded,
-              color: AppColors.teal,
+              color: t.palette.text,
               size: 26,
             ),
           ),
           const SizedBox(height: 14),
-
           Text(
             'Unlock ${widget.pg.name}\'s Number',
-            style: AppTypography.displaySmall(color: AppColors.ink),
+            style: AppTypography.displaySmall(color: t.foreground),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 6),
@@ -144,76 +133,60 @@ class _ContactUnlockSheetState extends State<ContactUnlockSheet> {
             _isUnlocked
                 ? 'Verified contact revealed. You can now call or WhatsApp the property manager directly.'
                 : 'Watch a short rewarded ad to reveal the contact number, completely free of charge.',
-            style: AppTypography.bodyMedium(color: AppColors.inkSoft),
+            style: AppTypography.bodyMedium(color: t.fgMuted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 20),
-
-          // If currently watching ad
           if (_isWatchingAd) ...[
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppColors.navy,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                children: [
-                  const SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: CircularProgressIndicator(
-                      color: AppColors.marigold,
-                      strokeWidth: 3,
+            AppGlassCard(
+              tone: AppGlassCardTone.accent,
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: CircularProgressIndicator(
+                        color: t.palette.solidBg,
+                        strokeWidth: 3,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Playing Sponsored Partner Ad...',
-                    style: AppTypography.titleSmall(color: Colors.white),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Contact unlocks in 00:0$_adSecondsLeft',
-                    style: AppTypography.monoBadge(
-                      color: AppColors.marigold,
-                    ).copyWith(fontSize: 12),
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    Text(
+                      'Playing Sponsored Partner Ad...',
+                      style: AppTypography.titleSmall(color: t.foreground),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Contact unlocks in 00:0$_adSecondsLeft',
+                      style: AppTypography.monoBadge(
+                        color: t.palette.text,
+                      ).copyWith(fontSize: 12),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 12),
           ] else if (!_isUnlocked) ...[
-            // Watch Ad CTA Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _startRewardedAd,
-                icon: const Icon(Icons.play_circle_fill_rounded, size: 18),
-                label: const Text('Watch Ad to Unlock Contact'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
+            AppGlassButton(
+              label: 'Watch Ad to Unlock Contact',
+              icon: Icons.play_circle_fill_rounded,
+              expand: true,
+              onPressed: _startRewardedAd,
             ),
             const SizedBox(height: 10),
             Text(
               'Ads help keep PGCity free for all students & professionals.',
-              style: AppTypography.bodySmall(color: AppColors.inkSoft),
+              style: AppTypography.bodySmall(color: t.fgMuted),
               textAlign: TextAlign.center,
             ),
           ],
-
-          // If unlocked or after ad completion (matches Screen 3)
           if (_isUnlocked) ...[
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.tealLight,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.teal, width: 1.2),
-              ),
+            AppGlassCard(
+              tone: AppGlassCardTone.accent,
+              borderColor: t.success.border,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -222,82 +195,54 @@ class _ContactUnlockSheetState extends State<ContactUnlockSheet> {
                     children: [
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.verified_rounded,
                             size: 16,
-                            color: AppColors.teal,
+                            color: t.success.fg,
                           ),
                           const SizedBox(width: 6),
                           Text(
                             'UNLOCKED CONTACT',
-                            style: AppTypography.monoBadge(
-                              color: AppColors.teal,
-                            ),
+                            style: AppTypography.monoBadge(color: t.success.fg),
                           ),
                         ],
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.teal,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: const Text(
-                          'SAVED',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 8,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                      const AppStatusChip(
+                        label: 'SAVED',
+                        tone: AppStatusTone.success,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        widget.pg.contactNumber,
-                        style: AppTypography.monoPrice(
-                          color: AppColors.navy,
-                        ).copyWith(fontSize: 17),
+                      Flexible(
+                        child: Text(
+                          widget.pg.contactNumber,
+                          style: AppTypography.monoPrice(
+                            color: t.foreground,
+                          ).copyWith(fontSize: 16),
+                        ),
                       ),
                       Row(
                         children: [
-                          ElevatedButton.icon(
+                          AppGlassButton(
+                            label: 'Call',
+                            icon: Icons.call_rounded,
+                            isCompact: true,
+                            tone: AppButtonTone.success,
                             onPressed: () => _makeCall(widget.pg.contactNumber),
-                            icon: const Icon(Icons.call_rounded, size: 14),
-                            label: const Text('Call'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.teal,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
-                              ),
-                            ),
                           ),
                           const SizedBox(width: 8),
-                          OutlinedButton.icon(
+                          AppGlassButton(
+                            label: 'WhatsApp',
+                            icon: Icons.chat_bubble_rounded,
+                            isCompact: true,
+                            variant: AppButtonVariant.bordered,
+                            tone: AppButtonTone.success,
                             onPressed: () =>
                                 _openWhatsApp(widget.pg.contactNumber),
-                            icon: const Icon(
-                              Icons.chat_bubble_rounded,
-                              size: 14,
-                            ),
-                            label: const Text('WhatsApp'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.teal,
-                              side: const BorderSide(color: AppColors.teal),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 8,
-                              ),
-                            ),
                           ),
                         ],
                       ),

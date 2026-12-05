@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/data/models/user_model.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
-import 'package:pgcity/presentation/screens/profile/terms_conditions_modal.dart';
 import 'package:pgcity/presentation/screens/profile/privacy_policy_modal.dart';
+import 'package:pgcity/presentation/screens/profile/terms_conditions_modal.dart';
+import 'package:pgcity/presentation/widgets/appearance_quick_controls.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class LoginScreen extends StatefulWidget {
   final AppState appState;
@@ -22,9 +24,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  int _authModeIndex = 0; // 0: Phone+OTP, 1: Phone+Password, 2: Email+Password
+  int _authModeIndex = 0;
 
-  // Controllers for Phone + OTP
   final TextEditingController _otpPhoneController = TextEditingController(
     text: '9876543210',
   );
@@ -37,7 +38,6 @@ class _LoginScreenState extends State<LoginScreen> {
   int _countdown = 30;
   Timer? _timer;
 
-  // Controllers for Phone + Password
   final TextEditingController _passPhoneController = TextEditingController(
     text: '9876543210',
   );
@@ -46,7 +46,6 @@ class _LoginScreenState extends State<LoginScreen> {
   );
   bool _obscurePhonePass = true;
 
-  // Controllers for Email + Password
   final TextEditingController _emailController = TextEditingController(
     text: 'yuvraj.mehta@gmail.com',
   );
@@ -208,10 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.cream,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (ctx) => _SignUpSheet(appState: widget.appState),
     ).then((signedUp) {
       if (signedUp == true && mounted) {
@@ -226,10 +222,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _showToast(String msg, {bool isError = false}) {
     if (!mounted) return;
+    final t = context.tokens;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        backgroundColor: isError ? AppColors.error : AppColors.teal,
+        backgroundColor: isError ? t.danger.fg : t.palette.solidBg,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -237,314 +234,323 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.tokens;
+
     return Scaffold(
-      backgroundColor: AppColors.cream,
-      appBar: AppBar(
-        backgroundColor: AppColors.navy,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        leading: widget.isDismissible
-            ? IconButton(
-                icon: const Icon(Icons.close_rounded, color: Colors.white),
-                onPressed: () => Navigator.pop(context),
-              )
-            : null,
-        title: Text(
-          'Sign In to PGCity',
-          style: AppTypography.titleMedium(color: Colors.white),
-        ),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      backgroundColor: t.canvasBg,
+      body: AppShellCanvas(
+        child: Column(
           children: [
-            // 1. Header Banner with Brand Mark
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.navy,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: const [AppColors.softShadow],
+            AppGlassChromeBar(
+              padding: EdgeInsets.fromLTRB(
+                8,
+                MediaQuery.of(context).padding.top + 8,
+                14,
+                10,
               ),
               child: Row(
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: AppColors.marigold,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Transform.rotate(
-                      angle: 0.785398, // 45 degrees
-                      child: const Icon(
-                        Icons.push_pin_rounded,
-                        color: AppColors.navy,
-                        size: 26,
-                      ),
+                  if (widget.isDismissible)
+                    IconButton(
+                      icon: Icon(Icons.close_rounded, color: t.foreground),
+                      onPressed: () => Navigator.pop(context),
+                    )
+                  else
+                    const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Sign In to PGCity',
+                      style: AppTypography.titleMedium(color: t.foreground),
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  AppearanceQuickControls(appState: widget.appState),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  16,
+                  20,
+                  MediaQuery.of(context).padding.bottom + 24,
+                ),
+                children: [
+                  // 1. Glass Header Banner
+                  AppGlassCard(
+                    tone: AppGlassCardTone.elevated,
+                    child: Row(
                       children: [
-                        Text(
-                          'PGCity Ahmedabad',
-                          style: AppTypography.displaySmall(
-                            color: Colors.white,
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            gradient: t.colorTheme.gradient,
+                            borderRadius: BorderRadius.circular(
+                              t.controlRadius,
+                            ),
+                          ),
+                          child: Transform.rotate(
+                            angle: 0.785398,
+                            child: const Icon(
+                              Icons.push_pin_rounded,
+                              color: Colors.white,
+                              size: 24,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          'Find, verify & enroll in curated PGs across Ahmedabad.',
-                          style: AppTypography.bodySmall(color: Colors.white70),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'PGCity Ahmedabad',
+                                style: AppTypography.displaySmall(
+                                  color: t.foreground,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                'Find, verify & enroll in curated PGs across Ahmedabad.',
+                                style: AppTypography.bodySmall(
+                                  color: t.fgMuted,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
+                  const SizedBox(height: 18),
 
-            // 2. Auth Mode Segmented Selector (Phone OTP, Phone Pass, Email Pass)
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: AppColors.paper,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.line),
-              ),
-              child: Row(
-                children: [
-                  _buildAuthTab(0, 'Phone + OTP', Icons.sms_outlined),
-                  _buildAuthTab(1, 'Phone + Pass', Icons.phone_android_rounded),
-                  _buildAuthTab(2, 'Email + Pass', Icons.email_outlined),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // 3. Dynamic Form Content Based on Selected Tab
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: AppColors.paper,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: AppColors.line),
-                boxShadow: const [AppColors.softShadow],
-              ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                child: _buildSelectedAuthForm(),
-              ),
-            ),
-            const SizedBox(height: 22),
-
-            // 4. "OR CONTINUE WITH" Divider
-            Row(
-              children: [
-                const Expanded(child: Divider(color: AppColors.line)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    'OR CONTINUE WITH',
-                    style: AppTypography.monoBadge(
-                      color: AppColors.inkSoft,
-                    ).copyWith(fontSize: 10),
-                  ),
-                ),
-                const Expanded(child: Divider(color: AppColors.line)),
-              ],
-            ),
-            const SizedBox(height: 18),
-
-            // 5. Google Sign-In Button
-            OutlinedButton(
-              onPressed: _isLoading ? null : _handleGoogleSignIn,
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.paper,
-                side: const BorderSide(color: AppColors.line, width: 1.2),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
+                  // 2. Auth Mode Segmented Selector
                   Container(
-                    width: 22,
-                    height: 22,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: t.surfaceControl,
+                      borderRadius: BorderRadius.circular(t.controlRadius),
+                      border: Border.all(
+                        color: t.isGlass ? t.borderStrong : t.border,
+                      ),
                     ),
-                    child: const Center(
-                      child: Text(
-                        'G',
-                        style: TextStyle(
-                          color: Color(0xFF4285F4),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 16,
-                          fontFamily: 'Inter',
+                    child: Row(
+                      children: [
+                        _buildAuthTab(t, 0, 'Phone + OTP', Icons.sms_outlined),
+                        _buildAuthTab(
+                          t,
+                          1,
+                          'Phone + Pass',
+                          Icons.phone_android_rounded,
+                        ),
+                        _buildAuthTab(
+                          t,
+                          2,
+                          'Email + Pass',
+                          Icons.email_outlined,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // 3. Dynamic Form Card
+                  AppGlassCard(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      child: _buildSelectedAuthForm(t),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // 4. "OR CONTINUE WITH" Divider
+                  Row(
+                    children: [
+                      Expanded(child: Divider(color: t.hairline)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Text(
+                          'OR CONTINUE WITH',
+                          style: AppTypography.monoBadge(
+                            color: t.fgSubtle,
+                          ).copyWith(fontSize: 10),
+                        ),
+                      ),
+                      Expanded(child: Divider(color: t.hairline)),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // 5. Google Sign-In Button
+                  AppGlassControl(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    onTap: _isLoading ? null : _handleGoogleSignIn,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 22,
+                          height: 22,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Center(
+                            child: Text(
+                              'G',
+                              style: TextStyle(
+                                color: Color(0xFF4285F4),
+                                fontWeight: FontWeight.w900,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          'Continue with Google',
+                          style: AppTypography.titleSmall(color: t.foreground),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // 6. Apple Sign-In Button
+                  ElevatedButton(
+                    onPressed: _isLoading ? null : _handleAppleSignIn,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(t.controlRadius),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      elevation: 0,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.apple_rounded,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Sign in with Apple',
+                          style: AppTypography.titleSmall(color: Colors.white),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // 7. Sign Up & Guest Row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Don\'t have an account? ',
+                        style: AppTypography.bodySmall(color: t.fgMuted),
+                      ),
+                      GestureDetector(
+                        onTap: _openSignUpSheet,
+                        child: Text(
+                          'Create Account',
+                          style: AppTypography.titleSmall(
+                            color: t.palette.text,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+
+                  if (widget.isDismissible)
+                    Center(
+                      child: TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          'Skip & Explore as Guest →',
+                          style: AppTypography.bodySmall(color: t.fgMuted),
                         ),
                       ),
                     ),
+
+                  const SizedBox(height: 14),
+                  Divider(color: t.hairline),
+                  const SizedBox(height: 12),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const TermsConditionsModal(),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          'Terms & Conditions',
+                          style: AppTypography.monoLabel(color: t.fgMuted)
+                              .copyWith(
+                                fontSize: 11,
+                                decoration: TextDecoration.underline,
+                              ),
+                        ),
+                      ),
+                      Text(
+                        ' · ',
+                        style: AppTypography.monoLabel(color: t.fgSubtle),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const PrivacyPolicyModal(),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          'Privacy Policy',
+                          style: AppTypography.monoLabel(color: t.fgMuted)
+                              .copyWith(
+                                fontSize: 11,
+                                decoration: TextDecoration.underline,
+                              ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Continue with Google',
-                    style: AppTypography.titleSmall(color: AppColors.ink),
+                  const SizedBox(height: 10),
+                  Center(
+                    child: AppStatusChip(
+                      label:
+                          'PGCity ${widget.appState.appFullVersion} · Ahmedabad',
+                      tone: AppStatusTone.neutral,
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-
-            // 6. Apple Sign-In Button (Apple App Store Guideline 5.1.1(v) Compliant)
-            ElevatedButton(
-              onPressed: _isLoading ? null : _handleAppleSignIn,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.black,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                elevation: 0,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.apple_rounded,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Sign in with Apple',
-                    style: AppTypography.titleSmall(color: Colors.white),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // 7. Sign Up & Guest Row
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Don\'t have an account? ',
-                  style: AppTypography.bodySmall(color: AppColors.inkSoft),
-                ),
-                GestureDetector(
-                  onTap: _openSignUpSheet,
-                  child: Text(
-                    'Create Account',
-                    style: AppTypography.titleSmall(
-                      color: AppColors.marigoldDark,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-
-            if (widget.isDismissible)
-              Center(
-                child: TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    'Skip & Explore as Guest →',
-                    style: AppTypography.bodySmall(color: AppColors.inkSoft),
-                  ),
-                ),
-              ),
-
-            const SizedBox(height: 18),
-            const Divider(color: AppColors.line),
-            const SizedBox(height: 12),
-
-            // Terms & Privacy Links
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const TermsConditionsModal(),
-                      ),
-                    );
-                  },
-                  child: Text(
-                    'Terms & Conditions',
-                    style: AppTypography.monoLabel(color: AppColors.inkSoft)
-                        .copyWith(
-                          fontSize: 11,
-                          decoration: TextDecoration.underline,
-                        ),
-                  ),
-                ),
-                Text(
-                  ' · ',
-                  style: AppTypography.monoLabel(color: AppColors.inkSoft),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const PrivacyPolicyModal(),
-                      ),
-                    );
-                  },
-                  child: Text(
-                    'Privacy Policy',
-                    style: AppTypography.monoLabel(color: AppColors.inkSoft)
-                        .copyWith(
-                          fontSize: 11,
-                          decoration: TextDecoration.underline,
-                        ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            // App Version on Login Screen
-            Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.paper,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.line),
-                ),
-                child: Text(
-                  'PGCity ${widget.appState.appFullVersion} · Ahmedabad',
-                  style: AppTypography.monoBadge(
-                    color: AppColors.inkSoft,
-                  ).copyWith(fontSize: 10),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildAuthTab(int index, String label, IconData icon) {
+  Widget _buildAuthTab(
+    AppAppearanceTokens t,
+    int index,
+    String label,
+    IconData icon,
+  ) {
     final isSelected = _authModeIndex == index;
     return Expanded(
       child: GestureDetector(
@@ -553,8 +559,14 @@ class _LoginScreenState extends State<LoginScreen> {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.navy : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            color: isSelected ? t.pillActiveBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(
+              (t.controlRadius - 2).clamp(4, 14),
+            ),
+            border: isSelected
+                ? Border.all(color: t.pillActiveBorder)
+                : Border.all(color: Colors.transparent),
+            boxShadow: isSelected ? t.pillShadows : null,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -562,17 +574,20 @@ class _LoginScreenState extends State<LoginScreen> {
               Icon(
                 icon,
                 size: 16,
-                color: isSelected ? AppColors.marigold : AppColors.inkSoft,
+                color: isSelected ? t.palette.text : t.fgMuted,
               ),
               const SizedBox(height: 3),
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? Colors.white : AppColors.inkSoft,
-                  fontFamily: 'Inter',
-                ),
+                style:
+                    AppTypography.bodySmall(
+                      color: isSelected ? t.foreground : t.fgMuted,
+                    ).copyWith(
+                      fontSize: 10.5,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                    ),
               ),
             ],
           ),
@@ -581,49 +596,46 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildSelectedAuthForm() {
+  Widget _buildSelectedAuthForm(AppAppearanceTokens t) {
     switch (_authModeIndex) {
       case 0:
-        return _buildPhoneOtpForm();
+        return _buildPhoneOtpForm(t);
       case 1:
-        return _buildPhonePasswordForm();
+        return _buildPhonePasswordForm(t);
       case 2:
-        return _buildEmailPasswordForm();
+        return _buildEmailPasswordForm(t);
       default:
-        return _buildPhoneOtpForm();
+        return _buildPhoneOtpForm(t);
     }
   }
 
-  // Form 1: Mobile Number + OTP
-  Widget _buildPhoneOtpForm() {
+  Widget _buildPhoneOtpForm(AppAppearanceTokens t) {
     return Column(
       key: const ValueKey('phone_otp_form'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Mobile Number & SMS OTP',
-          style: AppTypography.titleMedium(color: AppColors.ink),
+          style: AppTypography.titleMedium(color: t.foreground),
         ),
         const SizedBox(height: 4),
         Text(
           'Enter your 10-digit mobile number to receive a secure OTP verification code.',
-          style: AppTypography.bodySmall(color: AppColors.inkSoft),
+          style: AppTypography.bodySmall(color: t.fgMuted),
         ),
         const SizedBox(height: 14),
-
-        // Phone Input
         Row(
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
               decoration: BoxDecoration(
-                color: AppColors.cream,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.line),
+                color: t.surfaceSubtle,
+                borderRadius: BorderRadius.circular(t.controlRadius),
+                border: Border.all(color: t.hairline),
               ),
               child: Text(
                 '🇮🇳 +91',
-                style: AppTypography.titleSmall(color: AppColors.ink),
+                style: AppTypography.titleSmall(color: t.foreground),
               ),
             ),
             const SizedBox(width: 10),
@@ -632,6 +644,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _otpPhoneController,
                 keyboardType: TextInputType.phone,
                 maxLength: 10,
+                style: TextStyle(color: t.foreground),
                 decoration: const InputDecoration(
                   hintText: '9876543210',
                   counterText: '',
@@ -640,7 +653,6 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ],
         ),
-
         if (_otpSent) ...[
           const SizedBox(height: 16),
           Row(
@@ -648,23 +660,21 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               Text(
                 'Enter 6-Digit OTP',
-                style: AppTypography.titleSmall(color: AppColors.ink),
+                style: AppTypography.titleSmall(color: t.foreground),
               ),
               Text(
                 _countdown > 0 ? 'Resend in ${_countdown}s' : 'Code Expired',
-                style: AppTypography.monoBadge(color: AppColors.teal),
+                style: AppTypography.monoBadge(color: t.palette.text),
               ),
             ],
           ),
           const SizedBox(height: 10),
-
-          // 6-digit OTP code boxes
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(6, (index) {
               return SizedBox(
-                width: 44,
-                height: 50,
+                width: 42,
+                height: 48,
                 child: TextField(
                   controller: _otpDigitControllers[index],
                   focusNode: _otpFocusNodes[index],
@@ -672,16 +682,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   textAlign: TextAlign.center,
                   maxLength: 1,
                   style: AppTypography.titleMedium(
-                    color: AppColors.navy,
+                    color: t.foreground,
                   ).copyWith(fontSize: 18),
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     counterText: '',
                     contentPadding: EdgeInsets.zero,
-                    fillColor: AppColors.cream,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppColors.line),
-                    ),
                   ),
                   onChanged: (val) {
                     if (val.isNotEmpty && index < 5) {
@@ -695,87 +700,55 @@ class _LoginScreenState extends State<LoginScreen> {
             }),
           ),
           const SizedBox(height: 10),
-
-          // Demo Auto-fill Helper
           Center(
             child: TextButton.icon(
               onPressed: _autoFillDemoOTP,
-              icon: const Icon(
-                Icons.bolt_rounded,
-                size: 16,
-                color: AppColors.marigoldDark,
-              ),
+              icon: Icon(Icons.bolt_rounded, size: 16, color: t.palette.text),
               label: Text(
                 'Auto-fill Demo Code (482100)',
-                style: AppTypography.monoBadge(color: AppColors.marigoldDark),
+                style: AppTypography.monoBadge(color: t.palette.text),
               ),
             ),
           ),
         ],
         const SizedBox(height: 16),
-
-        // Action Button
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: _isLoading ? null : _handlePhoneOtpLogin,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.marigold,
-              foregroundColor: AppColors.navy,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: _isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.navy,
-                    ),
-                  )
-                : Text(
-                    _otpSent ? 'Verify OTP & Sign In' : 'Send OTP Code',
-                    style: AppTypography.button(color: AppColors.navy),
-                  ),
-          ),
+        AppGlassButton(
+          label: _otpSent ? 'Verify OTP & Sign In' : 'Send OTP Code',
+          expand: true,
+          isLoading: _isLoading,
+          onPressed: _handlePhoneOtpLogin,
         ),
       ],
     );
   }
 
-  // Form 2: Mobile Number + Password
-  Widget _buildPhonePasswordForm() {
+  Widget _buildPhonePasswordForm(AppAppearanceTokens t) {
     return Column(
       key: const ValueKey('phone_pass_form'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Mobile Number & Password',
-          style: AppTypography.titleMedium(color: AppColors.ink),
+          style: AppTypography.titleMedium(color: t.foreground),
         ),
         const SizedBox(height: 4),
         Text(
           'Sign in with your registered phone number and account password.',
-          style: AppTypography.bodySmall(color: AppColors.inkSoft),
+          style: AppTypography.bodySmall(color: t.fgMuted),
         ),
         const SizedBox(height: 14),
-
-        // Phone Input
         Row(
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
               decoration: BoxDecoration(
-                color: AppColors.cream,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.line),
+                color: t.surfaceSubtle,
+                borderRadius: BorderRadius.circular(t.controlRadius),
+                border: Border.all(color: t.hairline),
               ),
               child: Text(
                 '🇮🇳 +91',
-                style: AppTypography.titleSmall(color: AppColors.ink),
+                style: AppTypography.titleSmall(color: t.foreground),
               ),
             ),
             const SizedBox(width: 10),
@@ -784,6 +757,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _passPhoneController,
                 keyboardType: TextInputType.phone,
                 maxLength: 10,
+                style: TextStyle(color: t.foreground),
                 decoration: const InputDecoration(
                   hintText: '9876543210',
                   counterText: '',
@@ -793,17 +767,16 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
         ),
         const SizedBox(height: 12),
-
-        // Password Input
         TextField(
           controller: _passController,
           obscureText: _obscurePhonePass,
+          style: TextStyle(color: t.foreground),
           decoration: InputDecoration(
             hintText: 'Enter account password',
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.lock_outline_rounded,
               size: 20,
-              color: AppColors.inkSoft,
+              color: t.fgMuted,
             ),
             suffixIcon: IconButton(
               icon: Icon(
@@ -811,7 +784,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
                 size: 20,
-                color: AppColors.inkSoft,
+                color: t.fgMuted,
               ),
               onPressed: () =>
                   setState(() => _obscurePhonePass = !_obscurePhonePass),
@@ -819,80 +792,51 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         const SizedBox(height: 18),
-
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: _isLoading ? null : _handlePhonePasswordLogin,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.marigold,
-              foregroundColor: AppColors.navy,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: _isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.navy,
-                    ),
-                  )
-                : Text(
-                    'Sign In with Password',
-                    style: AppTypography.button(color: AppColors.navy),
-                  ),
-          ),
+        AppGlassButton(
+          label: 'Sign In with Password',
+          expand: true,
+          isLoading: _isLoading,
+          onPressed: _handlePhonePasswordLogin,
         ),
       ],
     );
   }
 
-  // Form 3: Email + Password
-  Widget _buildEmailPasswordForm() {
+  Widget _buildEmailPasswordForm(AppAppearanceTokens t) {
     return Column(
       key: const ValueKey('email_pass_form'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Email Address & Password',
-          style: AppTypography.titleMedium(color: AppColors.ink),
+          style: AppTypography.titleMedium(color: t.foreground),
         ),
         const SizedBox(height: 4),
         Text(
           'Sign in with your email credentials.',
-          style: AppTypography.bodySmall(color: AppColors.inkSoft),
+          style: AppTypography.bodySmall(color: t.fgMuted),
         ),
         const SizedBox(height: 14),
-
-        // Email Input
         TextField(
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(
+          style: TextStyle(color: t.foreground),
+          decoration: InputDecoration(
             hintText: 'student@example.com',
-            prefixIcon: Icon(
-              Icons.email_outlined,
-              size: 20,
-              color: AppColors.inkSoft,
-            ),
+            prefixIcon: Icon(Icons.email_outlined, size: 20, color: t.fgMuted),
           ),
         ),
         const SizedBox(height: 12),
-
-        // Password Input
         TextField(
           controller: _emailPassController,
           obscureText: _obscureEmailPass,
+          style: TextStyle(color: t.foreground),
           decoration: InputDecoration(
             hintText: 'Enter password',
-            prefixIcon: const Icon(
+            prefixIcon: Icon(
               Icons.lock_outline_rounded,
               size: 20,
-              color: AppColors.inkSoft,
+              color: t.fgMuted,
             ),
             suffixIcon: IconButton(
               icon: Icon(
@@ -900,15 +844,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
                 size: 20,
-                color: AppColors.inkSoft,
+                color: t.fgMuted,
               ),
               onPressed: () =>
                   setState(() => _obscureEmailPass = !_obscureEmailPass),
             ),
           ),
         ),
-        const SizedBox(height: 8),
-
+        const SizedBox(height: 6),
         Align(
           alignment: Alignment.centerRight,
           child: TextButton(
@@ -916,47 +859,22 @@ class _LoginScreenState extends State<LoginScreen> {
                 _showToast('Demo reset link sent to ${_emailController.text}'),
             child: Text(
               'Forgot Password?',
-              style: AppTypography.bodySmall(color: AppColors.marigoldDark),
+              style: AppTypography.bodySmall(color: t.palette.text),
             ),
           ),
         ),
         const SizedBox(height: 10),
-
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: _isLoading ? null : _handleEmailPasswordLogin,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.marigold,
-              foregroundColor: AppColors.navy,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: _isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.navy,
-                    ),
-                  )
-                : Text(
-                    'Sign In with Email',
-                    style: AppTypography.button(color: AppColors.navy),
-                  ),
-          ),
+        AppGlassButton(
+          label: 'Sign In with Email',
+          expand: true,
+          isLoading: _isLoading,
+          onPressed: _handleEmailPasswordLogin,
         ),
       ],
     );
   }
 }
 
-// -----------------------------------------------------------------------------
-// Quick User Registration Modal
-// -----------------------------------------------------------------------------
 class _SignUpSheet extends StatefulWidget {
   final AppState appState;
 
@@ -1020,137 +938,122 @@ class _SignUpSheetState extends State<_SignUpSheet> {
   }
 
   void _showToast(String msg, {bool isError = false}) {
+    final t = context.tokens;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(msg),
-        backgroundColor: isError ? AppColors.error : AppColors.teal,
+        backgroundColor: isError ? t.danger.fg : t.palette.solidBg,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final t = context.tokens;
+
+    return AppGlassModalSheet(
       padding: EdgeInsets.fromLTRB(
         20,
-        20,
+        8,
         20,
         MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Create PGCity Account',
-                style: AppTypography.titleLarge(color: AppColors.ink),
-              ),
-              IconButton(
-                icon: const Icon(Icons.close_rounded),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-
-          TextField(
-            controller: _nameController,
-            decoration: const InputDecoration(
-              labelText: 'Full Name',
-              hintText: 'e.g. Yuvraj Mehta',
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          TextField(
-            controller: _phoneController,
-            keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: 'Mobile Number',
-              hintText: '9876543210',
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          TextField(
-            controller: _emailController,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'Email Address',
-              hintText: 'yuvraj@gmail.com',
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          TextField(
-            controller: _occupationController,
-            decoration: const InputDecoration(
-              labelText: 'College / Workplace',
-              hintText: 'e.g. Nirma University / TCS',
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          Text('Gender', style: AppTypography.titleSmall()),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              _buildGenderChip(UserGender.male),
-              const SizedBox(width: 8),
-              _buildGenderChip(UserGender.female),
-              const SizedBox(width: 8),
-              _buildGenderChip(UserGender.other),
-            ],
-          ),
-          const SizedBox(height: 20),
-
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _isLoading ? null : _submitRegister,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.marigold,
-                foregroundColor: AppColors.navy,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const AppSheetDragHandle(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Create PGCity Account',
+                  style: AppTypography.titleLarge(color: t.foreground),
                 ),
-              ),
-              child: _isLoading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.navy,
-                      ),
-                    )
-                  : Text(
-                      'Create Account & Sign In',
-                      style: AppTypography.button(color: AppColors.navy),
-                    ),
+                IconButton(
+                  icon: Icon(Icons.close_rounded, color: t.fgMuted),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 10),
+            TextField(
+              controller: _nameController,
+              style: TextStyle(color: t.foreground),
+              decoration: const InputDecoration(
+                labelText: 'Full Name',
+                hintText: 'e.g. Yuvraj Mehta',
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              style: TextStyle(color: t.foreground),
+              decoration: const InputDecoration(
+                labelText: 'Mobile Number',
+                hintText: '9876543210',
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              style: TextStyle(color: t.foreground),
+              decoration: const InputDecoration(
+                labelText: 'Email Address',
+                hintText: 'yuvraj@gmail.com',
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _occupationController,
+              style: TextStyle(color: t.foreground),
+              decoration: const InputDecoration(
+                labelText: 'College / Workplace',
+                hintText: 'e.g. Nirma University / TCS',
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Gender',
+              style: AppTypography.titleSmall(color: t.foreground),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: UserGender.values.map((g) {
+                final isSelected = _gender == g;
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: AppGlassControl(
+                    isPill: true,
+                    isSelected: isSelected,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    onTap: () => setState(() => _gender = g),
+                    child: Text(
+                      g.label,
+                      style: AppTypography.bodySmall(
+                        color: isSelected ? t.foreground : t.fgMuted,
+                      ).copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 20),
+            AppGlassButton(
+              label: 'Create Account & Sign In',
+              expand: true,
+              isLoading: _isLoading,
+              onPressed: _submitRegister,
+            ),
+          ],
+        ),
       ),
-    );
-  }
-
-  Widget _buildGenderChip(UserGender g) {
-    final isSelected = _gender == g;
-    return ChoiceChip(
-      label: Text(g.label),
-      selected: isSelected,
-      selectedColor: AppColors.navy,
-      labelStyle: TextStyle(
-        color: isSelected ? Colors.white : AppColors.inkSoft,
-        fontWeight: FontWeight.w600,
-        fontSize: 12,
-      ),
-      onSelected: (_) => setState(() => _gender = g),
     );
   }
 }

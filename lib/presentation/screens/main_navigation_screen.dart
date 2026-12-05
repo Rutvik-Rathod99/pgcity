@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:pgcity/core/constants/app_colors.dart';
+import 'package:pgcity/core/constants/app_typography.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 import 'home/home_screen.dart';
 import 'liked/liked_pgs_screen.dart';
 import 'profile/profile_screen.dart';
@@ -22,11 +24,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return ListenableBuilder(
       listenable: widget.appState,
       builder: (context, _) {
+        final t = context.tokens;
+
         if (widget.appState.isLoading) {
           return Scaffold(
-            backgroundColor: context.appBg,
-            body: const Center(
-              child: CircularProgressIndicator(color: AppColors.marigold),
+            backgroundColor: t.canvasBg,
+            body: AppShellCanvas(
+              child: Center(
+                child: CircularProgressIndicator(color: t.palette.solidBg),
+              ),
             ),
           );
         }
@@ -37,29 +43,26 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ProfileScreen(appState: widget.appState),
         ];
 
-        final isDark = context.isDark;
-
         return Scaffold(
-          backgroundColor: context.appBg,
+          backgroundColor: t.canvasBg,
           body: IndexedStack(index: _currentIndex, children: screens),
-          bottomNavigationBar: Container(
-            decoration: BoxDecoration(
-              color: context.appSurface,
-              border: Border(top: BorderSide(color: context.appBorder)),
-              boxShadow: [
-                BoxShadow(
-                  color: isDark
-                      ? Colors.black.withAlpha(80)
-                      : const Color.fromRGBO(20, 31, 41, 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, -2),
-                ),
-              ],
+          bottomNavigationBar: AppGlassChromeBar(
+            border: Border(
+              top: BorderSide(color: t.isGlass ? t.border : t.hairline),
             ),
+            boxShadow: [
+              BoxShadow(
+                color: t.isDark
+                    ? Colors.black.withValues(alpha: 0.40)
+                    : const Color(0xFF0F172A).withValues(alpha: 0.08),
+                blurRadius: 20,
+                offset: const Offset(0, -4),
+              ),
+            ],
             padding: EdgeInsets.fromLTRB(
-              16,
+              12,
               8,
-              16,
+              12,
               MediaQuery.of(context).padding.bottom > 0
                   ? MediaQuery.of(context).padding.bottom
                   : 8,
@@ -103,14 +106,23 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     int? badgeCount,
   }) {
     final isSelected = _currentIndex == index;
-    final isDark = context.isDark;
+    final t = context.tokens;
 
     return GestureDetector(
       onTap: () => setState(() => _currentIndex = index),
       behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Column(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+        decoration: BoxDecoration(
+          color: isSelected ? t.pillActiveBg : Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+          border: isSelected
+              ? Border.all(color: t.pillActiveBorder)
+              : Border.all(color: Colors.transparent),
+          boxShadow: isSelected ? t.pillShadows : null,
+        ),
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Stack(
@@ -118,51 +130,48 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               children: [
                 Icon(
                   isSelected ? activeIcon : icon,
-                  size: 24,
-                  color: isSelected
-                      ? (isDark ? AppColors.marigold : AppColors.navy)
-                      : (isDark ? Colors.white54 : AppColors.inkSoft),
+                  size: 21,
+                  color: isSelected ? t.palette.text : t.fgMuted,
                 ),
                 if (badgeCount != null && badgeCount > 0)
                   Positioned(
                     right: -8,
-                    top: -4,
+                    top: -5,
                     child: Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: const BoxDecoration(
-                        color: AppColors.marigold,
-                        shape: BoxShape.circle,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 1.5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: t.palette.solidBg,
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       constraints: const BoxConstraints(
-                        minWidth: 16,
-                        minHeight: 16,
+                        minWidth: 15,
+                        minHeight: 15,
                       ),
                       child: Center(
                         child: Text(
                           badgeCount > 9 ? '9+' : '$badgeCount',
-                          style: const TextStyle(
-                            color: AppColors.navy,
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Inter',
-                          ),
+                          style: AppTypography.monoBadge(
+                            color: t.palette.solidText,
+                          ).copyWith(fontSize: 8.5),
                         ),
                       ),
                     ),
                   ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(width: 6),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected
-                    ? (isDark ? AppColors.marigold : AppColors.navy)
-                    : (isDark ? Colors.white54 : AppColors.inkSoft),
-                fontFamily: 'Inter',
-              ),
+              style:
+                  AppTypography.bodySmall(
+                    color: isSelected ? t.foreground : t.fgMuted,
+                  ).copyWith(
+                    fontSize: 12,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  ),
             ),
           ],
         ),

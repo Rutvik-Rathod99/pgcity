@@ -3,16 +3,18 @@ import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
 import 'package:pgcity/data/models/pg_model.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
-import 'package:pgcity/presentation/widgets/interactive_pg_map.dart';
-import 'package:pgcity/presentation/widgets/pg_preview_card.dart';
+import 'package:pgcity/presentation/widgets/appearance_quick_controls.dart';
 import 'package:pgcity/presentation/widgets/city_selector_sheet.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
+import 'package:pgcity/presentation/widgets/interactive_pg_map.dart';
 import 'package:pgcity/presentation/widgets/notification_sheet.dart';
-import 'package:pgcity/presentation/screens/pg_detail/pg_web_screen.dart';
-import 'package:pgcity/presentation/screens/compare/pg_compare_screen.dart';
-import 'package:pgcity/presentation/screens/roommates/roommate_finder_screen.dart';
+import 'package:pgcity/presentation/widgets/pg_preview_card.dart';
 import 'package:pgcity/presentation/screens/ai_assistant/pg_ai_assistant_screen.dart';
-import 'package:pgcity/presentation/screens/safety/safety_center_modal.dart';
+import 'package:pgcity/presentation/screens/compare/pg_compare_screen.dart';
 import 'package:pgcity/presentation/screens/food/tiffin_menu_screen.dart';
+import 'package:pgcity/presentation/screens/pg_detail/pg_web_screen.dart';
+import 'package:pgcity/presentation/screens/roommates/roommate_finder_screen.dart';
+import 'package:pgcity/presentation/screens/safety/safety_center_modal.dart';
 
 class HomeScreen extends StatefulWidget {
   final AppState appState;
@@ -42,10 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: context.appSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (_) => CitySelectorSheet(
         currentCity: widget.appState.currentCity,
         onSelectCity: (city) => widget.appState.setCity(city),
@@ -57,10 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: context.appSurface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (_) => NotificationSheet(
         notifications: widget.appState.notifications,
         onMarkAsRead: (id) => widget.appState.markNotificationAsRead(id),
@@ -82,25 +78,21 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final state = widget.appState;
     final pgs = state.filteredPGs;
-    final isDark = context.isDark;
+    final t = context.tokens;
 
     return Scaffold(
-      backgroundColor: context.appBg,
+      backgroundColor: t.canvasBg,
       floatingActionButton: Container(
         width: 52,
         height: 52,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: const LinearGradient(
-            colors: [Color(0xFF6366F1), Color(0xFFA855F7), Color(0xFFEC4899)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: t.colorTheme.gradient,
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF6366F1).withAlpha(100),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+              color: t.colorTheme.primary.withValues(alpha: 0.36),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
             ),
           ],
         ),
@@ -120,125 +112,140 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Icon(
                 Icons.auto_awesome_rounded,
                 color: Colors.white,
-                size: 24,
+                size: 22,
               ),
             ),
           ),
         ),
       ),
-      body: SafeArea(
-        bottom: false,
+      body: AppShellCanvas(
         child: Column(
           children: [
-            // 1. Top Bar: Brand, Admin Tag, Notifications
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            // 1. SchoolzOk Frosted Top Bar with Appearance Quick Controls
+            AppGlassChromeBar(
+              padding: EdgeInsets.fromLTRB(
+                14,
+                MediaQuery.of(context).padding.top + 8,
+                12,
+                10,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        // Signature 45 deg Marigold Pin Icon
-                        Transform.rotate(
-                          angle: -0.785398,
-                          child: Container(
-                            width: 18,
-                            height: 18,
-                            decoration: const BoxDecoration(
-                              color: AppColors.marigold,
-                              borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(10),
-                                topRight: Radius.circular(10),
-                                bottomRight: Radius.circular(10),
+                  Row(
+                    children: [
+                      // Brand Capsule Pill
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                gradient: t.colorTheme.gradient,
+                                borderRadius: BorderRadius.circular(
+                                  t.controlRadius,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: t.colorTheme.primary.withValues(
+                                      alpha: 0.25,
+                                    ),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: Transform.rotate(
+                                  angle: -0.785398,
+                                  child: Container(
+                                    width: 12,
+                                    height: 12,
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.only(
+                                        topLeft: Radius.circular(8),
+                                        topRight: Radius.circular(8),
+                                        bottomRight: Radius.circular(8),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'PGCity',
-                          style: AppTypography.brand(
-                            color: isDark ? Colors.white : AppColors.ink,
-                          ).copyWith(fontSize: 20),
-                        ),
-                        if (state.isAdminMode) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                'PGCity',
+                                style: AppTypography.brand(color: t.foreground),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                            decoration: BoxDecoration(
-                              color: AppColors.navy,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              'ADMIN OPS',
-                              style: AppTypography.monoBadge(
-                                color: AppColors.marigold,
-                              ).copyWith(fontSize: 8),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // View Mode Toggle (Map / List)
-                      IconButton(
-                        onPressed: () => state.toggleViewMode(),
-                        icon: Icon(
-                          state.isMapView
-                              ? Icons.format_list_bulleted_rounded
-                              : Icons.map_rounded,
-                          color: isDark ? Colors.white : AppColors.ink,
-                          size: 22,
+                            if (state.isAdminMode) ...[
+                              const SizedBox(width: 6),
+                              const AppStatusChip(
+                                label: 'ADMIN',
+                                tone: AppStatusTone.primary,
+                              ),
+                            ],
+                          ],
                         ),
-                        tooltip: state.isMapView
+                      ),
+
+                      // SchoolzOk Quick Palette + Light/Dark/System Switcher
+                      AppearanceQuickControls(appState: state),
+                      const SizedBox(width: 6),
+
+                      // View Mode Toggle Pill (Map / List)
+                      Tooltip(
+                        message: state.isMapView
                             ? state.tr('view_list')
                             : state.tr('view_map'),
+                        child: AppGlassControl(
+                          isPill: true,
+                          padding: const EdgeInsets.all(7),
+                          onTap: () => state.toggleViewMode(),
+                          child: Icon(
+                            state.isMapView
+                                ? Icons.format_list_bulleted_rounded
+                                : Icons.map_rounded,
+                            color: t.foreground,
+                            size: 16,
+                          ),
+                        ),
                       ),
-                      // Notification Bell with Badge
+                      const SizedBox(width: 6),
+
+                      // Notification Bell Pill with Badge
                       Stack(
+                        clipBehavior: Clip.none,
                         children: [
-                          Container(
-                            width: 38,
-                            height: 38,
-                            decoration: BoxDecoration(
-                              color: context.appSurface,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: context.appBorder),
-                            ),
-                            child: IconButton(
-                              icon: Icon(
-                                Icons.notifications_none_rounded,
-                                size: 20,
-                                color: isDark ? Colors.white : AppColors.ink,
-                              ),
-                              padding: EdgeInsets.zero,
-                              onPressed: _openNotifications,
+                          AppGlassControl(
+                            isPill: true,
+                            padding: const EdgeInsets.all(7),
+                            onTap: _openNotifications,
+                            child: Icon(
+                              Icons.notifications_none_rounded,
+                              size: 16,
+                              color: t.foreground,
                             ),
                           ),
                           if (state.unreadNotificationsCount > 0)
                             Positioned(
-                              right: 2,
-                              top: 2,
+                              right: -2,
+                              top: -2,
                               child: Container(
                                 padding: const EdgeInsets.all(4),
-                                decoration: const BoxDecoration(
-                                  color: AppColors.marigold,
+                                decoration: BoxDecoration(
+                                  color: t.palette.solidBg,
                                   shape: BoxShape.circle,
                                 ),
                                 child: Text(
                                   '${state.unreadNotificationsCount}',
-                                  style: const TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.navy,
-                                  ),
+                                  style: AppTypography.monoBadge(
+                                    color: t.palette.solidText,
+                                  ).copyWith(fontSize: 8),
                                 ),
                               ),
                             ),
@@ -246,76 +253,84 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 8),
+
+                  // City Selector Row
+                  GestureDetector(
+                    onTap: _openCitySelector,
+                    behavior: HitTestBehavior.opaque,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_rounded,
+                          size: 14,
+                          color: t.palette.text,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            state.currentCity,
+                            style: AppTypography.bodySmall(color: t.fgMuted),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Change',
+                          style: AppTypography.button(
+                            color: t.palette.text,
+                          ).copyWith(fontSize: 11.5),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          '· ${pgs.length} PGs',
+                          style: AppTypography.monoLabel(
+                            color: t.fgSubtle,
+                          ).copyWith(fontSize: 10.5),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
 
-            // 2. City Selector Subtitle
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-              child: GestureDetector(
-                onTap: _openCitySelector,
-                behavior: HitTestBehavior.opaque,
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.location_on_rounded,
-                      size: 15,
-                      color: isDark ? Colors.white60 : AppColors.inkSoft,
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        state.currentCity,
-                        style: AppTypography.bodySmall(
-                          color: isDark ? Colors.white60 : AppColors.inkSoft,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Change',
-                      style: AppTypography.button(
-                        color: AppColors.teal,
-                      ).copyWith(fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
 
-            // 3. Search Bar
+            // 2. Frosted Search Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
                 decoration: BoxDecoration(
-                  color: context.appSurface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: context.appBorder),
-                  boxShadow: const [AppColors.softShadow],
+                  color: t.surfaceControl,
+                  borderRadius: BorderRadius.circular(t.controlRadius),
+                  border: Border.all(
+                    color: t.isGlass ? t.borderStrong : t.border,
+                  ),
+                  boxShadow: t.cardShadows,
                 ),
                 child: TextField(
                   controller: _searchController,
                   onChanged: (val) => state.setSearchQuery(val),
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: isDark ? Colors.white : AppColors.ink,
-                  ),
+                  style: AppTypography.bodyMedium(
+                    color: t.foreground,
+                  ).copyWith(fontWeight: FontWeight.w500),
                   decoration: InputDecoration(
                     hintText: state.tr('search_hint'),
-                    hintStyle: AppTypography.bodySmall(
-                      color: isDark ? Colors.white38 : AppColors.inkSoft,
-                    ),
+                    hintStyle: AppTypography.bodySmall(color: t.fgMuted),
+                    filled: false,
                     prefixIcon: Icon(
                       Icons.search_rounded,
-                      color: isDark ? Colors.white54 : AppColors.inkSoft,
-                      size: 20,
+                      color: t.fgMuted,
+                      size: 19,
                     ),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? IconButton(
-                            icon: const Icon(Icons.close_rounded, size: 16),
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 16,
+                              color: t.fgMuted,
+                            ),
                             onPressed: () {
                               _searchController.clear();
                               state.setSearchQuery('');
@@ -333,9 +348,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
 
-            // 4. Horizontal Scrollable Filter Chips (Screen 1 & PRD 11.4)
+            // 3. Horizontal Frosted Filter & Quick Action Pills
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -347,7 +362,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         state.genderFilter == GenderFilter.all &&
                         state.priceFilter == PriceFilter.all,
                     onTap: () => state.clearFilters(),
-                    isDark: isDark,
                   ),
                   const SizedBox(width: 6),
                   _buildFilterChip(
@@ -358,7 +372,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           ? GenderFilter.all
                           : GenderFilter.girls,
                     ),
-                    isDark: isDark,
                   ),
                   const SizedBox(width: 6),
                   _buildFilterChip(
@@ -369,7 +382,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           ? GenderFilter.all
                           : GenderFilter.boys,
                     ),
-                    isDark: isDark,
                   ),
                   const SizedBox(width: 6),
                   _buildFilterChip(
@@ -380,7 +392,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           ? PriceFilter.all
                           : PriceFilter.under10k,
                     ),
-                    isDark: isDark,
                   ),
                   const SizedBox(width: 6),
                   _buildFilterChip(
@@ -391,12 +402,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           ? PriceFilter.all
                           : PriceFilter.above10k,
                     ),
-                    isDark: isDark,
                   ),
                   const SizedBox(width: 8),
 
-                  // 1. AI PG Finder Quick Action Chip
-                  GestureDetector(
+                  // Quick Ecosystem Action Pills
+                  _buildQuickActionPill(
+                    icon: Icons.auto_awesome_rounded,
+                    label: state.tr('ai_assistant'),
+                    fg: t.palette.solidText,
+                    bg: t.palette.solidBg,
+                    border: t.palette.solidBg,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -405,43 +420,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       );
                     },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF6366F1), Color(0xFFA855F7)],
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [AppColors.softShadow],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 14,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            state.tr('ai_assistant'),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
-                  const SizedBox(width: 8),
-
-                  // 2. Roommate Matcher Quick Action Chip
-                  GestureDetector(
+                  const SizedBox(width: 6),
+                  _buildQuickActionPill(
+                    icon: Icons.people_alt_rounded,
+                    label: state.tr('find_roommates'),
+                    fg: t.info.fg,
+                    bg: t.info.bg,
+                    border: t.info.border,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -450,45 +436,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       );
                     },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF0F3934)
-                            : AppColors.tealLight,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.teal),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.people_alt_rounded,
-                            size: 14,
-                            color: AppColors.teal,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            state.tr('find_roommates'),
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? const Color(0xFF38BDF8)
-                                  : AppColors.teal,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
-                  const SizedBox(width: 8),
-
-                  // 3. Weekly Tiffin & Food Menu Chip
-                  GestureDetector(
+                  const SizedBox(width: 6),
+                  _buildQuickActionPill(
+                    icon: Icons.restaurant_menu_rounded,
+                    label: state.tr('tiffin_menu'),
+                    fg: t.warning.fg,
+                    bg: t.warning.bg,
+                    border: t.warning.border,
                     onTap: () {
                       Navigator.push(
                         context,
@@ -497,45 +452,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       );
                     },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF3B2D14)
-                            : AppColors.marigold.withAlpha(40),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.marigoldDark),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.restaurant_menu_rounded,
-                            size: 14,
-                            color: AppColors.marigoldDark,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            state.tr('tiffin_menu'),
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppColors.marigold
-                                  : AppColors.marigoldDark,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
-                  const SizedBox(width: 8),
-
-                  // 4. Women Safety & Emergency SOS Chip
-                  GestureDetector(
+                  const SizedBox(width: 6),
+                  _buildQuickActionPill(
+                    icon: Icons.shield_rounded,
+                    label: state.tr('safety_sos'),
+                    fg: t.danger.fg,
+                    bg: t.danger.bg,
+                    border: t.danger.border,
                     onTap: () {
                       showModalBottomSheet(
                         context: context,
@@ -544,111 +468,62 @@ class _HomeScreenState extends State<HomeScreen> {
                         builder: (_) => SafetyCenterModal(appState: state),
                       );
                     },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? const Color(0xFF3B1414)
-                            : AppColors.error.withAlpha(30),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.error),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.shield_rounded,
-                            size: 14,
-                            color: AppColors.error,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            state.tr('safety_sos'),
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? const Color(0xFFFCA5A5)
-                                  : AppColors.error,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 10),
 
-            // Compare Floating Dock (Visible when 1+ PGs selected for compare)
+            // 4. Compare Floating Glass Dock
             if (state.comparePGIds.isNotEmpty)
-              Container(
-                margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : AppColors.navy,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: const [AppColors.softShadow],
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.compare_arrows_rounded,
-                      color: AppColors.marigold,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        '${state.comparePGIds.length}/3 PGs ready to compare',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: AppGlassCard(
+                  tone: AppGlassCardTone.accent,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.compare_arrows_rounded,
+                        color: t.palette.text,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '${state.comparePGIds.length}/3 PGs ready to compare',
+                          style: AppTypography.titleSmall(
+                            color: t.foreground,
+                          ).copyWith(fontSize: 12),
                         ),
                       ),
-                    ),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => PGCompareScreen(appState: state),
-                          ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.marigold,
-                        foregroundColor: AppColors.navy,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        textStyle: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      AppGlassButton(
+                        label: 'Compare Now',
+                        isCompact: true,
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PGCompareScreen(appState: state),
+                            ),
+                          );
+                        },
                       ),
-                      child: const Text('Compare Now'),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
 
             // 5. Main Content: Map or List View
             Expanded(
               child: pgs.isEmpty
-                  ? _buildEmptyState(state, isDark)
+                  ? _buildEmptyState(state)
                   : (state.isMapView
-                        ? _buildMapView(state, pgs, isDark)
-                        : _buildListView(state, pgs, isDark)),
+                        ? _buildMapView(state, pgs)
+                        : _buildListView(state, pgs)),
             ),
           ],
         ),
@@ -660,65 +535,87 @@ class _HomeScreenState extends State<HomeScreen> {
     required String label,
     required bool isSelected,
     required VoidCallback onTap,
-    required bool isDark,
   }) {
-    return GestureDetector(
+    final t = context.tokens;
+    return AppGlassControl(
+      isPill: true,
+      isSelected: isSelected,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? AppColors.marigold : AppColors.navy)
-              : context.appSurface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected
-                ? (isDark ? AppColors.marigold : AppColors.navy)
-                : context.appBorder,
-          ),
-          boxShadow: isSelected ? const [AppColors.softShadow] : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (isSelected) ...[
-              Icon(
-                Icons.check_rounded,
-                size: 13,
-                color: isDark ? AppColors.navy : Colors.white,
-              ),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                color: isSelected
-                    ? (isDark ? AppColors.navy : Colors.white)
-                    : (isDark ? Colors.white70 : AppColors.inkSoft),
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isSelected) ...[
+            Icon(Icons.check_rounded, size: 13, color: t.palette.text),
+            const SizedBox(width: 4),
           ],
+          Text(
+            label,
+            style:
+                AppTypography.bodySmall(
+                  color: isSelected ? t.foreground : t.fgMuted,
+                ).copyWith(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickActionPill({
+    required IconData icon,
+    required String label,
+    required Color fg,
+    required Color bg,
+    required Color border,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 13, color: fg),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: AppTypography.bodySmall(
+                  color: fg,
+                ).copyWith(fontSize: 12, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildMapView(AppState state, List<PGModel> pgs, bool isDark) {
+  Widget _buildMapView(AppState state, List<PGModel> pgs) {
+    final t = context.tokens;
+
     return Container(
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
       decoration: BoxDecoration(
-        color: context.appSurface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.appBorder),
-        boxShadow: const [AppColors.softShadow],
+        color: t.surface,
+        borderRadius: BorderRadius.circular(t.cardRadius),
+        border: Border.all(color: t.border),
+        boxShadow: t.cardShadows,
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
-          // Canvas Interactive Map
           Positioned.fill(
             child: InteractivePGMap(
               pgs: pgs,
@@ -726,8 +623,6 @@ class _HomeScreenState extends State<HomeScreen> {
               onSelectPG: (pg) => state.selectPG(pg),
             ),
           ),
-
-          // Floating PG Preview Card at bottom of map
           if (state.selectedPG != null)
             Positioned(
               left: 12,
@@ -745,15 +640,13 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildListView(
-    AppState state,
-    List<PGModel> pgs, [
-    bool isDark = false,
-  ]) {
+  Widget _buildListView(AppState state, List<PGModel> pgs) {
+    final t = context.tokens;
+
     return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + t.pageGap),
       itemCount: pgs.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      separatorBuilder: (_, _) => SizedBox(height: t.gridGap),
       itemBuilder: (context, index) {
         final pg = pgs[index];
         final isLiked = state.isPGLiked(pg.id);
@@ -768,11 +661,11 @@ class _HomeScreenState extends State<HomeScreen> {
             final added = state.toggleCompare(pg.id);
             if (!added && !isCompared) {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
+                SnackBar(
+                  content: const Text(
                     'You can compare a maximum of 3 PGs at a time.',
                   ),
-                  backgroundColor: AppColors.error,
+                  backgroundColor: t.danger.fg,
                 ),
               );
             }
@@ -783,51 +676,53 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildEmptyState(AppState state, bool isDark) {
+  Widget _buildEmptyState(AppState state) {
+    final t = context.tokens;
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.marigold.withAlpha(40),
-                shape: BoxShape.circle,
+        padding: const EdgeInsets.all(24),
+        child: AppGlassCard(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: t.palette.softBg,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: t.palette.softBorder),
+                ),
+                child: Icon(
+                  Icons.search_off_rounded,
+                  size: 28,
+                  color: t.palette.text,
+                ),
               ),
-              child: const Icon(
-                Icons.search_off_rounded,
-                size: 32,
-                color: AppColors.marigoldDark,
+              const SizedBox(height: 16),
+              Text(
+                state.tr('no_pgs_found'),
+                style: AppTypography.displaySmall(color: t.foreground),
+                textAlign: TextAlign.center,
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              state.tr('no_pgs_found'),
-              style: AppTypography.displaySmall(
-                color: isDark ? Colors.white : AppColors.ink,
+              const SizedBox(height: 6),
+              Text(
+                state.tr('try_adjusting_filters'),
+                style: AppTypography.bodyMedium(color: t.fgMuted),
+                textAlign: TextAlign.center,
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              state.tr('try_adjusting_filters'),
-              style: AppTypography.bodyMedium(
-                color: isDark ? Colors.white60 : AppColors.inkSoft,
+              const SizedBox(height: 16),
+              AppGlassButton(
+                label: state.tr('clear_filters'),
+                icon: Icons.filter_alt_off_rounded,
+                onPressed: () {
+                  _searchController.clear();
+                  state.clearFilters();
+                },
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: () {
-                _searchController.clear();
-                state.clearFilters();
-              },
-              icon: const Icon(Icons.refresh_rounded, size: 16),
-              label: Text(state.tr('clear_filters')),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

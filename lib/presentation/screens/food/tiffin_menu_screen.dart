@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 
 class TiffinMenuScreen extends StatefulWidget {
   final AppState appState;
@@ -197,284 +198,289 @@ class _TiffinMenuScreenState extends State<TiffinMenuScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
+    final topInset = MediaQuery.paddingOf(context).top;
     final activeDay = _days[_selectedDayIndex];
     final dayMenu = _weeklyMenu[activeDay] ?? {};
 
     return Scaffold(
-      backgroundColor: context.appBg,
-      appBar: AppBar(
-        backgroundColor: context.appBg,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_rounded,
-            color: isDark ? Colors.white : AppColors.ink,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: t.canvasBg,
+      body: AppShellCanvas(
+        child: Column(
           children: [
-            Text(
-              'Weekly Tiffin & Meal Menu',
-              style: AppTypography.titleMedium(
-                color: isDark ? Colors.white : AppColors.ink,
+            AppGlassChromeBar(
+              padding: EdgeInsets.fromLTRB(6, topInset + 4, 16, 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.arrow_back_rounded, color: t.foreground),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Weekly Tiffin & Meal Menu',
+                          style: AppTypography.titleMedium(color: t.foreground),
+                        ),
+                        Text(
+                          widget.pgName ?? 'Ahmedabad Verified Kitchens',
+                          style: AppTypography.bodySmall(
+                            color: t.fgMuted,
+                          ).copyWith(fontSize: 10),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-            Text(
-              widget.pgName ?? 'Ahmedabad Verified Kitchens',
-              style: AppTypography.bodySmall(
-                color: isDark ? Colors.white60 : AppColors.inkSoft,
-              ).copyWith(fontSize: 10),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  12,
+                  16,
+                  30 + MediaQuery.paddingOf(context).bottom,
+                ),
+                children: [
+                  // 1. Kitchen Hygiene & Certified Banner
+                  AppGlassCard(
+                    tone: AppGlassCardTone.accent,
+                    padding: EdgeInsets.all(t.cardPad),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: t.palette.solidBg,
+                            borderRadius: BorderRadius.circular(
+                              t.controlRadius,
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.restaurant_menu_rounded,
+                            color: t.palette.solidText,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      'FSSAI Certified 4.8★ Kitchen',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: t.foreground,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Icon(
+                                    Icons.verified_rounded,
+                                    size: 14,
+                                    color: t.success.fg,
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '100% Pure Veg with Dedicated Jain & Swaminarayan counters.',
+                                style: AppTypography.bodySmall(
+                                  color: t.fgMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // 2. Day Selector Chips
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: List.generate(_days.length, (idx) {
+                        final isSelected = idx == _selectedDayIndex;
+                        final day = _days[idx];
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: AppGlassControl(
+                            isPill: true,
+                            isSelected: isSelected,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                            onTap: () =>
+                                setState(() => _selectedDayIndex = idx),
+                            child: Text(
+                              day,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: isSelected ? t.palette.text : t.fgMuted,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+
+                  // 3. Meals List for Selected Day
+                  for (final mealName in [
+                    'Breakfast',
+                    'Lunch',
+                    'High Tea',
+                    'Dinner',
+                  ])
+                    if (dayMenu.containsKey(mealName))
+                      AppGlassCard(
+                        margin: EdgeInsets.only(bottom: t.gridGap),
+                        padding: EdgeInsets.all(t.cardPad),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      _getMealIcon(mealName),
+                                      size: 18,
+                                      color: t.palette.text,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      mealName,
+                                      style: AppTypography.titleMedium(
+                                        color: t.foreground,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    if (dayMenu[mealName]['jain'] == true) ...[
+                                      const AppStatusChip(
+                                        label: 'JAIN AVAILABLE',
+                                        tone: AppStatusTone.success,
+                                      ),
+                                      const SizedBox(width: 8),
+                                    ],
+                                    Text(
+                                      dayMenu[mealName]['time'],
+                                      style: AppTypography.monoLabel(
+                                        color: t.fgMuted,
+                                      ).copyWith(fontSize: 10),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              dayMenu[mealName]['items'],
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w500,
+                                color: t.foreground,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Divider(color: t.hairline),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Attending this meal?',
+                                  style: AppTypography.bodySmall(
+                                    color: t.fgMuted,
+                                  ),
+                                ),
+                                Row(
+                                  children: [
+                                    _buildRsvpChip(
+                                      label: 'Yes',
+                                      selected: _mealRsvp[mealName] == true,
+                                      activeBg: t.success.bg,
+                                      activeBorder: t.success.border,
+                                      activeFg: t.success.fg,
+                                      t: t,
+                                      onTap: () => setState(
+                                        () => _mealRsvp[mealName] = true,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    _buildRsvpChip(
+                                      label: 'Skipping',
+                                      selected: _mealRsvp[mealName] == false,
+                                      activeBg: t.danger.bg,
+                                      activeBorder: t.danger.border,
+                                      activeFg: t.danger.fg,
+                                      t: t,
+                                      onTap: () => setState(
+                                        () => _mealRsvp[mealName] = false,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                ],
+              ),
             ),
           ],
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
-        children: [
-          // 1. Kitchen Hygiene & Certified Banner
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isDark
-                    ? [const Color(0xFF0F3934), const Color(0xFF1E293B)]
-                    : [AppColors.tealLight, AppColors.paper],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.teal),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.teal,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.restaurant_menu_rounded,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            'FSSAI Certified 4.8★ Kitchen',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: isDark ? Colors.white : AppColors.ink,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          const Icon(
-                            Icons.verified_rounded,
-                            size: 14,
-                            color: AppColors.teal,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '100% Pure Veg with Dedicated Jain & Swaminarayan counters.',
-                        style: AppTypography.bodySmall(
-                          color: isDark ? Colors.white70 : AppColors.inkSoft,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
+    );
+  }
 
-          // 2. Day Selector Chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: List.generate(_days.length, (idx) {
-                final isSelected = idx == _selectedDayIndex;
-                final day = _days[idx];
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _selectedDayIndex = idx),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? (isDark ? AppColors.marigold : AppColors.navy)
-                            : context.appSurface,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isSelected
-                              ? (isDark ? AppColors.marigold : AppColors.navy)
-                              : context.appBorder,
-                        ),
-                      ),
-                      child: Text(
-                        day,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: isSelected
-                              ? (isDark ? AppColors.navy : Colors.white)
-                              : (isDark ? Colors.white70 : AppColors.inkSoft),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
+  Widget _buildRsvpChip({
+    required String label,
+    required bool selected,
+    required Color activeBg,
+    required Color activeBorder,
+    required Color activeFg,
+    required AppAppearanceTokens t,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? activeBg : t.surfaceControl,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: selected ? activeBorder : t.borderStrong),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            color: selected ? activeFg : t.fgMuted,
           ),
-          const SizedBox(height: 18),
-
-          // 3. Meals List for Selected Day
-          for (final mealName in ['Breakfast', 'Lunch', 'High Tea', 'Dinner'])
-            if (dayMenu.containsKey(mealName)) ...[
-              Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: context.appSurface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: context.appBorder),
-                  boxShadow: const [AppColors.softShadow],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              _getMealIcon(mealName),
-                              size: 18,
-                              color: AppColors.marigoldDark,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              mealName,
-                              style: AppTypography.titleMedium(
-                                color: isDark ? Colors.white : AppColors.ink,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            if (dayMenu[mealName]['jain'] == true)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                margin: const EdgeInsets.only(right: 8),
-                                decoration: BoxDecoration(
-                                  color: AppColors.tealLight,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: const Text(
-                                  'JAIN AVAILABLE',
-                                  style: TextStyle(
-                                    color: AppColors.teal,
-                                    fontSize: 8,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            Text(
-                              dayMenu[mealName]['time'],
-                              style: AppTypography.monoLabel(
-                                color: isDark
-                                    ? Colors.white60
-                                    : AppColors.inkSoft,
-                              ).copyWith(fontSize: 10),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      dayMenu[mealName]['items'],
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: isDark ? Colors.white70 : AppColors.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Divider(color: context.appBorder),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Attending this meal?',
-                          style: AppTypography.bodySmall(
-                            color: isDark ? Colors.white60 : AppColors.inkSoft,
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            ChoiceChip(
-                              label: const Text(
-                                'Yes',
-                                style: TextStyle(fontSize: 11),
-                              ),
-                              selected: _mealRsvp[mealName] == true,
-                              selectedColor: AppColors.teal,
-                              labelStyle: TextStyle(
-                                color: _mealRsvp[mealName] == true
-                                    ? Colors.white
-                                    : (isDark ? Colors.white70 : AppColors.ink),
-                              ),
-                              onSelected: (val) {
-                                setState(() => _mealRsvp[mealName] = true);
-                              },
-                            ),
-                            const SizedBox(width: 6),
-                            ChoiceChip(
-                              label: const Text(
-                                'Skipping',
-                                style: TextStyle(fontSize: 11),
-                              ),
-                              selected: _mealRsvp[mealName] == false,
-                              selectedColor: AppColors.error,
-                              labelStyle: TextStyle(
-                                color: _mealRsvp[mealName] == false
-                                    ? Colors.white
-                                    : (isDark ? Colors.white70 : AppColors.ink),
-                              ),
-                              onSelected: (val) {
-                                setState(() => _mealRsvp[mealName] = false);
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-        ],
+        ),
       ),
     );
   }

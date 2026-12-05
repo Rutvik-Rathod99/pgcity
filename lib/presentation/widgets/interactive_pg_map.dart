@@ -2,7 +2,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/data/models/pg_model.dart';
+import 'package:pgcity/presentation/widgets/glass_ui.dart';
 import 'custom_pin_marker.dart';
 
 class InteractivePGMap extends StatefulWidget {
@@ -105,7 +107,7 @@ class _InteractivePGMapState extends State<InteractivePGMap>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.isDark;
+    final t = context.tokens;
 
     return Stack(
       children: [
@@ -123,7 +125,12 @@ class _InteractivePGMapState extends State<InteractivePGMap>
               children: [
                 // Custom Vector Painted City Map
                 Positioned.fill(
-                  child: CustomPaint(painter: _CityMapPainter(isDark: isDark)),
+                  child: CustomPaint(
+                    painter: _CityMapPainter(
+                      isDark: t.isDark,
+                      metroColor: t.colorTheme.primary,
+                    ),
+                  ),
                 ),
 
                 // User Location Live Pulse
@@ -141,7 +148,7 @@ class _InteractivePGMapState extends State<InteractivePGMap>
                             height: 32 * _pulseController.value,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.teal.withValues(
+                              color: t.palette.solidBg.withValues(
                                 alpha: 1.0 - _pulseController.value,
                               ),
                             ),
@@ -151,7 +158,7 @@ class _InteractivePGMapState extends State<InteractivePGMap>
                             height: 14,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.teal,
+                              color: t.palette.solidBg,
                               border: Border.all(
                                 color: Colors.white,
                                 width: 2.5,
@@ -182,18 +189,21 @@ class _InteractivePGMapState extends State<InteractivePGMap>
                 icon: Icons.my_location_rounded,
                 onTap: _recenterOnUser,
                 tooltip: 'My Location',
+                t: t,
               ),
               const SizedBox(height: 8),
               _buildMapFab(
                 icon: Icons.add_rounded,
                 onTap: _zoomIn,
                 tooltip: 'Zoom In',
+                t: t,
               ),
               const SizedBox(height: 6),
               _buildMapFab(
                 icon: Icons.remove_rounded,
                 onTap: _zoomOut,
                 tooltip: 'Zoom Out',
+                t: t,
               ),
             ],
           ),
@@ -203,22 +213,19 @@ class _InteractivePGMapState extends State<InteractivePGMap>
         Positioned(
           left: 14,
           top: 14,
-          child: Container(
+          child: AppGlassChromeBar(
+            borderRadius: BorderRadius.circular(t.controlRadius),
+            border: Border.all(color: t.borderStrong),
+            boxShadow: t.pillShadows,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.paper.withValues(alpha: 0.92),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.line),
-              boxShadow: const [AppColors.softShadow],
-            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   width: 8,
                   height: 8,
-                  decoration: const BoxDecoration(
-                    color: AppColors.teal,
+                  decoration: BoxDecoration(
+                    color: t.palette.solidBg,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -226,7 +233,7 @@ class _InteractivePGMapState extends State<InteractivePGMap>
                 Text(
                   '${widget.pgs.length} PGs in this area',
                   style: AppTypography.monoLabel(
-                    color: AppColors.ink,
+                    color: t.foreground,
                   ).copyWith(fontSize: 11),
                 ),
               ],
@@ -256,28 +263,24 @@ class _InteractivePGMapState extends State<InteractivePGMap>
     required IconData icon,
     required VoidCallback onTap,
     required String tooltip,
+    required AppAppearanceTokens t,
   }) {
-    final isDark = context.isDark;
-
-    return Material(
-      color: context.appSurface,
-      borderRadius: BorderRadius.circular(12),
-      elevation: 3,
-      shadowColor: Colors.black26,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: context.appBorder),
-          ),
-          child: Icon(
-            icon,
-            size: 18,
-            color: isDark ? Colors.white : AppColors.ink,
+    return Tooltip(
+      message: tooltip,
+      child: AppGlassChromeBar(
+        borderRadius: BorderRadius.circular(t.controlRadius),
+        border: Border.all(color: t.borderStrong),
+        boxShadow: t.pillShadows,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(t.controlRadius),
+            child: SizedBox(
+              width: 38,
+              height: 38,
+              child: Icon(icon, size: 18, color: t.foreground),
+            ),
           ),
         ),
       ),
@@ -288,8 +291,12 @@ class _InteractivePGMapState extends State<InteractivePGMap>
 /// Custom Vector Canvas Painter for Map Background
 class _CityMapPainter extends CustomPainter {
   final bool isDark;
+  final Color metroColor;
 
-  _CityMapPainter({this.isDark = false});
+  _CityMapPainter({
+    this.isDark = false,
+    this.metroColor = AppColors.marigoldDark,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -445,9 +452,9 @@ class _CityMapPainter extends CustomPainter {
       secondaryRoadPaint,
     );
 
-    // Metro Line (dashed orange line)
+    // Metro Line (dashed theme accent line)
     final metroPaint = Paint()
-      ..color = AppColors.marigoldDark
+      ..color = metroColor
       ..strokeWidth = 3
       ..style = PaintingStyle.stroke;
 
@@ -529,5 +536,6 @@ class _CityMapPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _CityMapPainter oldDelegate) =>
+      oldDelegate.isDark != isDark || oldDelegate.metroColor != metroColor;
 }

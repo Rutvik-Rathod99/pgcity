@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
 import 'package:pgcity/core/localization/app_strings.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/core/services/crashlytics_service.dart';
 import 'package:pgcity/core/utils/app_logger.dart';
 import 'package:pgcity/data/models/pg_model.dart';
@@ -231,7 +232,9 @@ void main() {
     });
 
     test('Font Selection: Switch typography styles', () async {
-      expect(appState.appFont, AppFontFamily.inter);
+      expect(appState.appFont, AppFontFamily.plusJakartaSans);
+      expect(AppFontFamily.schoolzOkCore.length, 10);
+      expect(AppFontFamily.values.length, 16);
 
       await appState.setAppFont(AppFontFamily.ubuntu);
       expect(appState.appFont, AppFontFamily.ubuntu);
@@ -241,6 +244,20 @@ void main() {
       expect(appState.appFont, AppFontFamily.sfPro);
       expect(AppTypography.currentFont, AppFontFamily.sfPro);
 
+      await appState.setAppFont(AppFontFamily.playfairDisplay);
+      expect(appState.appFont, AppFontFamily.playfairDisplay);
+      expect(AppTypography.currentFont, AppFontFamily.playfairDisplay);
+
+      await appState.setAppFont(AppFontFamily.cinzel);
+      expect(appState.appFont, AppFontFamily.cinzel);
+      expect(AppTypography.currentFont, AppFontFamily.cinzel);
+
+      await appState.setAppFont(AppFontFamily.cormorantGaramond);
+      expect(appState.appFont, AppFontFamily.cormorantGaramond);
+
+      await appState.setAppFont(AppFontFamily.notoSansIndic);
+      expect(appState.appFont, AppFontFamily.notoSansIndic);
+
       await appState.setAppFont(AppFontFamily.outfit);
       expect(appState.appFont, AppFontFamily.outfit);
       expect(AppTypography.currentFont, AppFontFamily.outfit);
@@ -249,18 +266,108 @@ void main() {
       expect(appState.appFont, AppFontFamily.plusJakartaSans);
     });
 
-    test('Language Selection: English, Gujarati, Hindi localization', () async {
-      expect(appState.appLanguage, AppLanguage.english);
-      expect(appState.tr('nav_explore'), 'Explore');
+    test(
+      'Liquid Glass Appearance: Color palettes, surface backdrop & transparency',
+      () async {
+        expect(AppColorTheme.values.length, 13);
+        expect(appState.colorTheme, AppAppearanceDefaults.colorTheme);
+        expect(appState.surfaceStyle, AppSurfaceStyle.glass);
+        expect(
+          appState.glassTransparency,
+          AppAppearanceDefaults.defaultGlassTransparency,
+        );
+        expect(appState.isGlassActive, true);
 
-      await appState.setAppLanguage(AppLanguage.gujarati);
-      expect(appState.appLanguage, AppLanguage.gujarati);
-      expect(appState.tr('nav_explore'), 'શોધો (Explore)');
+        await appState.setColorTheme(AppColorTheme.emerald);
+        expect(appState.colorTheme, AppColorTheme.emerald);
+        expect(prefs.getString('pgcity_color_theme'), 'emerald');
 
-      await appState.setAppLanguage(AppLanguage.hindi);
-      expect(appState.appLanguage, AppLanguage.hindi);
-      expect(appState.tr('nav_explore'), 'खोजें (Explore)');
+        await appState.setSurfaceStyle(AppSurfaceStyle.ivory);
+        expect(appState.surfaceStyle, AppSurfaceStyle.ivory);
+        expect(appState.isGlassActive, false);
+        expect(appState.tokensFor(false).blurSigma, 0);
+
+        await appState.setGlassTransparency(5);
+        expect(
+          appState.glassTransparency,
+          AppAppearanceDefaults.minGlassTransparency,
+        );
+        expect(appState.surfaceStyle, AppSurfaceStyle.glass);
+        expect(appState.isGlassActive, true);
+
+        await appState.setGlassTransparency(99);
+        expect(
+          appState.glassTransparency,
+          AppAppearanceDefaults.maxGlassTransparency,
+        );
+        expect(prefs.getInt('pgcity_glass_transparency'), 80);
+
+        await appState.setSurfaceStyle(AppSurfaceStyle.crisp);
+        expect(appState.surfaceStyle, AppSurfaceStyle.crisp);
+        await appState.applyGlassUiPreset();
+        expect(appState.surfaceStyle, AppSurfaceStyle.glass);
+        expect(appState.tokensFor(true).blurSigma > 0, true);
+      },
+    );
+
+    test('Reading Scale, Density, Corner Radius & Appearance Reset', () async {
+      expect(appState.fontSize, AppFontSizeScale.md);
+      expect(appState.density, AppInterfaceDensity.comfortable);
+      expect(appState.cornerRadius, AppCornerRadius.soft);
+
+      await appState.setFontSize(AppFontSizeScale.lg);
+      expect(appState.fontSize, AppFontSizeScale.lg);
+      expect(AppTypography.currentFontScale, AppFontSizeScale.lg.factor);
+
+      await appState.setDensity(AppInterfaceDensity.compact);
+      expect(appState.density, AppInterfaceDensity.compact);
+      expect(
+        appState.tokensFor(false).cardPad,
+        AppInterfaceDensity.compact.cardPad,
+      );
+
+      await appState.setCornerRadius(AppCornerRadius.sharp);
+      expect(appState.cornerRadius, AppCornerRadius.sharp);
+      expect(
+        appState.tokensFor(false).cardRadius,
+        AppCornerRadius.sharp.cardRadius,
+      );
+
+      await appState.resetAppearance();
+      expect(appState.themeMode, ThemeMode.system);
+      expect(appState.colorTheme, AppAppearanceDefaults.colorTheme);
+      expect(appState.surfaceStyle, AppAppearanceDefaults.surfaceStyle);
+      expect(
+        appState.glassTransparency,
+        AppAppearanceDefaults.defaultGlassTransparency,
+      );
+      expect(appState.appFont, AppFontFamily.plusJakartaSans);
+      expect(appState.fontSize, AppAppearanceDefaults.fontSize);
+      expect(appState.density, AppAppearanceDefaults.density);
+      expect(appState.cornerRadius, AppAppearanceDefaults.cornerRadius);
     });
+
+    test(
+      'Language Selection: English, Gujarati, Hindi including Appearance keys',
+      () async {
+        expect(appState.appLanguage, AppLanguage.english);
+        expect(appState.tr('nav_explore'), 'Explore');
+        expect(appState.tr('appearance'), 'Appearance & Themes');
+        expect(appState.tr('glassTransparency'), 'Glass Transparency');
+
+        await appState.setAppLanguage(AppLanguage.gujarati);
+        expect(appState.appLanguage, AppLanguage.gujarati);
+        expect(appState.tr('nav_explore'), 'શોધો (Explore)');
+        expect(appState.tr('appearance').isNotEmpty, true);
+        expect(appState.tr('surfaceStyle').isNotEmpty, true);
+
+        await appState.setAppLanguage(AppLanguage.hindi);
+        expect(appState.appLanguage, AppLanguage.hindi);
+        expect(appState.tr('nav_explore'), 'खोजें (Explore)');
+        expect(appState.tr('appearance').isNotEmpty, true);
+        expect(appState.tr('glassTransparency').isNotEmpty, true);
+      },
+    );
 
     test('In-App Rating: Save rating, tags, and feedback review', () async {
       expect(appState.userAppRating, null);

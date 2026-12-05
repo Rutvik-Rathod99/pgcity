@@ -5,6 +5,7 @@ import 'core/services/crashlytics_service.dart';
 import 'core/services/biometric_auth_service.dart';
 import 'core/config/env_config.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/appearance_tokens.dart';
 import 'core/utils/app_logger.dart';
 import 'data/repositories/pg_repository.dart';
 import 'data/repositories/user_repository.dart';
@@ -21,12 +22,12 @@ void main() async {
   await BiometricAuthService.instance.initialize();
   AppLogger.i('PGCity Ahmedabad application launching...', tag: 'STARTUP');
 
-  // 2. Set system overlay style
+  // 2. Set edge-to-edge transparent system overlay
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
-      systemNavigationBarColor: Color(0xFFFFFDF8),
+      systemNavigationBarColor: Colors.transparent,
       systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
@@ -60,12 +61,41 @@ class PGCityApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: appState,
       builder: (context, _) {
+        final lightTokens = appState.tokensFor(false);
+        final darkTokens = appState.tokensFor(true);
+
         return MaterialApp(
           title: 'PGCity — PG Discovery & Enrollment',
           debugShowCheckedModeBanner: false,
           themeMode: appState.themeMode,
-          theme: AppTheme.lightTheme(appState.appFont),
-          darkTheme: AppTheme.darkTheme(appState.appFont),
+          theme: AppTheme.lightTheme(appState.appFont, lightTokens),
+          darkTheme: AppTheme.darkTheme(appState.appFont, darkTokens),
+          builder: (context, child) {
+            final isDark = Theme.of(context).brightness == Brightness.dark;
+            final activeTokens = isDark ? darkTokens : lightTokens;
+            final media = MediaQuery.of(context);
+
+            return AnnotatedRegion<SystemUiOverlayStyle>(
+              value: isDark
+                  ? SystemUiOverlayStyle.light.copyWith(
+                      statusBarColor: Colors.transparent,
+                      systemNavigationBarColor: Colors.transparent,
+                    )
+                  : SystemUiOverlayStyle.dark.copyWith(
+                      statusBarColor: Colors.transparent,
+                      systemNavigationBarColor: Colors.transparent,
+                    ),
+              child: AppearanceScope(
+                tokens: activeTokens,
+                child: MediaQuery(
+                  data: media.copyWith(
+                    textScaler: TextScaler.linear(activeTokens.fontScale),
+                  ),
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
+            );
+          },
           home: MainNavigationScreen(appState: appState),
         );
       },
