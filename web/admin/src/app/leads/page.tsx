@@ -90,7 +90,7 @@ export default function AdminLeadsPage() {
         subtitle="Approve visits, assign beds, and push real-time PostgreSQL notifications back to student WebPortal"
       />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex items-center gap-2 max-w-full overflow-x-auto flex-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {[
           { key: 'all', label: 'All Leads' },
           { key: 'submitted', label: 'Submitted' },
@@ -102,7 +102,7 @@ export default function AdminLeadsPage() {
             key={tab.key}
             type="button"
             onClick={() => setStatusFilter(tab.key)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+            className={`whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               statusFilter === tab.key
                 ? 'theme-soft-badge'
                 : 'border-[var(--app-glass-border)] text-slate-600 dark:text-[#B4C2B8]'
@@ -192,7 +192,7 @@ export default function AdminLeadsPage() {
         title={`Review Application — ${activeLead?.applicantName || ''}`}
         size="lg"
       >
-        <form onSubmit={handleSaveDecision} className="space-y-4">
+        <form noValidate onSubmit={handleSaveDecision} className="space-y-4">
           <AppSelect
             label="Decision Status"
             selectedKeys={new Set([nextStatus])}

@@ -129,13 +129,13 @@ export default function TiffinMenuPage() {
       />
 
       {/* Day Pills */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex items-center gap-2 max-w-full overflow-x-auto flex-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {WEEKLY_MENU.map((item) => (
           <button
             key={item.day}
             type="button"
             onClick={() => setSelectedDay(item.day)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+            className={`whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               selectedDay === item.day
                 ? 'theme-soft-badge'
                 : 'border-[var(--app-glass-border)] text-slate-600 dark:text-[#B4C2B8]'

@@ -55,7 +55,13 @@ export interface AppearanceContextType {
 
 const AppearanceContext = createContext<AppearanceContextType | undefined>(undefined);
 
-export function AppearanceProvider({ children }: { children: React.ReactNode }) {
+export function AppearanceProvider({
+  children,
+  lockAppearanceDefaults = false,
+}: {
+  children: React.ReactNode;
+  lockAppearanceDefaults?: boolean;
+}) {
   const { theme: nextTheme, setTheme: setNextTheme, resolvedTheme: nextResolvedTheme } = useTheme();
 
   const [colorTheme, setColorThemeState] = useState<ThemeColor>(DEFAULT_APPEARANCE.colorTheme);
@@ -144,6 +150,10 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
   );
 
   useEffect(() => {
+    if (lockAppearanceDefaults) {
+      setMounted(true);
+      return;
+    }
     try {
       const schemaVersion = localStorage.getItem(APPEARANCE_STORAGE_KEYS.schemaVersion);
       if (schemaVersion !== THEME_SCHEMA_VERSION) {
@@ -183,10 +193,23 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     } finally {
       setMounted(true);
     }
-  }, []);
+  }, [lockAppearanceDefaults]);
 
   useEffect(() => {
     if (!mounted) return;
+    if (lockAppearanceDefaults) {
+      applyToDocument(
+        DEFAULT_APPEARANCE.colorTheme,
+        DEFAULT_APPEARANCE.fontFamily,
+        DEFAULT_APPEARANCE.fontSize,
+        DEFAULT_APPEARANCE.density,
+        DEFAULT_APPEARANCE.cornerRadius,
+        DEFAULT_APPEARANCE.surfaceStyle,
+        DEFAULT_APPEARANCE.glassTransparency,
+        resolvedTheme === 'dark'
+      );
+      return;
+    }
     applyToDocument(
       colorTheme,
       fontFamily,
@@ -199,6 +222,7 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     );
   }, [
     mounted,
+    lockAppearanceDefaults,
     colorTheme,
     fontFamily,
     fontSize,
@@ -211,6 +235,7 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
   ]);
 
   useEffect(() => {
+    if (lockAppearanceDefaults) return;
     const onStorage = (e: StorageEvent) => {
       if (e.key === APPEARANCE_STORAGE_KEYS.colorTheme) {
         setColorThemeState(normalizeThemeColor(e.newValue));
@@ -245,7 +270,7 @@ export function AppearanceProvider({ children }: { children: React.ReactNode }) 
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, []);
+  }, [lockAppearanceDefaults]);
 
   const persist = (key: string, value: string) => {
     try {

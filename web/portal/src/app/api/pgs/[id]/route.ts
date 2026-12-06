@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   getLikedPGIds,
   getPGById,
+  getSessionUser,
   getUnlockedPGIds,
   incrementPGView,
 } from '@pgcity/shared/server';
@@ -13,6 +14,7 @@ export async function GET(
   context: { params: { id: string } }
 ) {
   try {
+    const sessionUser = await getSessionUser(request, 'portal');
     const { id } = context.params;
     const trackView = request.nextUrl.searchParams.get('trackView') === '1';
     const pg = trackView ? await incrementPGView(id) : await getPGById(id);
@@ -21,7 +23,9 @@ export async function GET(
       return NextResponse.json({ error: 'PG property not found' }, { status: 404 });
     }
 
-    const [likedIds, unlockedIds] = await Promise.all([getLikedPGIds(), getUnlockedPGIds()]);
+    const [likedIds, unlockedIds] = sessionUser
+      ? await Promise.all([getLikedPGIds(sessionUser.id), getUnlockedPGIds(sessionUser.id)])
+      : [[], []];
 
     return NextResponse.json({
       data: {

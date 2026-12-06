@@ -162,6 +162,7 @@ function ChatContent() {
             </div>
 
             <form
+              noValidate
               onSubmit={handleSend}
               className="pt-3 border-t border-[var(--app-glass-border)] flex gap-2 items-center"
             >

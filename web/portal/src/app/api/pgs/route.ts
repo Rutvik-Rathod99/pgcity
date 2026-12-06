@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getLikedPGIds, getUnlockedPGIds, listPGs } from '@pgcity/shared/server';
+import {
+  getLikedPGIds,
+  getSessionUser,
+  getUnlockedPGIds,
+  listPGs,
+} from '@pgcity/shared/server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {
+    const sessionUser = await getSessionUser(request, 'portal');
     const sp = request.nextUrl.searchParams;
     const maxRentRaw = sp.get('maxRent');
     const minRentRaw = sp.get('minRent');
@@ -26,8 +32,8 @@ export async function GET(request: NextRequest) {
             ? sortParam
             : 'recommended',
       }),
-      getLikedPGIds(),
-      getUnlockedPGIds(),
+      sessionUser ? getLikedPGIds(sessionUser.id) : Promise.resolve([]),
+      sessionUser ? getUnlockedPGIds(sessionUser.id) : Promise.resolve([]),
     ]);
 
     return NextResponse.json({

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AppProviders, APPEARANCE_INIT_SCRIPT } from '@pgcity/shared';
+import { AppProviders, LANDING_APPEARANCE_INIT_SCRIPT } from '@pgcity/shared';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -12,10 +12,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LANDING_APPEARANCE_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen antialiased app-shell-canvas">
-        <AppProviders>{children}</AppProviders>
+        <AppProviders lockAppearanceDefaults>{children}</AppProviders>
       </body>
     </html>
   );

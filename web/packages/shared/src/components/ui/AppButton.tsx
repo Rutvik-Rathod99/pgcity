@@ -136,7 +136,7 @@ export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
     const defaultClasses = twMerge(
       [
         'font-semibold max-w-full transition-[transform,background-color,border-color,box-shadow] duration-150 active:scale-[0.98]',
-        !isIconOnly && 'whitespace-normal text-center leading-snug',
+        !isIconOnly && 'whitespace-nowrap shrink-0 text-center leading-snug',
         resolvedRadius !== 'full' && 'rounded-[var(--app-radius-control)]',
         isIconOnly && resolvedRadius === 'full' && 'rounded-full',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',

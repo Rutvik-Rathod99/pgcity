@@ -63,6 +63,10 @@ export interface PGModel {
   updatedAt: string;
 }
 
+export type PortalUserRole = 'student' | 'professional' | 'pg_owner';
+export type AdminUserRole = 'super_admin' | 'ops_admin' | 'warden_admin';
+export type UserRole = PortalUserRole | AdminUserRole | 'tenant' | 'admin';
+
 export interface UserModel {
   id: string;
   fullName: string;
@@ -72,13 +76,15 @@ export interface UserModel {
   age: number;
   occupation: string;
   isVerified: boolean;
+  isActive?: boolean;
   moveInDate: string;
   preferredSharing: string;
   currentCity: string;
   emergencyContact: string;
   authProvider: string;
-  role: 'tenant' | 'admin';
+  role: UserRole;
   biometricEnabled: boolean;
+  lastLoginAt?: string | null;
   createdAt: string;
 }
 

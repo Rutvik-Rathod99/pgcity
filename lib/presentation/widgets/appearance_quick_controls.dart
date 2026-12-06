@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:pgcity/core/constants/app_colors.dart';
 import 'package:pgcity/core/constants/app_typography.dart';
+import 'package:pgcity/core/theme/appearance_tokens.dart';
 import 'package:pgcity/presentation/controllers/app_state.dart';
-import 'package:pgcity/presentation/screens/profile/theme_font_settings_modal.dart';
 
-/// Hydration-safe segmented Light / Dark / System switcher styled as SchoolzOk's
+/// Hydration-safe segmented Light / Dark switcher styled as SchoolzOk's
 /// translucent glass capsule (`ThemeToggle.tsx`).
 class ThemeTogglePill extends StatelessWidget {
   final AppState appState;
@@ -19,6 +18,7 @@ class ThemeTogglePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.tokens;
+    final resolvedMode = t.isDark ? ThemeMode.dark : ThemeMode.light;
 
     final modes = [
       (
@@ -33,12 +33,6 @@ class ThemeTogglePill extends StatelessWidget {
         tooltip: appState.tr('darkMode'),
         shortLabel: 'Dark',
       ),
-      (
-        mode: ThemeMode.system,
-        icon: Icons.laptop_mac_rounded,
-        tooltip: appState.tr('systemMode'),
-        shortLabel: 'Auto',
-      ),
     ];
 
     return Container(
@@ -51,7 +45,7 @@ class ThemeTogglePill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: modes.map((opt) {
-          final active = appState.themeMode == opt.mode;
+          final active = resolvedMode == opt.mode;
           return Tooltip(
             message: opt.tooltip,
             child: InkWell(
@@ -105,75 +99,15 @@ class ThemeTogglePill extends StatelessWidget {
   }
 }
 
-/// Compact navbar controls mirroring SchoolzOk's `AppearanceQuickControls.tsx`
-/// (Color Palette / Surface dot trigger + Light/Dark/System capsule).
+/// Compact navbar controls exposing only Light / Dark mode toggle
+/// (full theme, palette, and typography studio remain in Appearance Settings).
 class AppearanceQuickControls extends StatelessWidget {
   final AppState appState;
 
   const AppearanceQuickControls({super.key, required this.appState});
 
-  void _openAppearanceCustomizer(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => ThemeFontSettingsModal(appState: appState),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Quick Palette & Surface Pill
-        Tooltip(
-          message: appState.tr('appearance'),
-          child: InkWell(
-            onTap: () => _openAppearanceCustomizer(context),
-            borderRadius: BorderRadius.circular(999),
-            child: Container(
-              height: 32,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                color: t.surfaceControl,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: t.isGlass ? t.borderStrong : t.border,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 14,
-                    height: 14,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: appState.colorTheme.gradient,
-                      border: Border.all(
-                        color: t.isDark
-                            ? Colors.white.withValues(alpha: 0.35)
-                            : Colors.black.withValues(alpha: 0.12),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 14,
-                    color: t.fgMuted,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        ThemeTogglePill(appState: appState, compact: true),
-      ],
-    );
+    return ThemeTogglePill(appState: appState, compact: true);
   }
 }

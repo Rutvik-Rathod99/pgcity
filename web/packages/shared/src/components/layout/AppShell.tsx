@@ -20,15 +20,16 @@ import {
   ChevronLeft,
   ExternalLink,
   Languages,
+  LogOut,
   Menu,
   Settings,
+  User as UserIcon,
   X,
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSidebar } from '../../context/SidebarContext';
 import { BrandLogo } from '../shared/BrandLogo';
 import { ThemeToggle } from '../shared/ThemeToggle';
-import { AppearanceQuickControls } from '../shared/AppearanceQuickControls';
 
 export interface ShellNavItem {
   key: string;
@@ -57,7 +58,9 @@ interface AppShellProps {
   settingsHref?: string;
   profileHref?: string;
   userName?: string;
+  userEmail?: string;
   userRoleLabel?: string;
+  onLogout?: () => void;
   navbarExtra?: React.ReactNode;
   quickLinks?: ShellQuickLink[];
 }
@@ -70,7 +73,9 @@ export function AppShell({
   settingsHref = '/settings',
   profileHref = '/profile',
   userName = 'Guest',
+  userEmail,
   userRoleLabel,
+  onLogout,
   navbarExtra,
   quickLinks = [],
 }: AppShellProps) {
@@ -159,12 +164,9 @@ export function AppShell({
         <NavbarContent justify="end" className="gap-1.5 shrink-0 !grow-0 flex-nowrap">
           {navbarExtra}
 
+          {/* Display Mode (Light / Dark) */}
           <NavbarItem>
             <ThemeToggle compact />
-          </NavbarItem>
-
-          <NavbarItem className="hidden sm:flex">
-            <AppearanceQuickControls showExtendedOptions settingsHref={settingsHref} />
           </NavbarItem>
 
           {/* Language Switcher */}
@@ -195,33 +197,59 @@ export function AppShell({
           </NavbarItem>
 
           <NavbarItem>
-            <Button
-              isIconOnly
-              size="sm"
-              variant="bordered"
-              aria-label={t('settings')}
-              className="app-glass-control h-8 w-8 rounded-full border border-[var(--glass-border-strong)] dark:border-[var(--glass-border)]"
-              onPress={() => router.push(settingsHref)}
-            >
-              <Settings className="w-3.5 h-3.5 text-[var(--theme-text)]" />
-            </Button>
-          </NavbarItem>
-
-          <NavbarItem>
-            <Link
-              href={profileHref}
-              className="app-glass-control flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full border border-[var(--glass-border-strong)] dark:border-[var(--glass-border)]"
-            >
-              <Avatar name={userName} size="sm" className="w-6 h-6 text-[10px] font-bold bg-[var(--theme-solid-bg)] text-[var(--theme-solid-text)]" />
-              <div className="hidden lg:flex flex-col text-left leading-none">
-                <span className="text-[11px] font-bold text-slate-900 dark:text-[#F4F7F5]">{userName}</span>
-                {userRoleLabel && (
-                  <span className="text-[9px] font-medium text-slate-500 dark:text-[#A1B0A9]">
-                    {userRoleLabel}
-                  </span>
-                )}
-              </div>
-            </Link>
+            <Dropdown placement="bottom-end" disableAnimation>
+              <DropdownTrigger>
+                <button
+                  type="button"
+                  aria-label="Account menu"
+                  className="app-glass-control flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full border border-[var(--glass-border-strong)] dark:border-[var(--glass-border)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)]"
+                >
+                  <Avatar name={userName} size="sm" className="w-6 h-6 text-[10px] font-bold bg-[var(--theme-solid-bg)] text-[var(--theme-solid-text)]" />
+                  <div className="hidden lg:flex flex-col text-left leading-none">
+                    <span className="text-[11px] font-bold text-slate-900 dark:text-[#F4F7F5]">{userName}</span>
+                    {userRoleLabel && (
+                      <span className="text-[9px] font-medium text-slate-500 dark:text-[#A1B0A9]">
+                        {userRoleLabel}
+                      </span>
+                    )}
+                  </div>
+                </button>
+              </DropdownTrigger>
+              <DropdownMenu aria-label="Account actions" variant="flat" className="w-60 max-w-[calc(100vw-1.5rem)] p-1">
+                <DropdownItem key="account_header" isReadOnly textValue={userName} className="pointer-events-none gap-1 py-2">
+                  <p className="text-xs font-bold text-slate-900 dark:text-[#F4F7F5] truncate">{userName}</p>
+                  {userEmail && <p className="text-[11px] text-slate-500 dark:text-[#A1B0A9] truncate">{userEmail}</p>}
+                  {userRoleLabel && (
+                    <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wider text-[var(--theme-text)]">
+                      {userRoleLabel}
+                    </span>
+                  )}
+                </DropdownItem>
+                <DropdownItem
+                  key="profile"
+                  startContent={<UserIcon className="w-4 h-4 text-slate-500 dark:text-[#A1B0A9]" />}
+                  onPress={() => router.push(profileHref)}
+                >
+                  {t('myProfile')}
+                </DropdownItem>
+                <DropdownItem
+                  key="settings"
+                  startContent={<Settings className="w-4 h-4 text-slate-500 dark:text-[#A1B0A9]" />}
+                  onPress={() => router.push(settingsHref)}
+                >
+                  {t('settings')}
+                </DropdownItem>
+                <DropdownItem
+                  key="logout"
+                  color="danger"
+                  className={onLogout ? 'text-rose-700 dark:text-rose-300 font-medium' : 'hidden'}
+                  startContent={<LogOut className="w-4 h-4 text-rose-700 dark:text-rose-300" />}
+                  onPress={() => onLogout?.()}
+                >
+                  {t('signOut')}
+                </DropdownItem>
+              </DropdownMenu>
+            </Dropdown>
           </NavbarItem>
         </NavbarContent>
       </Navbar>

@@ -7,6 +7,7 @@ import {
   AppButton,
   AppCard,
   AppCardBody,
+  AppDatePicker,
   AppInput,
   AppModal,
   AppSelect,
@@ -170,6 +171,21 @@ export default function PGDetailPage() {
   const handleSubmitEnrollment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pg) return;
+    if (
+      !applicantName.trim() ||
+      !applicantPhone.trim() ||
+      !applicantEmail.trim() ||
+      !occupation.trim() ||
+      !moveInDate.trim() ||
+      !sharingType.trim()
+    ) {
+      notify.error('Incomplete Form', 'Please fill out all mandatory enrollment fields.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(applicantEmail.trim())) {
+      notify.error('Invalid Email', 'Please enter a valid email address.');
+      return;
+    }
     setSubmittingEnroll(true);
     try {
       const res = await fetch('/api/enrollments', {
@@ -354,18 +370,18 @@ export default function PGDetailPage() {
                     Switch room scenes to inspect ventilation, desks, and shared lounges
                   </p>
                 </div>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full theme-soft-badge border">
+                <span className="whitespace-nowrap shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full theme-soft-badge border">
                   {activeScene?.roomType}
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex items-center gap-2 max-w-full overflow-x-auto flex-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {scenes.map((scene, idx) => (
                   <button
                     key={scene.id}
                     type="button"
                     onClick={() => setActiveSceneIndex(idx)}
-                    className={`px-3 py-1.5 rounded-[var(--app-radius-control)] text-xs font-semibold border transition-colors ${
+                    className={`whitespace-nowrap shrink-0 px-3 py-1.5 rounded-[var(--app-radius-control)] text-xs font-semibold border transition-colors ${
                       activeSceneIndex === idx
                         ? 'theme-soft-badge'
                         : 'border-[var(--app-glass-border)] text-slate-600 dark:text-[#B4C2B8]'
@@ -755,7 +771,7 @@ export default function PGDetailPage() {
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmitEnrollment} className="space-y-3.5">
+          <form noValidate onSubmit={handleSubmitEnrollment} className="space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <AppInput
                 label="Full Name"
@@ -782,9 +798,8 @@ export default function PGDetailPage() {
                 onValueChange={setOccupation}
                 isRequired
               />
-              <AppInput
+              <AppDatePicker
                 label="Preferred Move-in Date"
-                type="date"
                 value={moveInDate}
                 onValueChange={setMoveInDate}
                 isRequired

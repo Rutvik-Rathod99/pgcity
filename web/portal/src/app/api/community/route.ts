@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
+  AuthError,
   addCommunityAnswer,
   communityAnswerSchema,
   communityQuestionSchema,
   createCommunityQuestion,
   listCommunityQA,
+  requirePortalSession,
   upvoteCommunityQuestion,
 } from '@pgcity/shared/server';
 
@@ -23,6 +25,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const user = await requirePortalSession(request);
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') {
       return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
@@ -48,8 +51,8 @@ export async function POST(request: NextRequest) {
       }
       const updated = await addCommunityAnswer(parsed.data.questionId, {
         text: parsed.data.text,
-        responder: parsed.data.responder,
-        isStaff: parsed.data.isStaff,
+        responder: parsed.data.responder || user.fullName,
+        isStaff: user.role === 'pg_owner' ? true : parsed.data.isStaff,
       });
       if (!updated) return NextResponse.json({ error: 'Question not found' }, { status: 404 });
       return NextResponse.json({ data: updated }, { status: 201 });
@@ -62,9 +65,15 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    const created = await createCommunityQuestion(parsed.data);
+    const created = await createCommunityQuestion({
+      ...parsed.data,
+      asker: parsed.data.asker || user.fullName,
+    });
     return NextResponse.json({ data: created }, { status: 201 });
   } catch (err) {
+    if (err instanceof AuthError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Community action failed' },
       { status: 500 }

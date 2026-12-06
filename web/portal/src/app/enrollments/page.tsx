@@ -57,7 +57,7 @@ export default function MyEnrollmentsPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex items-center gap-2 max-w-full overflow-x-auto flex-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {[
           { key: 'all', label: 'All Applications' },
           { key: 'submitted', label: 'Submitted' },
@@ -69,7 +69,7 @@ export default function MyEnrollmentsPage() {
             key={tab.key}
             type="button"
             onClick={() => setFilter(tab.key)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+            className={`whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               filter === tab.key
                 ? 'theme-soft-badge'
                 : 'border-[var(--app-glass-border)] text-slate-600 dark:text-[#B4C2B8]'

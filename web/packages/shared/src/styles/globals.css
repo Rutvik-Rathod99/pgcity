@@ -1421,3 +1421,40 @@ input[type='radio']:focus-visible {
   outline: 2px solid var(--theme-solid-bg) !important;
   outline-offset: 2px;
 }
+
+.app-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--glass-surface-control);
+  border: 1px solid var(--glass-border);
+  cursor: pointer;
+  outline: none;
+}
+.app-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--theme-solid-bg);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), 0 0 0 2px var(--theme-ring);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.app-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+.app-range-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--theme-solid-bg);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25), 0 0 0 2px var(--theme-ring);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}

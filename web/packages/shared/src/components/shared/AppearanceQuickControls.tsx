@@ -39,6 +39,7 @@ import { notify } from '../../lib/notify';
 
 interface AppearanceQuickControlsProps {
   showExtendedOptions?: boolean;
+  showThemeModeToggle?: boolean;
   translucent?: boolean;
   settingsHref?: string;
 }
@@ -62,6 +63,7 @@ const SURFACE_QUICK_OPTIONS: Array<{ id: SurfaceStyle; label: string; desc: stri
 
 export function AppearanceQuickControls({
   showExtendedOptions = true,
+  showThemeModeToggle = true,
   translucent = false,
   settingsHref = '/settings',
 }: AppearanceQuickControlsProps) {
@@ -107,16 +109,29 @@ export function AppearanceQuickControls({
             size="sm"
             variant="bordered"
             className={`${btnSurface} text-slate-800 dark:text-[#E2EAE6] font-medium text-xs px-2.5 min-w-0 gap-1.5 rounded-full h-8`}
-            aria-label={t('surfaceStyle')}
+            aria-label={`${t('surfaceStyle')} & ${t('colorPalette')}`}
+            title={
+              mounted
+                ? `${t('surfaceStyle')}: ${surfaceStyle} · ${t('colorPalette')}: ${localizedActiveColor.name}`
+                : t('surfaceStyle')
+            }
           >
+            <Palette className="w-3.5 h-3.5 shrink-0 text-[var(--theme-text)]" />
             <span
-              className="w-3.5 h-3.5 rounded-full shrink-0 ring-1 ring-black/10 dark:ring-white/20"
+              className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-black/15 dark:ring-white/25"
               style={{
                 backgroundColor: mounted ? activeColorOption.primary : 'var(--theme-solid-bg)',
               }}
             />
-            <span className="hidden 2xl:inline max-w-[110px] truncate">
-              {mounted ? localizedActiveColor.name : 'Glass Azure'}
+            <span className="hidden sm:inline max-w-[84px] 2xl:max-w-[110px] truncate">
+              {mounted ? (
+                <>
+                  <span className="2xl:hidden">Theme</span>
+                  <span className="hidden 2xl:inline">{localizedActiveColor.name}</span>
+                </>
+              ) : (
+                'Theme'
+              )}
             </span>
             <ChevronDown className="w-3 h-3 text-slate-500 dark:text-[#A1B0A9] shrink-0" />
           </Button>
@@ -237,8 +252,15 @@ export function AppearanceQuickControls({
             title={mounted ? `${t('fontFamily')}: ${activeFontOption.name}` : t('fontFamily')}
           >
             <Type className="w-3.5 h-3.5 shrink-0 text-[var(--theme-text)]" />
-            <span className="hidden xl:inline max-w-[92px] truncate text-xs">
-              {mounted ? activeFontOption.name : 'Plus Jakarta Sans'}
+            <span className="hidden sm:inline max-w-[78px] 2xl:max-w-[112px] truncate text-xs">
+              {mounted ? (
+                <>
+                  <span className="2xl:hidden">Font</span>
+                  <span className="hidden 2xl:inline">{activeFontOption.name}</span>
+                </>
+              ) : (
+                'Font'
+              )}
             </span>
           </Button>
         </DropdownTrigger>
@@ -333,30 +355,32 @@ export function AppearanceQuickControls({
       </Dropdown>
 
       {/* Light / Dark / System Switcher */}
-      <div role="group" aria-label={t('theme')} className={`hidden sm:flex items-center p-0.5 border rounded-full ${btnSurface}`}>
-        {MODE_OPTIONS.map((opt) => {
-          const Icon = opt.icon;
-          const active = mounted ? theme === opt.id : opt.id === 'system';
-          const label = opt.id === 'light' ? t('lightMode') : opt.id === 'dark' ? t('darkMode') : t('systemMode');
-          return (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setTheme(opt.id)}
-              title={label}
-              aria-label={label}
-              aria-pressed={active}
-              className={`p-1.5 rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
-                active
-                  ? 'app-glass-pill-active text-slate-900 dark:text-[#F4F7F5] shadow-2xs'
-                  : 'text-slate-600 dark:text-[#A1B0A9] hover:text-slate-900 dark:hover:text-[#F4F7F5]'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-            </button>
-          );
-        })}
-      </div>
+      {showThemeModeToggle && (
+        <div role="group" aria-label={t('theme')} className={`hidden sm:flex items-center p-0.5 border rounded-full ${btnSurface}`}>
+          {MODE_OPTIONS.map((opt) => {
+            const Icon = opt.icon;
+            const active = mounted ? theme === opt.id : opt.id === 'system';
+            const label = opt.id === 'light' ? t('lightMode') : opt.id === 'dark' ? t('darkMode') : t('systemMode');
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setTheme(opt.id)}
+                title={label}
+                aria-label={label}
+                aria-pressed={active}
+                className={`p-1.5 rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
+                  active
+                    ? 'app-glass-pill-active text-slate-900 dark:text-[#F4F7F5] shadow-2xs'
+                    : 'text-slate-600 dark:text-[#A1B0A9] hover:text-slate-900 dark:hover:text-[#F4F7F5]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

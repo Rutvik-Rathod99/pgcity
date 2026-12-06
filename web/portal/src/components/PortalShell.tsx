@@ -2,11 +2,14 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   APP_URLS,
   AppButton,
   AppShell,
+  LoadingState,
+  getRoleLabel,
+  notify,
   type NotificationModel,
   type ShellNavSection,
   type UserModel,
@@ -30,37 +33,119 @@ import {
 } from 'lucide-react';
 import { useCompare } from '@/context/CompareContext';
 
+const PUBLIC_AUTH_ROUTES = ['/login', '/signup'];
+const FALLBACK_ROUTES = new Set([
+  '/401',
+  '/403',
+  '/404',
+  '/500',
+  '/503',
+  '/forbidden',
+  '/server-error',
+  '/unauthorized',
+  '/unavailable',
+]);
+const KNOWN_PORTAL_PREFIXES = [
+  '/ai-assistant',
+  '/chat',
+  '/community',
+  '/compare',
+  '/enrollments',
+  '/login',
+  '/notifications',
+  '/pg',
+  '/profile',
+  '/receipts',
+  '/roommates',
+  '/safety',
+  '/saved',
+  '/settings',
+  '/signup',
+  '/tiffin',
+];
+
+function isBypassShellRoute(pathname: string): boolean {
+  const clean = (pathname?.replace(/\/+$/, '') || '') || '/';
+  if (FALLBACK_ROUTES.has(clean)) return true;
+  if (clean === '/') return false;
+  return !KNOWN_PORTAL_PREFIXES.some((p) => clean === p || clean.startsWith(`${p}/`));
+}
+
 export function PortalShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const isAuthRoute = PUBLIC_AUTH_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
+  const isBypassRoute = isAuthRoute || isBypassShellRoute(pathname);
   const { compareItems, clearCompare } = useCompare();
-  const [userName, setUserName] = React.useState('Yuvraj Mehta');
+
+  const [sessionUser, setSessionUser] = React.useState<UserModel | null>(null);
+  const [authChecked, setAuthChecked] = React.useState(false);
   const [unreadCount, setUnreadCount] = React.useState(0);
 
   React.useEffect(() => {
+    if (isBypassRoute) {
+      setAuthChecked(true);
+      return;
+    }
+
     let cancelled = false;
-    async function loadMeta() {
+    async function verifyAndLoadMeta() {
       try {
-        const [uRes, nRes] = await Promise.all([
-          fetch('/api/profile', { cache: 'no-store' }),
-          fetch('/api/notifications', { cache: 'no-store' }),
-        ]);
-        const uJson = (await uRes.json()) as { data?: UserModel };
-        const nJson = (await nRes.json()) as { data?: NotificationModel[] };
+        const meRes = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (!meRes.ok) {
+          if (!cancelled) {
+            setSessionUser(null);
+            setAuthChecked(true);
+            router.replace(`/login?next=${encodeURIComponent(pathname || '/')}`);
+          }
+          return;
+        }
+        const meJson = (await meRes.json()) as { data?: { user?: UserModel } };
+        const user = meJson.data?.user ?? null;
+        if (!user) {
+          if (!cancelled) {
+            setAuthChecked(true);
+            router.replace('/login');
+          }
+          return;
+        }
+
         if (!cancelled) {
-          if (uJson.data?.fullName) setUserName(uJson.data.fullName);
-          if (Array.isArray(nJson.data)) {
+          setSessionUser(user);
+          setAuthChecked(true);
+        }
+
+        const nRes = await fetch('/api/notifications', { cache: 'no-store' });
+        if (nRes.ok) {
+          const nJson = (await nRes.json()) as { data?: NotificationModel[] };
+          if (!cancelled && Array.isArray(nJson.data)) {
             setUnreadCount(nJson.data.filter((n) => !n.isRead).length);
           }
         }
       } catch {
-        // non-fatal shell header badge poll
+        if (!cancelled) {
+          setAuthChecked(true);
+          router.replace('/login');
+        }
       }
     }
-    loadMeta();
+
+    verifyAndLoadMeta();
     return () => {
       cancelled = true;
     };
-  }, [pathname]);
+  }, [isBypassRoute, pathname, router]);
+
+  const handleLogout = React.useCallback(async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } finally {
+      setSessionUser(null);
+      notify.info('Signed Out', 'Your WebPortal session was closed.');
+      router.replace('/login');
+      router.refresh();
+    }
+  }, [router]);
 
   const sections: ShellNavSection[] = React.useMemo(
     () => [
@@ -114,6 +199,20 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
     [compareItems.length, unreadCount]
   );
 
+  if (isBypassRoute) {
+    return <>{children}</>;
+  }
+
+  if (!authChecked || !sessionUser) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center app-shell-canvas px-4">
+        <div className="app-card p-8 max-w-sm w-full">
+          <LoadingState label="Verifying WebPortal role session..." />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <AppShell
       portalLabel="Student & Resident WebPortal"
@@ -121,11 +220,13 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
       sections={sections}
       settingsHref="/settings"
       profileHref="/profile"
-      userName={userName}
-      userRoleLabel="Verified Resident"
+      userName={sessionUser.fullName}
+      userEmail={sessionUser.email}
+      userRoleLabel={getRoleLabel(sessionUser.role)}
+      onLogout={handleLogout}
       quickLinks={[
         { label: 'Landing', href: APP_URLS.landing, external: true },
-        { label: 'Admin', href: APP_URLS.admin, external: true },
+        { label: 'Admin', href: `${APP_URLS.admin}/login`, external: true },
       ]}
     >
       <div className="space-y-6 pb-12">

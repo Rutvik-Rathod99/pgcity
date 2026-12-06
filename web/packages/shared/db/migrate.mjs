@@ -1,7 +1,14 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from 'pg';
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt:${salt}:${hash}`;
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -115,15 +122,38 @@ async function migrateSchemaAndData() {
         age INTEGER NOT NULL,
         occupation TEXT NOT NULL,
         is_verified BOOLEAN NOT NULL DEFAULT TRUE,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
         move_in_date TEXT NOT NULL,
         preferred_sharing TEXT NOT NULL,
         current_city TEXT NOT NULL,
         emergency_contact TEXT NOT NULL DEFAULT '',
         auth_provider TEXT NOT NULL,
-        role TEXT NOT NULL CHECK(role IN ('tenant', 'admin')),
+        role TEXT NOT NULL,
+        password_hash TEXT NOT NULL DEFAULT '',
         biometric_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+        last_login_at TEXT,
         created_at TEXT NOT NULL
       );
+
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS password_hash TEXT NOT NULL DEFAULT '';
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TEXT;
+      ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+      ALTER TABLE users ADD CONSTRAINT users_role_check
+        CHECK(role IN ('student', 'professional', 'pg_owner', 'tenant', 'super_admin', 'ops_admin', 'warden_admin', 'admin'));
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (LOWER(email));
+
+      CREATE TABLE IF NOT EXISTS user_sessions (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        portal TEXT NOT NULL CHECK(portal IN ('portal', 'admin')),
+        role TEXT NOT NULL,
+        token_hash TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id);
+      CREATE INDEX IF NOT EXISTS idx_user_sessions_expires ON user_sessions(expires_at);
 
       CREATE TABLE IF NOT EXISTS pg_likes (
         user_id TEXT NOT NULL,
@@ -571,18 +601,18 @@ async function migrateSchemaAndData() {
         }
 
         const insertUserSql = `
-          INSERT INTO users (id, full_name, mobile_number, email, gender, age, occupation, is_verified, move_in_date, preferred_sharing, current_city, emergency_contact, auth_provider, role, biometric_enabled, created_at)
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+          INSERT INTO users (id, full_name, mobile_number, email, gender, age, occupation, is_verified, is_active, move_in_date, preferred_sharing, current_city, emergency_contact, auth_provider, role, password_hash, biometric_enabled, created_at)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, $9, $10, $11, $12, $13, $14, $15, $16, $17)
         `;
         await client.query(insertUserSql, [
           'usr_yuvraj_01', 'Yuvraj Mehta', '+91 98765 43210', 'yuvraj@email.com', 'male', 21,
           'CEPT University — Architecture', true, daysAhead(25), '2 Sharing', 'Ahmedabad',
-          '+91 98221 12233', 'phoneOtp', 'tenant', false, daysAgo(12),
+          '+91 98221 12233', 'emailPassword', 'student', hashPassword('Resident@123'), false, daysAgo(12),
         ]);
         await client.query(insertUserSql, [
           'adm_pgcity_01', 'Aarohi Trivedi (Ops Admin)', '+91 99000 11100', 'admin@pgcity.in', 'female', 29,
-          'PGCity Operations & Verification', true, daysAhead(0), 'Single Suite', 'Ahmedabad',
-          '+91 99000 11101', 'emailPassword', 'admin', true, daysAgo(120),
+          'PGCity Platform Operations', true, daysAhead(0), 'Single Suite', 'Ahmedabad',
+          '+91 99000 11101', 'emailPassword', 'super_admin', hashPassword('Admin@123'), true, daysAgo(120),
         ]);
 
         const insertEnrollSql = `
@@ -675,6 +705,130 @@ async function migrateSchemaAndData() {
         await client.query('ROLLBACK');
         throw err;
       }
+    }
+
+    // Idempotently ensure starter role-based accounts have valid password hashes & roles
+    const starterRoleUsers = [
+      {
+        id: 'usr_yuvraj_01',
+        fullName: 'Yuvraj Mehta',
+        mobileNumber: '+91 98765 43210',
+        email: 'yuvraj@email.com',
+        gender: 'male',
+        age: 21,
+        occupation: 'CEPT University — Architecture',
+        preferredSharing: '2 Sharing',
+        emergencyContact: '+91 98221 12233',
+        role: 'student',
+        passwordHash: hashPassword('Resident@123'),
+        biometricEnabled: false,
+      },
+      {
+        id: 'usr_meera_pro',
+        fullName: 'Meera Shah',
+        mobileNumber: '+91 98250 77881',
+        email: 'meera.pro@pgcity.in',
+        gender: 'female',
+        age: 25,
+        occupation: 'Senior UX Engineer — SG Highway Tech Park',
+        preferredSharing: 'Single Suite',
+        emergencyContact: '+91 98250 77880',
+        role: 'professional',
+        passwordHash: hashPassword('Resident@123'),
+        biometricEnabled: false,
+      },
+      {
+        id: 'usr_karan_owner',
+        fullName: 'Karanbhai Desai',
+        mobileNumber: '+91 98251 99002',
+        email: 'owner@pgcity.in',
+        gender: 'male',
+        age: 38,
+        occupation: 'Shanti Niketan Hostels & PG Group',
+        preferredSharing: 'Single Suite',
+        emergencyContact: '+91 98251 99001',
+        role: 'pg_owner',
+        passwordHash: hashPassword('Resident@123'),
+        biometricEnabled: false,
+      },
+      {
+        id: 'adm_pgcity_01',
+        fullName: 'Aarohi Trivedi',
+        mobileNumber: '+91 99000 11100',
+        email: 'admin@pgcity.in',
+        gender: 'female',
+        age: 29,
+        occupation: 'PGCity Platform Super Admin',
+        preferredSharing: 'Single Suite',
+        emergencyContact: '+91 99000 11101',
+        role: 'super_admin',
+        passwordHash: hashPassword('Admin@123'),
+        biometricEnabled: true,
+      },
+      {
+        id: 'adm_ops_02',
+        fullName: 'Rohan Patel',
+        mobileNumber: '+91 99000 22200',
+        email: 'ops@pgcity.in',
+        gender: 'male',
+        age: 31,
+        occupation: 'Ahmedabad West City Ops Manager',
+        preferredSharing: 'Single Suite',
+        emergencyContact: '+91 99000 22201',
+        role: 'ops_admin',
+        passwordHash: hashPassword('Admin@123'),
+        biometricEnabled: false,
+      },
+      {
+        id: 'adm_warden_03',
+        fullName: 'Kavita Nair',
+        mobileNumber: '+91 99000 33300',
+        email: 'warden@pgcity.in',
+        gender: 'female',
+        age: 34,
+        occupation: 'Navrangpura Warden & Trust Moderator',
+        preferredSharing: 'Single Suite',
+        emergencyContact: '+91 99000 33301',
+        role: 'warden_admin',
+        passwordHash: hashPassword('Admin@123'),
+        biometricEnabled: false,
+      },
+    ];
+
+    for (const u of starterRoleUsers) {
+      await client.query(
+        `INSERT INTO users (
+          id, full_name, mobile_number, email, gender, age, occupation, is_verified, is_active,
+          move_in_date, preferred_sharing, current_city, emergency_contact, auth_provider, role,
+          password_hash, biometric_enabled, created_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE, TRUE, $8, $9, 'Ahmedabad', $10, 'emailPassword', $11, $12, $13, $14)
+        ON CONFLICT (id) DO UPDATE SET
+          role = CASE
+            WHEN users.role IN ('tenant', 'admin') THEN EXCLUDED.role
+            ELSE users.role
+          END,
+          password_hash = CASE
+            WHEN COALESCE(users.password_hash, '') = '' THEN EXCLUDED.password_hash
+            ELSE users.password_hash
+          END,
+          is_active = TRUE`,
+        [
+          u.id,
+          u.fullName,
+          u.mobileNumber,
+          u.email,
+          u.gender,
+          u.age,
+          u.occupation,
+          daysAhead(15),
+          u.preferredSharing,
+          u.emergencyContact,
+          u.role,
+          u.passwordHash,
+          u.biometricEnabled,
+          daysAgo(10),
+        ]
+      );
     }
 
     console.log(`PGCity PostgreSQL database "${dbName}" migrated successfully on ${host}:${port}`);

@@ -388,7 +388,7 @@ export function ProfileAppearanceTab() {
             onChange={(e) => setGlassTransparency(Number(e.target.value))}
             aria-label={t('glassTransparency')}
             aria-valuetext={`${glassTransparency}%`}
-            className="w-full h-2 rounded-full cursor-pointer accent-[var(--theme-solid-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] focus-visible:ring-offset-2"
+            className="app-range-slider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] focus-visible:ring-offset-2"
           />
           <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
             <span>{MIN_GLASS_TRANSPARENCY}%</span>

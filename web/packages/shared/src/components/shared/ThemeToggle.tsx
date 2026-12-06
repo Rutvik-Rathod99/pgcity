@@ -1,22 +1,20 @@
 'use client';
 
 import React from 'react';
-import { Laptop, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useAppearance } from '../../context/AppearanceContext';
 import { useLanguage } from '../../context/LanguageContext';
-import type { ThemeMode } from '../../lib/appearance';
 
 const THEME_OPTIONS: Array<{
-  id: ThemeMode;
+  id: 'light' | 'dark';
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: 'light', icon: Sun },
   { id: 'dark', icon: Moon },
-  { id: 'system', icon: Laptop },
 ];
 
 export function ThemeToggle({ compact = false, className = '' }: { compact?: boolean; className?: string }) {
-  const { theme, setTheme, mounted } = useAppearance();
+  const { resolvedTheme, setTheme, mounted } = useAppearance();
   const { t } = useLanguage();
 
   return (
@@ -27,9 +25,8 @@ export function ThemeToggle({ compact = false, className = '' }: { compact?: boo
     >
       {THEME_OPTIONS.map((opt) => {
         const Icon = opt.icon;
-        const active = mounted ? theme === opt.id : opt.id === 'system';
-        const label =
-          opt.id === 'light' ? t('lightMode') : opt.id === 'dark' ? t('darkMode') : t('systemMode');
+        const active = mounted ? resolvedTheme === opt.id : false;
+        const label = opt.id === 'light' ? t('lightMode') : t('darkMode');
 
         return (
           <button
@@ -49,9 +46,7 @@ export function ThemeToggle({ compact = false, className = '' }: { compact?: boo
           >
             <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[var(--theme-text)]' : ''}`} />
             {!compact && (
-              <span className="hidden xl:inline">
-                {opt.id === 'light' ? 'Light' : opt.id === 'dark' ? 'Dark' : 'Auto'}
-              </span>
+              <span className="hidden xl:inline">{opt.id === 'light' ? 'Light' : 'Dark'}</span>
             )}
           </button>
         );

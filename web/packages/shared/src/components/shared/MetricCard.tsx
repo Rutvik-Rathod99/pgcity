@@ -30,7 +30,7 @@ export function MetricCard({
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-[#A1B0A9] leading-snug break-words">
               {title}
             </p>
-            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-[#F4F7F5] tabular-nums">
+            <div className="text-xl sm:text-2xl xl:text-[26px] font-bold tracking-tight text-slate-900 dark:text-[#F4F7F5] tabular-nums whitespace-nowrap">
               {value}
             </div>
             {subtitle && (

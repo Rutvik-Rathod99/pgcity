@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import { AppProviders, APPEARANCE_INIT_SCRIPT } from '@pgcity/shared';
 import { CompareProvider } from '@/context/CompareContext';
 import { PortalShell } from '@/components/PortalShell';
@@ -11,13 +12,16 @@ export const metadata: Metadata = {
 };
 
 export default function PortalRootLayout({ children }: { children: React.ReactNode }) {
+  const cookieStore = cookies();
+  const initialSidebarCollapsed = cookieStore.get('pgcity_sidebar_collapsed')?.value !== 'false';
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
       </head>
       <body className="min-h-screen antialiased app-shell-canvas">
-        <AppProviders>
+        <AppProviders initialSidebarCollapsed={initialSidebarCollapsed}>
           <CompareProvider>
             <PortalShell>{children}</PortalShell>
           </CompareProvider>

@@ -215,17 +215,17 @@ export default function RoommateFinderPage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full theme-soft-badge border">
+              <div className="flex items-center gap-1.5 max-w-full overflow-x-auto flex-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <span className="whitespace-nowrap shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full theme-soft-badge border">
                   {rm.targetLocality}
                 </span>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--app-surface-subtle)] border border-[var(--app-glass-border)]">
+                <span className="whitespace-nowrap shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--app-surface-subtle)] border border-[var(--app-glass-border)]">
                   Budget ≤ {formatInr(rm.budgetMax)}/mo
                 </span>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--app-surface-subtle)] border border-[var(--app-glass-border)]">
+                <span className="whitespace-nowrap shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--app-surface-subtle)] border border-[var(--app-glass-border)]">
                   {foodLabel(rm.foodHabit)}
                 </span>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--app-surface-subtle)] border border-[var(--app-glass-border)]">
+                <span className="whitespace-nowrap shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--app-surface-subtle)] border border-[var(--app-glass-border)]">
                   {sleepLabel(rm.sleepHabit)}
                 </span>
               </div>
@@ -256,7 +256,7 @@ export default function RoommateFinderPage() {
         title="Post Your Verified Roommate Card"
         size="xl"
       >
-        <form onSubmit={handleCreate} className="space-y-3.5">
+        <form noValidate onSubmit={handleCreate} className="space-y-3.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <AppInput label="Full Name" value={fullName} onValueChange={setFullName} isRequired />
             <AppInput label="College or Company" value={collegeOrCompany} onValueChange={setCollegeOrCompany} isRequired />

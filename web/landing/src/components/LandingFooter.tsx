@@ -12,8 +12,8 @@ export function LandingFooter() {
         <div className="md:col-span-2 space-y-3">
           <BrandLogo size="md" subtitle="Transparent Verified Stays Across Ahmedabad" href="/" />
           <p className="text-xs sm:text-sm text-slate-600 dark:text-[#B4C2B8] max-w-md leading-relaxed">
-            Built with SchoolzOk Liquid Glass Material design tokens, physical warden verification,
-            zero-brokerage enrollments, and shared PostgreSQL inventory across our 3-website ecosystem.
+            Physically verified PG & co-living accommodation across Ahmedabad with zero brokerage,
+            transparent monthly cost breakdowns, and real-time PostgreSQL availability.
           </p>
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
             <ShieldCheck className="w-4 h-4" />
@@ -33,28 +33,28 @@ export function LandingFooter() {
             </li>
             <li>
               <a
-                href={APP_URLS.portal}
+                href={`${APP_URLS.portal}/login`}
                 className="inline-flex items-center gap-1 text-slate-700 dark:text-[#D5DDD8] hover:text-[var(--theme-text)]"
               >
-                Student WebPortal (:4001)
+                WebPortal Sign In / Sign Up (:4001)
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </li>
             <li>
               <a
-                href={APP_URLS.admin}
+                href={`${APP_URLS.admin}/login`}
                 className="inline-flex items-center gap-1 text-slate-700 dark:text-[#D5DDD8] hover:text-[var(--theme-text)]"
               >
-                Admin Management Console (:4002)
+                Admin Console Login (:4002)
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </li>
             <li>
               <Link
-                href="/appearance"
+                href="/spaces"
                 className="text-slate-700 dark:text-[#D5DDD8] hover:text-[var(--theme-text)]"
               >
-                Appearance Studio
+                Verified Spaces Directory
               </Link>
             </li>
           </ul>

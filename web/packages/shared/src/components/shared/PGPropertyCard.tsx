@@ -131,17 +131,17 @@ export function PGPropertyCard({
           {pg.description}
         </p>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex items-center gap-1.5 max-w-full overflow-x-auto flex-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {pg.amenities.slice(0, 4).map((amenity) => (
             <span
               key={amenity}
-              className="rounded-full border border-[var(--app-glass-border)] bg-[var(--app-surface-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:text-[#D5DDD8]"
+              className="whitespace-nowrap shrink-0 rounded-full border border-[var(--app-glass-border)] bg-[var(--app-surface-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-slate-700 dark:text-[#D5DDD8]"
             >
               {amenity}
             </span>
           ))}
           {pg.amenities.length > 4 && (
-            <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold text-[var(--theme-text)]">
+            <span className="whitespace-nowrap shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold text-[var(--theme-text)]">
               +{pg.amenities.length - 4} more
             </span>
           )}

@@ -117,7 +117,7 @@ export default function AdminPropertiesPage() {
 
       {!loading && !error && (
         <AppCard className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-max min-w-full text-left text-sm [&_th]:whitespace-nowrap [&_td]:whitespace-nowrap">
             <thead>
               <tr className="border-b border-[var(--app-glass-border)] text-xs text-slate-500 dark:text-[#96A69B]">
                 <th className="p-4">Residence</th>

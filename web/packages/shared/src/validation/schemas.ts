@@ -157,3 +157,46 @@ export const aiChatRequestSchema = z.object({
     .max(12)
     .default([]),
 });
+
+export const authLoginSchema = z.object({
+  email: z.string().trim().email('Valid email address is required').max(140),
+  password: z.string().min(6, 'Password must be at least 6 characters').max(120),
+  expectedRole: z
+    .enum([
+      'any',
+      'student',
+      'professional',
+      'pg_owner',
+      'tenant',
+      'super_admin',
+      'ops_admin',
+      'warden_admin',
+      'admin',
+    ])
+    .optional(),
+});
+
+export const portalSignupSchema = z.object({
+  fullName: z.string().trim().min(2, 'Full name is required').max(100),
+  email: z.string().trim().email('Valid email address is required').max(140),
+  mobileNumber: z.string().trim().min(8, 'Valid mobile number is required').max(24),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(120),
+  role: z.enum(['student', 'professional', 'pg_owner']),
+  occupation: z.string().trim().min(2, 'College, company, or hostel name is required').max(120),
+  gender: z.enum(['male', 'female', 'other']).default('male'),
+  age: z.coerce.number().int().min(16).max(80).default(21),
+  currentCity: z.string().trim().min(2).max(80).default('Ahmedabad'),
+  preferredSharing: z.string().trim().min(2).max(60).default('2 Sharing'),
+  emergencyContact: z.string().trim().max(30).default(''),
+});
+
+export const adminSignupSchema = z.object({
+  fullName: z.string().trim().min(2, 'Full name is required').max(100),
+  email: z.string().trim().email('Valid official email is required').max(140),
+  mobileNumber: z.string().trim().min(8, 'Valid contact number is required').max(24),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(120),
+  role: z.enum(['super_admin', 'ops_admin', 'warden_admin']),
+  occupation: z.string().trim().min(2, 'Department or title is required').max(120),
+  currentCity: z.string().trim().min(2).max(80).default('Ahmedabad'),
+  inviteCode: z.string().trim().min(4, 'Admin access code is required').max(80),
+});

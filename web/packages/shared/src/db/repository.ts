@@ -86,13 +86,15 @@ function mapUserRow(row: Record<string, unknown>): UserModel {
     age: Number(row.age),
     occupation: String(row.occupation),
     isVerified: toBool(row.is_verified),
+    isActive: row.is_active === undefined ? true : toBool(row.is_active),
     moveInDate: String(row.move_in_date),
     preferredSharing: String(row.preferred_sharing),
     currentCity: String(row.current_city),
     emergencyContact: String(row.emergency_contact ?? ''),
     authProvider: String(row.auth_provider),
-    role: String(row.role) === 'admin' ? 'admin' : 'tenant',
+    role: String(row.role) as UserModel['role'],
     biometricEnabled: toBool(row.biometric_enabled),
+    lastLoginAt: row.last_login_at != null ? String(row.last_login_at) : null,
     createdAt: String(row.created_at),
   };
 }

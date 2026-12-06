@@ -146,6 +146,7 @@ export default function AiAdvisorPage() {
         </div>
 
         <form
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             sendPrompt(input);

@@ -220,7 +220,7 @@ export default function CommunityQAPage() {
       )}
 
       <AppModal isOpen={askOpen} onClose={() => setAskOpen(false)} title="Ask the PGCity Community" size="lg">
-        <form onSubmit={handleAsk} className="space-y-3.5">
+        <form noValidate onSubmit={handleAsk} className="space-y-3.5">
           <AppInput label="Property or Topic" value={pgName} onValueChange={setPgName} />
           <AppInput label="Your Name" value={asker} onValueChange={setAsker} isRequired />
           <AppTextarea

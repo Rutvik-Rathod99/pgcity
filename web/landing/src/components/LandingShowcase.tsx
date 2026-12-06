@@ -16,10 +16,8 @@ import {
   MetricCard,
   PGPropertyCard,
   SelectItem,
-  THEME_COLORS,
   formatInr,
   notify,
-  useAppearance,
   type AdminStatsSummary,
   type PGModel,
   type PartnerInquiryModel,
@@ -36,14 +34,12 @@ import {
   MapPin,
   Search,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Users,
   Utensils,
 } from 'lucide-react';
 
 export function LandingShowcase() {
-  const { colorTheme, setColorTheme, surfaceStyle, setSurfaceStyle } = useAppearance();
   const [pgs, setPgs] = React.useState<PGModel[]>([]);
   const [stats, setStats] = React.useState<AdminStatsSummary | null>(null);
   const [loading, setLoading] = React.useState(true);
@@ -171,6 +167,7 @@ export function LandingShowcase() {
 
             {/* Instant Search Launcher -> WebPortal */}
             <form
+              noValidate
               onSubmit={handleHeroSearchSubmit}
               className="p-2.5 rounded-[var(--app-radius-card)] app-glass-panel border border-[var(--app-glass-border)] flex flex-col sm:flex-row gap-2.5"
             >
@@ -210,9 +207,14 @@ export function LandingShowcase() {
             </form>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a href={APP_URLS.portal}>
+              <a href={`${APP_URLS.portal}/login`}>
                 <AppButton variant="bordered" size="sm">
-                  Open Full WebPortal
+                  Student / Pro Login
+                </AppButton>
+              </a>
+              <a href={`${APP_URLS.portal}/signup`}>
+                <AppButton variant="bordered" size="sm">
+                  Create Role Account
                 </AppButton>
               </a>
               <Link href="/spaces">
@@ -220,82 +222,16 @@ export function LandingShowcase() {
                   Browse Verified Directory
                 </AppButton>
               </Link>
-              <Link href="/appearance">
-                <AppButton variant="ghost" size="sm" startContent={<SlidersHorizontal className="w-3.5 h-3.5" />}>
-                  Customize Liquid Glass UI
-                </AppButton>
-              </Link>
             </div>
           </div>
 
-          {/* Right Live Appearance & Map Teaser Card */}
+          {/* Right Live Interactive Transit & Map Showcase */}
           <div className="lg:col-span-5 space-y-3">
-            <AppCard tone="elevated" className="p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[var(--theme-text)]">
-                    Live Theme & Surface Engine
-                  </p>
-                  <p className="text-xs text-slate-500 dark:text-[#96A69B]">
-                    SchoolzOk Liquid Glass — instant preview across every card
-                  </p>
-                </div>
-                <Link
-                  href="/appearance"
-                  className="text-xs font-semibold text-[var(--theme-text)] hover:underline"
-                >
-                  Studio →
-                </Link>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {THEME_COLORS.slice(0, 7).map((palette) => {
-                  const active = colorTheme === palette.id;
-                  return (
-                    <button
-                      key={palette.id}
-                      type="button"
-                      onClick={() => setColorTheme(palette.id)}
-                      title={palette.name}
-                      className={`h-7 px-2.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 border transition-all ${
-                        active
-                          ? 'border-[rgba(var(--theme-primary-rgb),0.75)] bg-[var(--app-surface-subtle)] text-slate-900 dark:text-white shadow-sm'
-                          : 'border-[var(--app-glass-border)] text-slate-600 dark:text-[#B4C2B8]'
-                      }`}
-                    >
-                      <span
-                        className="w-2.5 h-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: palette.primary }}
-                      />
-                      {palette.name}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-1">
-                {(['glass', 'tinted', 'ivory', 'crisp'] as const).map((surf) => (
-                  <button
-                    key={surf}
-                    type="button"
-                    onClick={() => setSurfaceStyle(surf)}
-                    className={`py-1.5 px-2 rounded-[var(--app-radius-control)] text-[11px] font-semibold border capitalize transition-colors ${
-                      surfaceStyle === surf
-                        ? 'theme-soft-badge'
-                        : 'border-[var(--app-glass-border)] text-slate-600 dark:text-[#B4C2B8]'
-                    }`}
-                  >
-                    {surf}
-                  </button>
-                ))}
-              </div>
-            </AppCard>
-
             <AhmedabadPGMap
               pgs={pgs}
               selectedPgId={selectedMapPgId}
               onSelectPg={(pg) => setSelectedMapPgId(pg.id)}
-              heightClass="h-[250px]"
+              heightClass="h-[360px]"
             />
           </div>
         </div>
@@ -409,8 +345,8 @@ export function LandingShowcase() {
             },
             {
               icon: Layers,
-              title: 'Same Liquid Glass UX Everywhere',
-              desc: 'Switch effortlessly between LandingWebSite, WebPortal, Admin Console, and our Flutter app with 13 palettes & 10 fonts.',
+              title: 'Direct Role-Based Digital Flow',
+              desc: 'Dedicated accounts for Students, Working Pros, PG Owners & City Ops keep applications, rent receipts, and property audits synced cleanly.',
             },
           ].map((item) => {
             const Icon = item.icon;
@@ -496,7 +432,7 @@ export function LandingShowcase() {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handlePartnerSubmit} className="space-y-4">
+              <form noValidate onSubmit={handlePartnerSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <AppInput
                     label="Owner / Manager Name"

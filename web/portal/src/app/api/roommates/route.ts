@@ -1,5 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createRoommate, listRoommates, roommateCreateSchema } from '@pgcity/shared/server';
+import {
+  AuthError,
+  createRoommate,
+  listRoommates,
+  requirePortalSession,
+  roommateCreateSchema,
+} from '@pgcity/shared/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +22,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    await requirePortalSession(request);
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') {
       return NextResponse.json({ error: 'Invalid JSON payload' }, { status: 400 });
@@ -34,6 +41,9 @@ export async function POST(request: NextRequest) {
     const created = await createRoommate(parsed.data);
     return NextResponse.json({ data: created }, { status: 201 });
   } catch (err) {
+    if (err instanceof AuthError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Failed to post roommate profile' },
       { status: 500 }

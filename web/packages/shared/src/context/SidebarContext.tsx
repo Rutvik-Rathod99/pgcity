@@ -14,7 +14,7 @@ const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export function SidebarProvider({
   children,
-  initialCollapsed = false,
+  initialCollapsed = true,
 }: {
   children: React.ReactNode;
   initialCollapsed?: boolean;
@@ -22,10 +22,27 @@ export function SidebarProvider({
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  React.useEffect(() => {
+    try {
+      const stored = localStorage.getItem('pgcity_sidebar_collapsed');
+      if (stored !== null) {
+        const next = stored === 'true';
+        setCollapsed(next);
+        document.cookie = `pgcity_sidebar_collapsed=${next}; path=/; max-age=31536000; samesite=lax`;
+      } else if (initialCollapsed) {
+        localStorage.setItem('pgcity_sidebar_collapsed', 'true');
+        document.cookie = 'pgcity_sidebar_collapsed=true; path=/; max-age=31536000; samesite=lax';
+      }
+    } catch {
+      // ignore storage failure
+    }
+  }, [initialCollapsed]);
+
   const toggleSidebar = useCallback(() => {
     setCollapsed((prev) => {
       const next = !prev;
       try {
+        localStorage.setItem('pgcity_sidebar_collapsed', String(next));
         document.cookie = `pgcity_sidebar_collapsed=${next}; path=/; max-age=31536000; samesite=lax`;
       } catch {
         // ignore cookie failure
