@@ -76,13 +76,15 @@ export default function ComparePage() {
                         </Link>
                         <p className="text-xs text-slate-500 dark:text-[#96A69B]">{pg.locality}</p>
                       </div>
-                      <button
+                      <AppButton
                         type="button"
+                        variant="unstyled"
+                        size="unstyled"
                         onClick={() => removeCompare(pg.id)}
                         className="text-xs text-rose-500 hover:underline"
                       >
                         Remove
-                      </button>
+                      </AppButton>
                     </div>
                   </th>
                 ))}

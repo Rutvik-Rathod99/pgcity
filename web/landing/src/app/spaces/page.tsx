@@ -13,13 +13,18 @@ import {
   LoadingState,
   PGPropertyCard,
   PageHeader,
+  PaginationBar,
   SelectItem,
   type PGModel,
+  type PagedResult,
 } from '@pgcity/shared';
 import { Building2, RotateCcw, Search } from 'lucide-react';
 
 function SpacesCatalogContent() {
   const [pgs, setPgs] = React.useState<PGModel[]>([]);
+  const [totalItems, setTotalItems] = React.useState(0);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -37,19 +42,22 @@ function SpacesCatalogContent() {
       if (type !== 'all') params.set('type', type);
       if (locality !== 'All') params.set('locality', locality);
       params.set('sort', sort);
+      params.set('page', String(page));
+      params.set('pageSize', String(pageSize));
 
       const res = await fetch(`/api/pgs?${params.toString()}`, { cache: 'no-store' });
-      const json = (await res.json()) as { data?: PGModel[]; error?: string };
+      const json = (await res.json()) as { data?: PagedResult<PGModel>; error?: string };
       if (!res.ok || !json.data) {
         throw new Error(json.error || 'Failed to fetch verified PGs');
       }
-      setPgs(json.data);
+      setPgs(json.data.items);
+      setTotalItems(json.data.totalItems);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to fetch catalog');
     } finally {
       setLoading(false);
     }
-  }, [search, type, locality, sort]);
+  }, [locality, page, pageSize, search, sort, type]);
 
   React.useEffect(() => {
     fetchPgs();
@@ -60,6 +68,7 @@ function SpacesCatalogContent() {
     setType('all');
     setLocality('All');
     setSort('recommended');
+    setPage(1);
   };
 
   return (
@@ -82,7 +91,10 @@ function SpacesCatalogContent() {
             label="Search PGs or Colleges"
             placeholder="Name, Navrangpura, CEPT, AC..."
             value={search}
-            onValueChange={setSearch}
+            onValueChange={(v) => {
+              setSearch(v);
+              setPage(1);
+            }}
             startContent={<Search className="w-4 h-4 text-slate-400" />}
           />
         </div>
@@ -91,7 +103,10 @@ function SpacesCatalogContent() {
           selectedKeys={new Set([type])}
           onSelectionChange={(keys) => {
             const val = Array.from(keys)[0];
-            if (val) setType(String(val));
+            if (val) {
+              setType(String(val));
+              setPage(1);
+            }
           }}
         >
           <SelectItem key="all">All Categories</SelectItem>
@@ -104,7 +119,10 @@ function SpacesCatalogContent() {
           selectedKeys={new Set([locality])}
           onSelectionChange={(keys) => {
             const val = Array.from(keys)[0];
-            if (val) setLocality(String(val));
+            if (val) {
+              setLocality(String(val));
+              setPage(1);
+            }
           }}
         >
           {['All', 'Navrangpura', 'SG Highway', 'Chharodi', 'Prahlad Nagar', 'Bodakdev'].map((loc) => (
@@ -117,7 +135,10 @@ function SpacesCatalogContent() {
             selectedKeys={new Set([sort])}
             onSelectionChange={(keys) => {
               const val = Array.from(keys)[0] as typeof sort | undefined;
-              if (val) setSort(val);
+              if (val) {
+                setSort(val);
+                setPage(1);
+              }
             }}
           >
             <SelectItem key="recommended">Recommended</SelectItem>
@@ -158,6 +179,20 @@ function SpacesCatalogContent() {
             />
           ))}
         </div>
+      )}
+
+      {!loading && !error && (
+        <PaginationBar
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          itemLabel="residences"
+          onPageChange={setPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
       )}
     </main>
   );

@@ -157,7 +157,6 @@ export function PropertyEditorForm({ mode, initialData }: PropertyEditorFormProp
           <AppInput
             label="Monthly Rent (₹)"
             type="number"
-            min={2000}
             value={monthlyRent}
             onValueChange={setMonthlyRent}
             isRequired
@@ -165,7 +164,6 @@ export function PropertyEditorForm({ mode, initialData }: PropertyEditorFormProp
           <AppInput
             label="Security Deposit (₹)"
             type="number"
-            min={0}
             value={securityDeposit}
             onValueChange={setSecurityDeposit}
             isRequired

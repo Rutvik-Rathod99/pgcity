@@ -106,16 +106,16 @@ export function LandingNavbar() {
 
         {/* Language Switcher */}
         <NavbarItem>
-          <Dropdown placement="bottom-end" disableAnimation className="app-glass-popover">
+          <Dropdown placement="bottom-end" disableAnimation className="app-popover-surface">
             <DropdownTrigger>
               <Button
                 size="sm"
                 variant="bordered"
                 aria-label={t('language')}
-                className="app-glass-control h-8 min-w-0 px-2.5 gap-1 rounded-full border border-[var(--glass-border-strong)] dark:border-[var(--glass-border)] text-xs font-medium text-slate-800 dark:text-[#E2EAE6]"
-                startContent={<Languages className="w-3.5 h-3.5 text-[var(--theme-text)]" />}
+                className="app-glass-control h-8 min-w-0 shrink-0 whitespace-nowrap px-2.5 gap-1 rounded-full border border-[var(--glass-border-strong)] dark:border-[var(--glass-border)] text-xs leading-normal font-medium text-slate-800 dark:text-[#E2EAE6]"
+                startContent={<Languages className="w-3.5 h-3.5 text-[var(--theme-text)] shrink-0" />}
               >
-                <span className="hidden sm:inline">{langLabel}</span>
+                <span className="hidden sm:inline whitespace-nowrap leading-normal">{langLabel}</span>
               </Button>
             </DropdownTrigger>
             <DropdownMenu

@@ -9,13 +9,19 @@ import {
   ErrorState,
   LoadingState,
   PageHeader,
+  PaginationBar,
   notify,
   type NotificationModel,
+  type PagedResult,
 } from '@pgcity/shared';
 import { Bell, CheckCheck } from 'lucide-react';
 
 export default function NotificationsPage() {
   const [items, setItems] = React.useState<NotificationModel[]>([]);
+  const [totalItems, setTotalItems] = React.useState(0);
+  const [unreadCount, setUnreadCount] = React.useState(0);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -23,16 +29,26 @@ export default function NotificationsPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/notifications', { cache: 'no-store' });
-      const json = (await res.json()) as { data?: NotificationModel[]; error?: string };
+      const qs = new URLSearchParams({
+        page: String(page),
+        pageSize: String(pageSize),
+      });
+      const res = await fetch(`/api/notifications?${qs.toString()}`, { cache: 'no-store' });
+      const json = (await res.json()) as {
+        data?: PagedResult<NotificationModel>;
+        meta?: { unreadCount?: number };
+        error?: string;
+      };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to load notifications');
-      setItems(json.data);
+      setItems(json.data.items);
+      setTotalItems(json.data.totalItems);
+      setUnreadCount(json.meta?.unreadCount ?? 0);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to fetch alerts');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page, pageSize]);
 
   React.useEffect(() => {
     loadNotifications();
@@ -43,11 +59,17 @@ export default function NotificationsPage() {
       const res = await fetch('/api/notifications', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ notificationId }),
+        body: JSON.stringify({ notificationId, page, pageSize }),
       });
-      const json = (await res.json()) as { data?: NotificationModel[]; error?: string };
+      const json = (await res.json()) as {
+        data?: PagedResult<NotificationModel>;
+        meta?: { unreadCount?: number };
+        error?: string;
+      };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to update alerts');
-      setItems(json.data);
+      setItems(json.data.items);
+      setTotalItems(json.data.totalItems);
+      setUnreadCount(json.meta?.unreadCount ?? 0);
       notify.success(notificationId ? 'Marked as Read' : 'All Notifications Marked Read');
     } catch (err) {
       notify.error('Update Failed', err instanceof Error ? err.message : 'Try again');
@@ -60,7 +82,7 @@ export default function NotificationsPage() {
         title="Notifications & Enrollment Updates"
         subtitle="Real-time alerts from Enrollment Admin decisions, SOS logs, and PG availability"
         actions={
-          items.some((n) => !n.isRead) ? (
+          unreadCount > 0 ? (
             <AppButton
               size="sm"
               variant="bordered"
@@ -113,6 +135,20 @@ export default function NotificationsPage() {
             </AppCard>
           ))}
         </div>
+      )}
+
+      {!loading && !error && (
+        <PaginationBar
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          itemLabel="notifications"
+          onPageChange={setPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
       )}
     </div>
   );

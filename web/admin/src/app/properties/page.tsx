@@ -13,6 +13,7 @@ import {
   ErrorState,
   LoadingState,
   PageHeader,
+  PaginationBar,
   SelectItem,
   formatInr,
   getAvailabilityMeta,
@@ -20,11 +21,15 @@ import {
   getVerificationMeta,
   notify,
   type PGModel,
+  type PagedResult,
 } from '@pgcity/shared';
 import { ExternalLink, Pencil, PlusCircle, Search, Trash2 } from 'lucide-react';
 
 export default function AdminPropertiesPage() {
   const [pgs, setPgs] = React.useState<PGModel[]>([]);
+  const [totalItems, setTotalItems] = React.useState(0);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -40,17 +45,20 @@ export default function AdminPropertiesPage() {
       const qs = new URLSearchParams();
       if (search.trim()) qs.set('search', search.trim());
       if (typeFilter !== 'all') qs.set('type', typeFilter);
+      qs.set('page', String(page));
+      qs.set('pageSize', String(pageSize));
 
       const res = await fetch(`/api/pgs?${qs.toString()}`, { cache: 'no-store' });
-      const json = (await res.json()) as { data?: PGModel[]; error?: string };
+      const json = (await res.json()) as { data?: PagedResult<PGModel>; error?: string };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to load PG inventory');
-      setPgs(json.data);
+      setPgs(json.data.items);
+      setTotalItems(json.data.totalItems);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to connect to inventory database');
     } finally {
       setLoading(false);
     }
-  }, [search, typeFilter]);
+  }, [page, pageSize, search, typeFilter]);
 
   React.useEffect(() => {
     loadPGs();
@@ -63,9 +71,9 @@ export default function AdminPropertiesPage() {
       const res = await fetch(`/api/pgs/${deleteTarget.id}`, { method: 'DELETE' });
       const json = (await res.json()) as { data?: { deleted: boolean }; error?: string };
       if (!res.ok) throw new Error(json.error || 'Delete failed');
-      setPgs((prev) => prev.filter((item) => item.id !== deleteTarget.id));
       notify.success('Property Deleted', `${deleteTarget.name} removed from PostgreSQL.`);
       setDeleteTarget(null);
+      loadPGs();
     } catch (err) {
       notify.error('Delete Failed', err instanceof Error ? err.message : 'Unable to remove PG');
     } finally {
@@ -93,7 +101,10 @@ export default function AdminPropertiesPage() {
             label="Filter Inventory"
             placeholder="Search PG name, locality, or address..."
             value={search}
-            onValueChange={setSearch}
+            onValueChange={(v) => {
+              setSearch(v);
+              setPage(1);
+            }}
             startContent={<Search className="w-4 h-4 text-slate-400" />}
           />
         </div>
@@ -102,7 +113,10 @@ export default function AdminPropertiesPage() {
           selectedKeys={new Set([typeFilter])}
           onSelectionChange={(keys) => {
             const v = Array.from(keys)[0];
-            if (v) setTypeFilter(String(v));
+            if (v) {
+              setTypeFilter(String(v));
+              setPage(1);
+            }
           }}
         >
           <SelectItem key="all">All Categories</SelectItem>
@@ -190,6 +204,20 @@ export default function AdminPropertiesPage() {
             </tbody>
           </table>
         </AppCard>
+      )}
+
+      {!loading && !error && (
+        <PaginationBar
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          itemLabel="properties"
+          onPageChange={setPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
       )}
 
       <ConfirmDialog

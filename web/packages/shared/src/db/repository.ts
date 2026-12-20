@@ -13,6 +13,7 @@ import type {
   PGModel,
   PGType,
   PGVerificationStatus,
+  PagedResult,
   PartnerInquiryModel,
   PartnerInquiryStatus,
   RentReceiptModel,
@@ -20,6 +21,33 @@ import type {
   UserModel,
   VirtualTourScene,
 } from '../types/pgcity';
+
+export interface PaginationInput {
+  page?: number;
+  pageSize?: number;
+}
+
+export function normalizePagination(input: PaginationInput = {}): {
+  page: number;
+  pageSize: number;
+  offset: number;
+} {
+  const rawPage = Number(input.page ?? 1);
+  const rawSize = Number(input.pageSize ?? 5);
+  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const pageSize = Number.isFinite(rawSize) && rawSize >= 1 ? Math.min(2000, Math.floor(rawSize)) : 5;
+  return { page, pageSize, offset: (page - 1) * pageSize };
+}
+
+function buildPaged<T>(items: T[], totalItems: number, page: number, pageSize: number): PagedResult<T> {
+  return {
+    items,
+    totalItems,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(totalItems / pageSize)),
+  };
+}
 
 export const DEFAULT_USER_ID = 'usr_yuvraj_01';
 
@@ -131,10 +159,11 @@ export interface ListPGsFilter {
   minRent?: number;
   onlyAvailable?: boolean;
   includeAllStatuses?: boolean;
+  likedByUserId?: string;
   sort?: 'recommended' | 'rentAsc' | 'rentDesc' | 'nearest' | 'mostViewed';
 }
 
-export async function listPGs(filter: ListPGsFilter = {}): Promise<PGModel[]> {
+function buildPgQueryParts(filter: ListPGsFilter = {}) {
   const clauses: string[] = [];
   const params: unknown[] = [];
   const pushParam = (val: unknown) => {
@@ -160,6 +189,10 @@ export async function listPGs(filter: ListPGsFilter = {}): Promise<PGModel[]> {
   if (filter.onlyAvailable) {
     clauses.push(`availability IN ('available', 'limited')`);
   }
+  if (filter.likedByUserId) {
+    const pUser = pushParam(filter.likedByUserId);
+    clauses.push(`EXISTS (SELECT 1 FROM pg_likes pl WHERE pl.pg_id = pgs.id AND pl.user_id = ${pUser})`);
+  }
   if (filter.search && filter.search.trim()) {
     const p = pushParam(`%${filter.search.trim().toLowerCase()}%`);
     clauses.push(
@@ -174,8 +207,40 @@ export async function listPGs(filter: ListPGsFilter = {}): Promise<PGModel[]> {
   else if (filter.sort === 'mostViewed') orderBy = 'views_count DESC';
 
   const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
+  return { whereSql, orderBy, params };
+}
+
+export async function listPGs(filter: ListPGsFilter = {}): Promise<PGModel[]> {
+  const { whereSql, orderBy, params } = buildPgQueryParts(filter);
   const res = await queryPg(`SELECT * FROM pgs ${whereSql} ORDER BY ${orderBy}`, params);
   return res.rows.map(mapPgRow);
+}
+
+export async function listPGsPaged(
+  filter: ListPGsFilter & PaginationInput = {}
+): Promise<PagedResult<PGModel> & { lowestRent: number }> {
+  const { page, pageSize, offset } = normalizePagination(filter);
+  const { whereSql, orderBy, params } = buildPgQueryParts(filter);
+  const limitParam = `$${params.length + 1}`;
+  const offsetParam = `$${params.length + 2}`;
+
+  const [countRes, rowsRes] = await Promise.all([
+    queryPg(
+      `SELECT COUNT(*)::int AS total, COALESCE(MIN(monthly_rent), 0)::int AS lowest_rent FROM pgs ${whereSql}`,
+      params
+    ),
+    queryPg(
+      `SELECT * FROM pgs ${whereSql} ORDER BY ${orderBy} LIMIT ${limitParam} OFFSET ${offsetParam}`,
+      [...params, pageSize, offset]
+    ),
+  ]);
+
+  const totalItems = Number(countRes.rows[0]?.total ?? 0);
+  const lowestRent = Number(countRes.rows[0]?.lowest_rent ?? 0);
+  return {
+    ...buildPaged(rowsRes.rows.map(mapPgRow), totalItems, page, pageSize),
+    lowestRent,
+  };
 }
 
 export async function getPGById(id: string): Promise<PGModel | null> {
@@ -476,6 +541,38 @@ export async function listEnrollments(
   return res.rows.map(mapEnrollmentRow);
 }
 
+export async function listEnrollmentsPaged(
+  filter: { userId?: string; status?: string; search?: string } & PaginationInput = {}
+): Promise<PagedResult<EnrollmentModel>> {
+  const { page, pageSize, offset } = normalizePagination(filter);
+  const clauses: string[] = [];
+  const params: unknown[] = [];
+
+  if (filter.userId) {
+    params.push(filter.userId);
+    clauses.push(`user_id = $${params.length}`);
+  }
+  if (filter.status && filter.status !== 'all') {
+    params.push(filter.status);
+    clauses.push(`status = $${params.length}`);
+  }
+  if (filter.search && filter.search.trim()) {
+    params.push(`%${filter.search.trim().toLowerCase()}%`);
+    const p = `$${params.length}`;
+    clauses.push(`(LOWER(applicant_name) LIKE ${p} OR LOWER(pg_name) LIKE ${p} OR LOWER(applicant_email) LIKE ${p})`);
+  }
+
+  const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
+  const [countRes, rowsRes] = await Promise.all([
+    queryPg(`SELECT COUNT(*)::int AS total FROM enrollments ${whereSql}`, params),
+    queryPg(
+      `SELECT * FROM enrollments ${whereSql} ORDER BY submitted_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, pageSize, offset]
+    ),
+  ]);
+  return buildPaged(rowsRes.rows.map(mapEnrollmentRow), Number(countRes.rows[0]?.total ?? 0), page, pageSize);
+}
+
 export interface CreateEnrollmentInput {
   userId: string;
   pgId: string;
@@ -622,6 +719,39 @@ export async function listNotifications(
   }));
 }
 
+export async function listNotificationsPaged(
+  userId: string = DEFAULT_USER_ID,
+  pagination: PaginationInput = {}
+): Promise<PagedResult<NotificationModel> & { unreadCount: number }> {
+  const { page, pageSize, offset } = normalizePagination(pagination);
+  const [countRes, rowsRes] = await Promise.all([
+    queryPg(
+      `SELECT COUNT(*)::int AS total,
+              COALESCE(SUM(CASE WHEN is_read = FALSE THEN 1 ELSE 0 END), 0)::int AS unread_count
+       FROM notifications WHERE user_id = $1`,
+      [userId]
+    ),
+    queryPg(
+      'SELECT * FROM notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3',
+      [userId, pageSize, offset]
+    ),
+  ]);
+  const mapped: NotificationModel[] = rowsRes.rows.map((r) => ({
+    id: String(r.id),
+    userId: String(r.user_id),
+    title: String(r.title),
+    message: String(r.message),
+    type: String(r.type) as NotificationModel['type'],
+    pgId: r.pg_id != null ? String(r.pg_id) : null,
+    isRead: toBool(r.is_read),
+    createdAt: String(r.created_at),
+  }));
+  return {
+    ...buildPaged(mapped, Number(countRes.rows[0]?.total ?? 0), page, pageSize),
+    unreadCount: Number(countRes.rows[0]?.unread_count ?? 0),
+  };
+}
+
 export async function markNotificationsRead(
   userId: string = DEFAULT_USER_ID,
   notificationId?: string
@@ -636,9 +766,8 @@ export async function markNotificationsRead(
   }
 }
 
-export async function listRoommates(): Promise<RoommateModel[]> {
-  const res = await queryPg('SELECT * FROM roommates ORDER BY posted_at DESC');
-  return res.rows.map((r) => ({
+function mapRoommateRow(r: Record<string, unknown>): RoommateModel {
+  return {
     id: String(r.id),
     fullName: String(r.full_name),
     gender: (String(r.gender) === 'Female' ? 'Female' : 'Male') as RoommateModel['gender'],
@@ -655,7 +784,42 @@ export async function listRoommates(): Promise<RoommateModel[]> {
     isVerifiedStudent: toBool(r.is_verified_student),
     avatarUrl: String(r.avatar_url),
     postedAt: String(r.posted_at),
-  }));
+  };
+}
+
+export async function listRoommates(): Promise<RoommateModel[]> {
+  const res = await queryPg('SELECT * FROM roommates ORDER BY posted_at DESC');
+  return res.rows.map(mapRoommateRow);
+}
+
+export async function listRoommatesPaged(
+  filter: { gender?: string; foodHabit?: string; search?: string } & PaginationInput = {}
+): Promise<PagedResult<RoommateModel>> {
+  const { page, pageSize, offset } = normalizePagination(filter);
+  const clauses: string[] = [];
+  const params: unknown[] = [];
+  if (filter.gender && filter.gender !== 'All') {
+    params.push(filter.gender);
+    clauses.push(`gender = $${params.length}`);
+  }
+  if (filter.foodHabit && filter.foodHabit !== 'All') {
+    params.push(filter.foodHabit);
+    clauses.push(`food_habit = $${params.length}`);
+  }
+  if (filter.search && filter.search.trim()) {
+    params.push(`%${filter.search.trim().toLowerCase()}%`);
+    const p = `$${params.length}`;
+    clauses.push(`(LOWER(full_name) LIKE ${p} OR LOWER(college_or_company) LIKE ${p} OR LOWER(target_locality) LIKE ${p})`);
+  }
+  const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
+  const [countRes, rowsRes] = await Promise.all([
+    queryPg(`SELECT COUNT(*)::int AS total FROM roommates ${whereSql}`, params),
+    queryPg(
+      `SELECT * FROM roommates ${whereSql} ORDER BY posted_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, pageSize, offset]
+    ),
+  ]);
+  return buildPaged(rowsRes.rows.map(mapRoommateRow), Number(countRes.rows[0]?.total ?? 0), page, pageSize);
 }
 
 export async function createRoommate(
@@ -714,6 +878,34 @@ export async function listChatMessages(pgId?: string): Promise<ChatMessageModel[
     sender: String(r.sender) === 'landlord' ? 'landlord' : 'user',
     timestamp: String(r.timestamp),
   }));
+}
+
+export async function listChatMessagesPaged(
+  pgId?: string,
+  pagination: PaginationInput = {}
+): Promise<PagedResult<ChatMessageModel>> {
+  const { page, pageSize, offset } = normalizePagination(pagination);
+  const whereSql = pgId ? 'WHERE pg_id = $1' : '';
+  const baseParams = pgId ? [pgId] : [];
+  const limitParam = `$${baseParams.length + 1}`;
+  const offsetParam = `$${baseParams.length + 2}`;
+
+  const [countRes, rowsRes] = await Promise.all([
+    queryPg(`SELECT COUNT(*)::int AS total FROM chat_messages ${whereSql}`, baseParams),
+    queryPg(
+      `SELECT * FROM chat_messages ${whereSql} ORDER BY timestamp ASC LIMIT ${limitParam} OFFSET ${offsetParam}`,
+      [...baseParams, pageSize, offset]
+    ),
+  ]);
+  const mapped: ChatMessageModel[] = rowsRes.rows.map((r) => ({
+    id: String(r.id),
+    pgId: String(r.pg_id),
+    pgName: String(r.pg_name),
+    text: String(r.text),
+    sender: String(r.sender) === 'landlord' ? 'landlord' : 'user',
+    timestamp: String(r.timestamp),
+  }));
+  return buildPaged(mapped, Number(countRes.rows[0]?.total ?? 0), page, pageSize);
 }
 
 export async function sendChatMessage(
@@ -786,6 +978,33 @@ export async function listRentReceipts(
   }));
 }
 
+export async function listRentReceiptsPaged(
+  userId: string = DEFAULT_USER_ID,
+  pagination: PaginationInput = {}
+): Promise<PagedResult<RentReceiptModel>> {
+  const { page, pageSize, offset } = normalizePagination(pagination);
+  const [countRes, rowsRes] = await Promise.all([
+    queryPg('SELECT COUNT(*)::int AS total FROM rent_receipts WHERE user_id = $1', [userId]),
+    queryPg(
+      'SELECT * FROM rent_receipts WHERE user_id = $1 ORDER BY paid_date DESC LIMIT $2 OFFSET $3',
+      [userId, pageSize, offset]
+    ),
+  ]);
+  const mapped: RentReceiptModel[] = rowsRes.rows.map((r) => ({
+    invoiceId: String(r.invoice_id),
+    userId: String(r.user_id),
+    monthYear: String(r.month_year),
+    pgName: String(r.pg_name),
+    amount: Number(r.amount),
+    electricityCharges: Number(r.electricity_charges),
+    maintenanceCharges: Number(r.maintenance_charges),
+    transactionReference: String(r.transaction_reference),
+    paidDate: String(r.paid_date),
+    status: String(r.status) as RentReceiptModel['status'],
+  }));
+  return buildPaged(mapped, Number(countRes.rows[0]?.total ?? 0), page, pageSize);
+}
+
 function mapQaRow(r: Record<string, unknown>): CommunityQAModel {
   return {
     id: String(r.id),
@@ -802,6 +1021,32 @@ function mapQaRow(r: Record<string, unknown>): CommunityQAModel {
 export async function listCommunityQA(): Promise<CommunityQAModel[]> {
   const res = await queryPg('SELECT * FROM community_qa ORDER BY upvotes DESC, created_at DESC');
   return res.rows.map(mapQaRow);
+}
+
+export async function listCommunityQAPaged(
+  filter: { pgId?: string; search?: string } & PaginationInput = {}
+): Promise<PagedResult<CommunityQAModel>> {
+  const { page, pageSize, offset } = normalizePagination(filter);
+  const clauses: string[] = [];
+  const params: unknown[] = [];
+  if (filter.pgId) {
+    params.push(filter.pgId);
+    clauses.push(`pg_id = $${params.length}`);
+  }
+  if (filter.search && filter.search.trim()) {
+    params.push(`%${filter.search.trim().toLowerCase()}%`);
+    const p = `$${params.length}`;
+    clauses.push(`(LOWER(question) LIKE ${p} OR LOWER(COALESCE(pg_name, '')) LIKE ${p} OR LOWER(asker) LIKE ${p})`);
+  }
+  const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
+  const [countRes, rowsRes] = await Promise.all([
+    queryPg(`SELECT COUNT(*)::int AS total FROM community_qa ${whereSql}`, params),
+    queryPg(
+      `SELECT * FROM community_qa ${whereSql} ORDER BY upvotes DESC, created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, pageSize, offset]
+    ),
+  ]);
+  return buildPaged(rowsRes.rows.map(mapQaRow), Number(countRes.rows[0]?.total ?? 0), page, pageSize);
 }
 
 export async function createCommunityQuestion(input: {
@@ -906,6 +1151,32 @@ function mapInquiryRow(r: Record<string, unknown>): PartnerInquiryModel {
 export async function listPartnerInquiries(): Promise<PartnerInquiryModel[]> {
   const res = await queryPg('SELECT * FROM partner_inquiries ORDER BY created_at DESC');
   return res.rows.map(mapInquiryRow);
+}
+
+export async function listPartnerInquiriesPaged(
+  filter: { status?: string; search?: string } & PaginationInput = {}
+): Promise<PagedResult<PartnerInquiryModel>> {
+  const { page, pageSize, offset } = normalizePagination(filter);
+  const clauses: string[] = [];
+  const params: unknown[] = [];
+  if (filter.status && filter.status !== 'all') {
+    params.push(filter.status);
+    clauses.push(`status = $${params.length}`);
+  }
+  if (filter.search && filter.search.trim()) {
+    params.push(`%${filter.search.trim().toLowerCase()}%`);
+    const p = `$${params.length}`;
+    clauses.push(`(LOWER(property_name) LIKE ${p} OR LOWER(owner_name) LIKE ${p} OR LOWER(locality) LIKE ${p})`);
+  }
+  const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
+  const [countRes, rowsRes] = await Promise.all([
+    queryPg(`SELECT COUNT(*)::int AS total FROM partner_inquiries ${whereSql}`, params),
+    queryPg(
+      `SELECT * FROM partner_inquiries ${whereSql} ORDER BY created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, pageSize, offset]
+    ),
+  ]);
+  return buildPaged(rowsRes.rows.map(mapInquiryRow), Number(countRes.rows[0]?.total ?? 0), page, pageSize);
 }
 
 export async function createPartnerInquiry(

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   AuthError,
-  listNotifications,
+  listNotificationsPaged,
   markNotificationsRead,
   requirePortalSession,
 } from '@pgcity/shared/server';
@@ -11,7 +11,21 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     const user = await requirePortalSession(request);
-    return NextResponse.json({ data: await listNotifications(user.id) });
+    const sp = request.nextUrl.searchParams;
+    const paged = await listNotificationsPaged(user.id, {
+      page: sp.get('page') ? Number(sp.get('page')) : 1,
+      pageSize: sp.get('pageSize') ? Number(sp.get('pageSize')) : 5,
+    });
+    return NextResponse.json({
+      data: {
+        items: paged.items,
+        totalItems: paged.totalItems,
+        page: paged.page,
+        pageSize: paged.pageSize,
+        totalPages: paged.totalPages,
+      },
+      meta: { unreadCount: paged.unreadCount },
+    });
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
@@ -26,9 +40,26 @@ export async function GET(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   try {
     const user = await requirePortalSession(request);
-    const body = (await request.json().catch(() => ({}))) as { notificationId?: string };
+    const body = (await request.json().catch(() => ({}))) as {
+      notificationId?: string;
+      page?: number;
+      pageSize?: number;
+    };
     await markNotificationsRead(user.id, body.notificationId);
-    return NextResponse.json({ data: await listNotifications(user.id) });
+    const paged = await listNotificationsPaged(user.id, {
+      page: body.page ?? 1,
+      pageSize: body.pageSize ?? 5,
+    });
+    return NextResponse.json({
+      data: {
+        items: paged.items,
+        totalItems: paged.totalItems,
+        page: paged.page,
+        pageSize: paged.pageSize,
+        totalPages: paged.totalPages,
+      },
+      meta: { unreadCount: paged.unreadCount },
+    });
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });

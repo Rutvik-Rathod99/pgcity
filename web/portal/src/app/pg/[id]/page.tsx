@@ -308,22 +308,26 @@ export default function PGDetailPage() {
                 </span>
               </div>
 
-              <button
+              <AppButton
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={() => setLightboxOpen(true)}
                 className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-black/65 hover:bg-black/80 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md"
               >
                 <Camera className="w-3.5 h-3.5" />
                 View All {pg.photos.length} Photos
-              </button>
+              </AppButton>
             </div>
 
             {pg.photos.length > 1 && (
               <div className="p-3 flex gap-2 overflow-x-auto">
                 {pg.photos.map((photo, idx) => (
-                  <button
+                  <AppButton
                     key={photo + idx}
                     type="button"
+                    variant="unstyled"
+                    size="unstyled"
                     onClick={() => setActivePhotoIndex(idx)}
                     className={`w-24 h-16 shrink-0 rounded-[var(--app-radius-control)] overflow-hidden border-2 transition-all ${
                       activePhotoIndex === idx
@@ -332,7 +336,7 @@ export default function PGDetailPage() {
                     }`}
                   >
                     <img src={photo} alt="" className="w-full h-full object-cover" />
-                  </button>
+                  </AppButton>
                 ))}
               </div>
             )}
@@ -377,9 +381,11 @@ export default function PGDetailPage() {
 
               <div className="flex items-center gap-2 max-w-full overflow-x-auto flex-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {scenes.map((scene, idx) => (
-                  <button
+                  <AppButton
                     key={scene.id}
                     type="button"
+                    variant="unstyled"
+                    size="unstyled"
                     onClick={() => setActiveSceneIndex(idx)}
                     className={`whitespace-nowrap shrink-0 px-3 py-1.5 rounded-[var(--app-radius-control)] text-xs font-semibold border transition-colors ${
                       activeSceneIndex === idx
@@ -388,7 +394,7 @@ export default function PGDetailPage() {
                     }`}
                   >
                     {scene.title}
-                  </button>
+                  </AppButton>
                 ))}
               </div>
 

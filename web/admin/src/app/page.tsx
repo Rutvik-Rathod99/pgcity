@@ -27,6 +27,7 @@ import {
   getPgTypeLabel,
   type AdminStatsSummary,
   type EnrollmentModel,
+  type PagedResult,
 } from '@pgcity/shared';
 import {
   Building2,
@@ -51,14 +52,14 @@ export default function AdminOverviewPage() {
     try {
       const [statsRes, leadsRes] = await Promise.all([
         fetch('/api/stats', { cache: 'no-store' }),
-        fetch('/api/enrollments', { cache: 'no-store' }),
+        fetch('/api/enrollments?page=1&pageSize=5', { cache: 'no-store' }),
       ]);
       const statsJson = (await statsRes.json()) as { data?: AdminStatsSummary; error?: string };
-      const leadsJson = (await leadsRes.json()) as { data?: EnrollmentModel[]; error?: string };
+      const leadsJson = (await leadsRes.json()) as { data?: PagedResult<EnrollmentModel>; error?: string };
       if (!statsRes.ok || !statsJson.data) throw new Error(statsJson.error || 'Stats failed');
       if (!leadsRes.ok || !leadsJson.data) throw new Error(leadsJson.error || 'Leads failed');
       setStats(statsJson.data);
-      setLeads(leadsJson.data);
+      setLeads(leadsJson.data.items);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to connect to PostgreSQL operations store');
     } finally {
@@ -230,7 +231,7 @@ export default function AdminOverviewPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--app-glass-border)]">
-              {leads.slice(0, 5).map((lead) => {
+              {leads.map((lead) => {
                 const meta = getEnrollmentStatusMeta(lead.status);
                 return (
                   <tr key={lead.id}>

@@ -20,5 +20,9 @@
     "build:portal": "npm --workspace=@pgcity/portal run build",
     "build:admin": "npm --workspace=@pgcity/admin run build",
     "build:all": "npm run build:landing && npm run build:portal && npm run build:admin"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.15.1",
+    "wrangler": "^4.173.1"
   }
 }

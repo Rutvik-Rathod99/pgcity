@@ -20,6 +20,7 @@ import {
   notify,
   type AdminStatsSummary,
   type PGModel,
+  type PagedResult,
   type PartnerInquiryModel,
 } from '@pgcity/shared';
 import {
@@ -66,10 +67,10 @@ export function LandingShowcase() {
     setError(null);
     try {
       const [pgRes, statsRes] = await Promise.all([
-        fetch('/api/pgs', { cache: 'no-store' }),
+        fetch('/api/pgs?page=1&pageSize=6', { cache: 'no-store' }),
         fetch('/api/stats', { cache: 'no-store' }),
       ]);
-      const pgJson = (await pgRes.json()) as { data?: PGModel[]; error?: string };
+      const pgJson = (await pgRes.json()) as { data?: PagedResult<PGModel>; error?: string };
       const statsJson = (await statsRes.json()) as { data?: AdminStatsSummary; error?: string };
 
       if (!pgRes.ok || !pgJson.data) {
@@ -79,9 +80,9 @@ export function LandingShowcase() {
         throw new Error(statsJson.error || 'Failed to load live platform stats');
       }
 
-      setPgs(pgJson.data);
+      setPgs(pgJson.data.items);
       setStats(statsJson.data);
-      setSelectedMapPgId((prev) => prev || pgJson.data?.[0]?.id || null);
+      setSelectedMapPgId((prev) => prev || pgJson.data?.items[0]?.id || null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to connect to PGCity PostgreSQL service');
     } finally {
@@ -171,22 +172,26 @@ export function LandingShowcase() {
               onSubmit={handleHeroSearchSubmit}
               className="p-2.5 rounded-[var(--app-radius-card)] app-glass-panel border border-[var(--app-glass-border)] flex flex-col sm:flex-row gap-2.5"
             >
-              <div className="relative flex-1 flex items-center">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
-                <input
-                  type="text"
+              <div className="flex-1 min-w-0">
+                <AppInput
+                  aria-label="Search PGs"
                   value={heroSearch}
-                  onChange={(e) => setHeroSearch(e.target.value)}
+                  onValueChange={setHeroSearch}
                   placeholder="Search Navrangpura, Nirma SG Hwy, CEPT, AC..."
-                  className="w-full h-10 pl-9 pr-3 rounded-[var(--app-radius-control)] bg-transparent text-sm text-slate-900 dark:text-[#F4F7F5] placeholder:text-slate-400 focus:outline-none"
+                  startContent={<Search className="w-4 h-4 text-slate-400" />}
+                  classNames={{
+                    inputWrapper: 'bg-transparent border-0 shadow-none h-10 min-h-[40px]',
+                  }}
                 />
               </div>
 
               <div className="flex items-center gap-1.5 flex-wrap">
                 {(['all', 'girls', 'boys', 'coLiving'] as const).map((t) => (
-                  <button
+                  <AppButton
                     key={t}
                     type="button"
+                    variant="unstyled"
+                    size="unstyled"
                     onClick={() => setHeroType(t)}
                     className={`px-3 h-9 rounded-[var(--app-radius-control)] text-xs font-semibold transition-all ${
                       heroType === t
@@ -196,7 +201,7 @@ export function LandingShowcase() {
                     style={heroType === t ? { background: 'var(--theme-gradient)' } : undefined}
                   >
                     {t === 'all' ? 'All' : t === 'girls' ? 'Girls' : t === 'boys' ? 'Boys' : 'Co-Living'}
-                  </button>
+                  </AppButton>
                 ))}
 
                 <AppButton type="submit" color="primary" size="md">
@@ -281,7 +286,7 @@ export function LandingShowcase() {
           </div>
           <Link href="/spaces">
             <AppButton variant="bordered" size="sm">
-              View All {pgs.length} Verified Spaces
+              View All {stats?.publishedPGs ?? pgs.length} Verified Spaces
               <ArrowRight className="w-4 h-4" />
             </AppButton>
           </Link>
@@ -292,7 +297,7 @@ export function LandingShowcase() {
 
         {!loading && !error && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {pgs.slice(0, 6).map((pg) => (
+            {pgs.map((pg) => (
               <PGPropertyCard
                 key={pg.id}
                 pg={pg}
@@ -495,7 +500,6 @@ export function LandingShowcase() {
                   <AppInput
                     label="Total Beds"
                     type="number"
-                    min={4}
                     value={bedsCount}
                     onValueChange={setBedsCount}
                     isRequired

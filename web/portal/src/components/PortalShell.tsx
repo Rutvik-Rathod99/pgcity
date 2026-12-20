@@ -115,11 +115,11 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
           setAuthChecked(true);
         }
 
-        const nRes = await fetch('/api/notifications', { cache: 'no-store' });
+        const nRes = await fetch('/api/notifications?page=1&pageSize=1', { cache: 'no-store' });
         if (nRes.ok) {
-          const nJson = (await nRes.json()) as { data?: NotificationModel[] };
-          if (!cancelled && Array.isArray(nJson.data)) {
-            setUnreadCount(nJson.data.filter((n) => !n.isRead).length);
+          const nJson = (await nRes.json()) as { meta?: { unreadCount?: number } };
+          if (!cancelled && typeof nJson.meta?.unreadCount === 'number') {
+            setUnreadCount(nJson.meta.unreadCount);
           }
         }
       } catch {
@@ -233,7 +233,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         {children}
 
         {compareItems.length > 0 && pathname !== '/compare' && (
-          <div className="sticky bottom-3 z-30 app-glass-elevated rounded-[var(--app-radius-card)] p-3 border border-[var(--app-glass-border)] shadow-xl flex flex-wrap items-center justify-between gap-3">
+          <div className="sticky bottom-3 z-30 app-popover-surface rounded-[var(--app-radius-card)] p-3 border border-[var(--app-glass-border)] shadow-xl flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--theme-text)]">
                 <GitCompareArrows className="w-4 h-4" />

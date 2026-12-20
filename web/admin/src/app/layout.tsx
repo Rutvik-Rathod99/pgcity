@@ -1,8 +1,14 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { AppProviders, APPEARANCE_INIT_SCRIPT } from '@pgcity/shared';
 import { AdminShell } from '@/components/AdminShell';
 import './globals.css';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   title: 'PGCity Admin Portal | Inventory, Leads & Analytics Console',

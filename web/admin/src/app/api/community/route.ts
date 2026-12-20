@@ -3,8 +3,8 @@ import {
   AuthError,
   addCommunityAnswer,
   communityAnswerSchema,
-  listCommunityQA,
-  listRoommates,
+  listCommunityQAPaged,
+  listRoommatesPaged,
   requireAdminSession,
 } from '@pgcity/shared/server';
 
@@ -13,7 +13,16 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     await requireAdminSession(request);
-    const [qa, roommates] = await Promise.all([listCommunityQA(), listRoommates()]);
+    const sp = request.nextUrl.searchParams;
+    const qaPage = sp.get('qaPage') ? Number(sp.get('qaPage')) : 1;
+    const qaPageSize = sp.get('qaPageSize') ? Number(sp.get('qaPageSize')) : 5;
+    const rmPage = sp.get('rmPage') ? Number(sp.get('rmPage')) : 1;
+    const rmPageSize = sp.get('rmPageSize') ? Number(sp.get('rmPageSize')) : 5;
+
+    const [qa, roommates] = await Promise.all([
+      listCommunityQAPaged({ page: qaPage, pageSize: qaPageSize }),
+      listRoommatesPaged({ page: rmPage, pageSize: rmPageSize }),
+    ]);
     return NextResponse.json({
       data: { qa, roommates },
     });

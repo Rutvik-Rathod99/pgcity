@@ -4,6 +4,7 @@ import React from 'react';
 import { BadgeCheck, MapPin, Navigation } from 'lucide-react';
 import type { PGModel } from '../../types/pgcity';
 import { formatInr, getPgTypeLabel } from '../../lib/urls';
+import { AppButton } from '../ui/AppButton';
 
 interface AhmedabadPGMapProps {
   pgs: PGModel[];
@@ -122,9 +123,11 @@ export function AhmedabadPGMap({
         const isSelected = activePg?.id === pg.id;
 
         return (
-          <button
+          <AppButton
             key={pg.id}
             type="button"
+            variant="unstyled"
+            size="unstyled"
             onClick={() => onSelectPg?.(pg)}
             style={{ left: `${pos.xPct}%`, top: `${pos.yPct}%` }}
             className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 transition-all duration-200 ${
@@ -160,7 +163,7 @@ export function AhmedabadPGMap({
                 style={isSelected ? { backgroundColor: 'var(--theme-solid-bg)' } : undefined}
               />
             </div>
-          </button>
+          </AppButton>
         );
       })}
 

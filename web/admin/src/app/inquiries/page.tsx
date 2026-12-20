@@ -9,10 +9,12 @@ import {
   ErrorState,
   LoadingState,
   PageHeader,
+  PaginationBar,
   SelectItem,
   getInquiryStatusMeta,
   getPgTypeLabel,
   notify,
+  type PagedResult,
   type PartnerInquiryModel,
   type PartnerInquiryStatus,
 } from '@pgcity/shared';
@@ -20,6 +22,9 @@ import { HeartHandshake, Mail, Phone } from 'lucide-react';
 
 export default function AdminPartnerInquiriesPage() {
   const [inquiries, setInquiries] = React.useState<PartnerInquiryModel[]>([]);
+  const [totalItems, setTotalItems] = React.useState(0);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -27,16 +32,21 @@ export default function AdminPartnerInquiriesPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/partner-inquiries', { cache: 'no-store' });
-      const json = (await res.json()) as { data?: PartnerInquiryModel[]; error?: string };
+      const qs = new URLSearchParams({
+        page: String(page),
+        pageSize: String(pageSize),
+      });
+      const res = await fetch(`/api/partner-inquiries?${qs.toString()}`, { cache: 'no-store' });
+      const json = (await res.json()) as { data?: PagedResult<PartnerInquiryModel>; error?: string };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to load inquiries');
-      setInquiries(json.data);
+      setInquiries(json.data.items);
+      setTotalItems(json.data.totalItems);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to fetch owner inquiries');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page, pageSize]);
 
   React.useEffect(() => {
     loadInquiries();
@@ -138,6 +148,20 @@ export default function AdminPartnerInquiriesPage() {
             );
           })}
         </div>
+      )}
+
+      {!loading && !error && (
+        <PaginationBar
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          itemLabel="inquiries"
+          onPageChange={setPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
       )}
     </div>
   );

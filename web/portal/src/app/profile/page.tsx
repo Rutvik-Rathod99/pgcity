@@ -87,9 +87,9 @@ export default function ProfilePage() {
       <AppCard className="p-6 max-w-4xl">
         <form noValidate onSubmit={handleSave} className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--app-glass-border)]">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-[#F4F7F5]">{user.fullName}</h2>
-              <p className="text-xs text-slate-500 dark:text-[#96A69B]">
+            <div className="min-w-0 max-w-full">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-[#F4F7F5] break-words">{user.fullName}</h2>
+              <p className="text-xs text-slate-500 dark:text-[#96A69B] break-words">
                 {user.email} • Provider: {user.authProvider.toUpperCase()}
               </p>
             </div>

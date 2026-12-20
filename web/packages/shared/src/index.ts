@@ -11,6 +11,8 @@ export * from './components/providers/AppProviders';
 export * from './components/ui/AppCard';
 export * from './components/ui/AppButton';
 export * from './components/ui/AppInput';
+export * from './components/ui/AppRangeSlider';
+export * from './components/ui/AppPagination';
 export * from './components/ui/AppDatePicker';
 export * from './components/ui/AppSelect';
 export * from './components/ui/AppModal';

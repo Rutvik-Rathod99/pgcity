@@ -119,3 +119,8 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Build, deployment & local agent session artifacts
+.cloudflare/
+.open-next/
+.wrangler/

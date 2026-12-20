@@ -17,7 +17,10 @@
   --glass-surface-elevated: rgba(255, 255, 255, 0.56);
   --glass-surface-subtle: rgba(255, 255, 255, 0.30);
   --glass-surface-chrome: rgba(255, 255, 255, 0.38);
-  --glass-surface-popover: rgba(255, 255, 255, 0.72);
+  --glass-surface-popover: rgba(255, 255, 255, 0.92);
+  --app-glass-elevated-bg: var(--glass-surface-popover);
+  --app-glass-border: var(--glass-border-strong);
+  --app-surface-subtle: var(--glass-surface-subtle);
   --glass-surface-control: rgba(255, 255, 255, 0.38);
   --glass-surface-control-hover: rgba(255, 255, 255, 0.62);
   --glass-border: rgba(255, 255, 255, 0.84);
@@ -88,7 +91,7 @@
   --glass-surface-elevated: rgba(255, 255, 255, 0.12);
   --glass-surface-subtle: rgba(255, 255, 255, 0.05);
   --glass-surface-chrome: rgba(255, 255, 255, 0.06);
-  --glass-surface-popover: rgba(20, 22, 27, 0.68);
+  --glass-surface-popover: rgba(20, 22, 27, 0.91);
   --glass-surface-control: rgba(255, 255, 255, 0.08);
   --glass-surface-control-hover: rgba(255, 255, 255, 0.14);
   --glass-border: rgba(255, 255, 255, 0.18);
@@ -616,7 +619,7 @@ html[data-surface='glass'] {
   --glass-surface-elevated: rgba(255, 255, 255, var(--glass-alpha-elevated, 0.48));
   --glass-surface-subtle: rgba(255, 255, 255, var(--glass-alpha-subtle, 0.24));
   --glass-surface-chrome: rgba(255, 255, 255, var(--glass-alpha-chrome, 0.36));
-  --glass-surface-popover: rgba(255, 255, 255, var(--glass-alpha-popover, 0.72));
+  --glass-surface-popover: rgba(255, 255, 255, var(--glass-alpha-popover, 0.92));
   --glass-surface-control: rgba(255, 255, 255, var(--glass-alpha-control, 0.34));
   --glass-surface-control-hover: rgba(255, 255, 255, var(--glass-alpha-control-hover, 0.56));
   --glass-border: rgba(255, 255, 255, 0.84);
@@ -661,7 +664,7 @@ html.dark[data-surface='glass'] {
   --glass-surface-elevated: rgba(255, 255, 255, var(--glass-alpha-elevated, 0.12));
   --glass-surface-subtle: rgba(255, 255, 255, var(--glass-alpha-subtle, 0.06));
   --glass-surface-chrome: rgba(255, 255, 255, var(--glass-alpha-chrome, 0.09));
-  --glass-surface-popover: rgba(20, 22, 27, var(--glass-alpha-popover, 0.68));
+  --glass-surface-popover: rgba(20, 22, 27, var(--glass-alpha-popover, 0.91));
   --glass-surface-control: rgba(255, 255, 255, var(--glass-alpha-control, 0.08));
   --glass-surface-control-hover: rgba(255, 255, 255, var(--glass-alpha-control-hover, 0.14));
   --glass-border: rgba(255, 255, 255, 0.18);

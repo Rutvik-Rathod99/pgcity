@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { AppButton } from '@pgcity/shared';
 
 export default function GlobalError({
   error,
@@ -25,22 +26,26 @@ export default function GlobalError({
             An unexpected layout error occurred. Retry loading or return to the portal home.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-            <button
+            <AppButton
               type="button"
+              variant="unstyled"
+              size="unstyled"
               onClick={reset}
               className="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold cursor-pointer"
             >
               Try Again
-            </button>
-            <button
+            </AppButton>
+            <AppButton
               type="button"
+              variant="unstyled"
+              size="unstyled"
               onClick={() => {
                 window.location.assign(new URL('/', window.location.origin).href);
               }}
               className="px-4 py-2 rounded-xl border border-white/20 text-slate-200 text-xs font-semibold cursor-pointer"
             >
               Portal Home
-            </button>
+            </AppButton>
           </div>
         </div>
       </body>

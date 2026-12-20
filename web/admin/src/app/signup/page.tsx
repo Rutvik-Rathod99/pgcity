@@ -143,12 +143,14 @@ export default function AdminSignupPage() {
             const Icon = ADMIN_ROLE_ICONS[opt.id];
             const active = role === opt.id;
             return (
-              <button
+              <AppButton
                 key={opt.id}
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={() => setRole(opt.id)}
                 aria-pressed={active}
-                className={`p-3 rounded-[var(--app-radius-control)] border text-left transition-all cursor-pointer space-y-1.5 ${
+                className={`block w-full p-3 rounded-[var(--app-radius-control)] border text-left transition-all cursor-pointer space-y-1.5 ${
                   active
                     ? 'border-[var(--theme-solid-bg)] bg-[var(--theme-soft-bg)] shadow-xs'
                     : 'app-glass-control border-[var(--app-glass-border)]'
@@ -164,7 +166,7 @@ export default function AdminSignupPage() {
                 <p className="text-[10px] leading-snug text-slate-500 dark:text-[#A1B0A9] line-clamp-2">
                   {opt.tagline}
                 </p>
-              </button>
+              </AppButton>
             );
           })}
         </div>
@@ -236,14 +238,16 @@ export default function AdminSignupPage() {
               isRequired
               startContent={<Lock className="w-4 h-4 text-slate-400" />}
               endContent={
-                <button
+                <AppButton
                   type="button"
+                  variant="unstyled"
+                  size="unstyled"
                   onClick={() => setShowPassword((s) => !s)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+                </AppButton>
               }
             />
             <AppInput

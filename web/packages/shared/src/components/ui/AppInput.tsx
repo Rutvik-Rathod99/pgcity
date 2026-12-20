@@ -19,11 +19,19 @@ export function AppInput({
   isRequired,
   className = '',
   id,
+  type,
+  required: _nativeRequired,
+  minLength: _nativeMinLength,
+  maxLength: _nativeMaxLength,
+  pattern: _nativePattern,
+  min: _nativeMin,
+  max: _nativeMax,
   ...props
 }: AppInputProps) {
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
   const cleanLabel = typeof label === 'string' ? label.replace(/\s*\*+\s*$/, '').trim() : label;
+  const resolvedType = type === 'email' || type === 'url' ? 'text' : type;
 
   return (
     <div className={`flex flex-col gap-1.5 w-full min-w-0 ${className}`}>
@@ -38,6 +46,7 @@ export function AppInput({
       )}
       <Input
         id={inputId}
+        type={resolvedType}
         aria-label={typeof cleanLabel === 'string' ? cleanLabel : 'Input field'}
         variant={variant}
         size={size}
@@ -76,6 +85,9 @@ export function AppTextarea({
   isRequired,
   className = '',
   id,
+  required: _nativeRequired,
+  minLength: _nativeMinLength,
+  maxLength: _nativeMaxLength,
   ...props
 }: AppTextareaProps) {
   const generatedId = React.useId();

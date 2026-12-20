@@ -5,16 +5,23 @@ import {
   communityAnswerSchema,
   communityQuestionSchema,
   createCommunityQuestion,
-  listCommunityQA,
+  listCommunityQAPaged,
   requirePortalSession,
   upvoteCommunityQuestion,
 } from '@pgcity/shared/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    return NextResponse.json({ data: await listCommunityQA() });
+    const sp = request.nextUrl.searchParams;
+    const paged = await listCommunityQAPaged({
+      pgId: sp.get('pgId') ?? undefined,
+      search: sp.get('search') ?? undefined,
+      page: sp.get('page') ? Number(sp.get('page')) : 1,
+      pageSize: sp.get('pageSize') ? Number(sp.get('pageSize')) : 5,
+    });
+    return NextResponse.json({ data: paged });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Failed to load community Q&A' },

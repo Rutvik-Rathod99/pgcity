@@ -13,15 +13,20 @@ import {
   ErrorState,
   LoadingState,
   PageHeader,
+  PaginationBar,
   SelectItem,
   formatInr,
   notify,
+  type PagedResult,
   type RoommateModel,
 } from '@pgcity/shared';
 import { BadgeCheck, Phone, Plus, Search, Users } from 'lucide-react';
 
 export default function RoommateFinderPage() {
   const [items, setItems] = React.useState<RoommateModel[]>([]);
+  const [totalItems, setTotalItems] = React.useState(0);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -47,16 +52,23 @@ export default function RoommateFinderPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/roommates', { cache: 'no-store' });
-      const json = (await res.json()) as { data?: RoommateModel[]; error?: string };
+      const qs = new URLSearchParams();
+      if (search.trim()) qs.set('search', search.trim());
+      if (genderFilter !== 'All') qs.set('gender', genderFilter);
+      if (foodFilter !== 'All') qs.set('foodHabit', foodFilter);
+      qs.set('page', String(page));
+      qs.set('pageSize', String(pageSize));
+      const res = await fetch(`/api/roommates?${qs.toString()}`, { cache: 'no-store' });
+      const json = (await res.json()) as { data?: PagedResult<RoommateModel>; error?: string };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to load roommates');
-      setItems(json.data);
+      setItems(json.data.items);
+      setTotalItems(json.data.totalItems);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to fetch roommate board');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [foodFilter, genderFilter, page, pageSize, search]);
 
   React.useEffect(() => {
     loadRoommates();
@@ -86,33 +98,19 @@ export default function RoommateFinderPage() {
       });
       const json = (await res.json()) as { data?: RoommateModel; error?: string };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to save roommate profile');
-      setItems((prev) => [json.data!, ...prev]);
       setModalOpen(false);
       setFullName('');
       setCollegeOrCompany('');
       setBio('');
       setContactNumber('');
       notify.success('Roommate Profile Posted', 'Published live to Ahmedabad roommate board.');
+      loadRoommates();
     } catch (err) {
       notify.error('Validation Error', err instanceof Error ? err.message : 'Check inputs');
     } finally {
       setSubmitting(false);
     }
   };
-
-  const filtered = items.filter((r) => {
-    if (genderFilter !== 'All' && r.gender !== genderFilter) return false;
-    if (foodFilter !== 'All' && r.foodHabit !== foodFilter) return false;
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      return (
-        r.fullName.toLowerCase().includes(q) ||
-        r.collegeOrCompany.toLowerCase().includes(q) ||
-        r.targetLocality.toLowerCase().includes(q)
-      );
-    }
-    return true;
-  });
 
   const foodLabel = (f: string) =>
     f === 'pureVeg' ? 'Pure Veg' : f === 'jain' ? 'Jain' : f === 'vegEgg' ? 'Veg + Egg' : 'Non-Veg';
@@ -141,7 +139,10 @@ export default function RoommateFinderPage() {
           label="Search Campus or Locality"
           placeholder="CEPT, Nirma, Navrangpura..."
           value={search}
-          onValueChange={setSearch}
+          onValueChange={(v) => {
+            setSearch(v);
+            setPage(1);
+          }}
           startContent={<Search className="w-4 h-4 text-slate-400" />}
         />
         <AppSelect
@@ -149,7 +150,10 @@ export default function RoommateFinderPage() {
           selectedKeys={new Set([genderFilter])}
           onSelectionChange={(keys) => {
             const val = Array.from(keys)[0];
-            if (val) setGenderFilter(String(val));
+            if (val) {
+              setGenderFilter(String(val));
+              setPage(1);
+            }
           }}
         >
           <SelectItem key="All">All Students</SelectItem>
@@ -161,7 +165,10 @@ export default function RoommateFinderPage() {
           selectedKeys={new Set([foodFilter])}
           onSelectionChange={(keys) => {
             const val = Array.from(keys)[0];
-            if (val) setFoodFilter(String(val));
+            if (val) {
+              setFoodFilter(String(val));
+              setPage(1);
+            }
           }}
         >
           <SelectItem key="All">Any Food Habit</SelectItem>
@@ -174,7 +181,7 @@ export default function RoommateFinderPage() {
 
       {loading && <LoadingState label="Loading verified roommate profiles..." />}
       {error && <ErrorState message={error} onRetry={loadRoommates} />}
-      {!loading && !error && filtered.length === 0 && (
+      {!loading && !error && items.length === 0 && (
         <EmptyState
           icon={Users}
           title="No Matching Roommates Yet"
@@ -187,9 +194,9 @@ export default function RoommateFinderPage() {
         />
       )}
 
-      {!loading && !error && filtered.length > 0 && (
+      {!loading && !error && items.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filtered.map((rm) => (
+          {items.map((rm) => (
             <AppCard key={rm.id} className="p-5 space-y-3">
               <div className="flex items-start gap-3">
                 <img
@@ -250,6 +257,20 @@ export default function RoommateFinderPage() {
         </div>
       )}
 
+      {!loading && !error && (
+        <PaginationBar
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          itemLabel="roommate profiles"
+          onPageChange={setPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
+      )}
+
       <AppModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -271,9 +292,9 @@ export default function RoommateFinderPage() {
               <SelectItem key="Male">Male</SelectItem>
               <SelectItem key="Female">Female</SelectItem>
             </AppSelect>
-            <AppInput label="Age" type="number" min={18} max={45} value={age} onValueChange={setAge} isRequired />
+            <AppInput label="Age" type="number" value={age} onValueChange={setAge} isRequired />
             <AppInput label="Target Locality" value={targetLocality} onValueChange={setTargetLocality} isRequired />
-            <AppInput label="Max Budget (₹/mo)" type="number" min={3000} value={budgetMax} onValueChange={setBudgetMax} isRequired />
+            <AppInput label="Max Budget (₹/mo)" type="number" value={budgetMax} onValueChange={setBudgetMax} isRequired />
             <AppSelect
               label="Food Habit"
               selectedKeys={new Set([foodHabit])}

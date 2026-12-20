@@ -2,6 +2,7 @@
 
 import React from 'react';
 import {
+  AppButton,
   AppCard,
   AppStatusChip,
   ErrorState,
@@ -131,9 +132,11 @@ export default function TiffinMenuPage() {
       {/* Day Pills */}
       <div className="flex items-center gap-2 max-w-full overflow-x-auto flex-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {WEEKLY_MENU.map((item) => (
-          <button
+          <AppButton
             key={item.day}
             type="button"
+            variant="unstyled"
+            size="unstyled"
             onClick={() => setSelectedDay(item.day)}
             className={`whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               selectedDay === item.day
@@ -142,7 +145,7 @@ export default function TiffinMenuPage() {
             }`}
           >
             {item.day}
-          </button>
+          </AppButton>
         ))}
       </div>
 
@@ -178,8 +181,10 @@ export default function TiffinMenuPage() {
                   </p>
                 </div>
 
-                <button
+                <AppButton
                   type="button"
+                  variant="unstyled"
+                  size="unstyled"
                   onClick={() => handleToggleMeal(activeDayPlan.day, item.meal, attending)}
                   className={`w-full py-2 px-3 rounded-[var(--app-radius-control)] text-xs font-bold border flex items-center justify-center gap-1.5 transition-all ${
                     attending
@@ -189,7 +194,7 @@ export default function TiffinMenuPage() {
                 >
                   <Check className="w-3.5 h-3.5" />
                   {attending ? 'Attending Meal (Tap to Skip)' : 'Skipped (Tap to Attend)'}
-                </button>
+                </AppButton>
               </AppCard>
             );
           })}

@@ -11,13 +11,18 @@ import {
   ErrorState,
   LoadingState,
   PageHeader,
+  PaginationBar,
   notify,
   type CommunityQAModel,
+  type PagedResult,
 } from '@pgcity/shared';
 import { BadgeCheck, HelpCircle, MessageSquarePlus, ThumbsUp } from 'lucide-react';
 
 export default function CommunityQAPage() {
   const [items, setItems] = React.useState<CommunityQAModel[]>([]);
+  const [totalItems, setTotalItems] = React.useState(0);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -34,16 +39,21 @@ export default function CommunityQAPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/community', { cache: 'no-store' });
-      const json = (await res.json()) as { data?: CommunityQAModel[]; error?: string };
+      const qs = new URLSearchParams({
+        page: String(page),
+        pageSize: String(pageSize),
+      });
+      const res = await fetch(`/api/community?${qs.toString()}`, { cache: 'no-store' });
+      const json = (await res.json()) as { data?: PagedResult<CommunityQAModel>; error?: string };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to load Community Q&A');
-      setItems(json.data);
+      setItems(json.data.items);
+      setTotalItems(json.data.totalItems);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to fetch Q&A board');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page, pageSize]);
 
   React.useEffect(() => {
     loadQA();
@@ -60,10 +70,10 @@ export default function CommunityQAPage() {
       });
       const json = (await res.json()) as { data?: CommunityQAModel; error?: string };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to post question');
-      setItems((prev) => [json.data!, ...prev]);
       setAskOpen(false);
       setQuestion('');
       notify.success('Question Published', 'Visible to residents and verified PGCity staff.');
+      loadQA();
     } catch (err) {
       notify.error('Post Error', err instanceof Error ? err.message : 'Check input length');
     } finally {
@@ -202,8 +212,10 @@ export default function CommunityQAPage() {
                 </div>
               ) : (
                 <div>
-                  <button
+                  <AppButton
                     type="button"
+                    variant="unstyled"
+                    size="unstyled"
                     onClick={() => {
                       setReplyTargetId(qa.id);
                       setReplyText('');
@@ -211,12 +223,26 @@ export default function CommunityQAPage() {
                     className="text-xs font-semibold text-[var(--theme-text)] hover:underline"
                   >
                     + Add Community Reply
-                  </button>
+                  </AppButton>
                 </div>
               )}
             </AppCard>
           ))}
         </div>
+      )}
+
+      {!loading && !error && (
+        <PaginationBar
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          itemLabel="questions"
+          onPageChange={setPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
       )}
 
       <AppModal isOpen={askOpen} onClose={() => setAskOpen(false)} title="Ask the PGCity Community" size="lg">

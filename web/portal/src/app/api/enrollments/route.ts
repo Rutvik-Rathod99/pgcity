@@ -3,7 +3,7 @@ import {
   AuthError,
   createEnrollment,
   enrollmentCreateSchema,
-  listEnrollments,
+  listEnrollmentsPaged,
   requirePortalSession,
 } from '@pgcity/shared/server';
 
@@ -12,9 +12,14 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     const user = await requirePortalSession(request);
-    const status = request.nextUrl.searchParams.get('status') ?? undefined;
-    const rows = await listEnrollments({ userId: user.id, status });
-    return NextResponse.json({ data: rows });
+    const sp = request.nextUrl.searchParams;
+    const paged = await listEnrollmentsPaged({
+      userId: user.id,
+      status: sp.get('status') ?? undefined,
+      page: sp.get('page') ? Number(sp.get('page')) : 1,
+      pageSize: sp.get('pageSize') ? Number(sp.get('pageSize')) : 5,
+    });
+    return NextResponse.json({ data: paged });
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });

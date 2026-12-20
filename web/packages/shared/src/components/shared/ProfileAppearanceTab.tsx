@@ -17,6 +17,7 @@ import {
   Type,
 } from 'lucide-react';
 import { AppButton } from '../ui/AppButton';
+import { AppRangeSlider } from '../ui/AppRangeSlider';
 import { useAppearance } from '../../context/AppearanceContext';
 import { useLanguage } from '../../context/LanguageContext';
 import {
@@ -90,12 +91,14 @@ function PreferenceSegmentedRow<T extends string>({
         {options.map((opt) => {
           const active = value === opt.id;
           return (
-            <button
+            <AppButton
               key={opt.id}
               type="button"
+              variant="unstyled"
+              size="unstyled"
               onClick={() => onChange(opt.id)}
               aria-pressed={active}
-              className={`text-left p-3 rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
+              className={`block w-full text-left p-3 rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
                 active
                   ? 'border-[var(--theme-solid-bg)] bg-[var(--theme-soft-bg)] shadow-2xs'
                   : 'app-glass-control border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
@@ -106,7 +109,7 @@ function PreferenceSegmentedRow<T extends string>({
                 {active && <Check className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--theme-text)' }} />}
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">{opt.hint}</p>
-            </button>
+            </AppButton>
           );
         })}
       </div>
@@ -282,9 +285,11 @@ export function ProfileAppearanceTab() {
               const Icon = mode.icon;
               const active = theme === mode.id;
               return (
-                <button
+                <AppButton
                   key={mode.id}
                   type="button"
+                  variant="unstyled"
+                  size="unstyled"
                   onClick={() => setTheme(mode.id)}
                   aria-pressed={active}
                   className={`flex items-start gap-2.5 p-3 text-left rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
@@ -309,7 +314,7 @@ export function ProfileAppearanceTab() {
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{mode.hint}</p>
                   </div>
-                </button>
+                </AppButton>
               );
             })}
           </div>
@@ -324,12 +329,14 @@ export function ProfileAppearanceTab() {
             {surfaceOptions.map((opt) => {
               const active = surfaceStyle === opt.id;
               return (
-                <button
+                <AppButton
                   key={opt.id}
                   type="button"
+                  variant="unstyled"
+                  size="unstyled"
                   onClick={() => setSurfaceStyle(opt.id)}
                   aria-pressed={active}
-                  className={`text-left p-3 rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
+                  className={`block w-full text-left p-3 rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
                     active
                       ? 'border-[var(--theme-solid-bg)] bg-[var(--theme-soft-bg)] shadow-2xs'
                       : 'app-glass-control border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
@@ -350,7 +357,7 @@ export function ProfileAppearanceTab() {
                   </div>
                   <div className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-2">{opt.label}</div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">{opt.hint}</p>
-                </button>
+                </AppButton>
               );
             })}
           </div>
@@ -378,17 +385,15 @@ export function ProfileAppearanceTab() {
         </div>
 
         <div className="space-y-2">
-          <input
+          <AppRangeSlider
             id="glass-transparency-range"
-            type="range"
             min={MIN_GLASS_TRANSPARENCY}
             max={MAX_GLASS_TRANSPARENCY}
             step={5}
             value={glassTransparency}
-            onChange={(e) => setGlassTransparency(Number(e.target.value))}
-            aria-label={t('glassTransparency')}
-            aria-valuetext={`${glassTransparency}%`}
-            className="app-range-slider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] focus-visible:ring-offset-2"
+            onChange={setGlassTransparency}
+            ariaLabel={t('glassTransparency')}
+            ariaValueText={`${glassTransparency}%`}
           />
           <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
             <span>{MIN_GLASS_TRANSPARENCY}%</span>
@@ -400,12 +405,14 @@ export function ProfileAppearanceTab() {
           {GLASS_TRANSPARENCY_PRESETS.map((preset) => {
             const active = isGlassActive && glassTransparency === preset.value;
             return (
-              <button
+              <AppButton
                 key={preset.value}
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={() => setGlassTransparency(preset.value)}
                 aria-pressed={active}
-                className={`text-left p-3 rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
+                className={`block w-full text-left p-3 rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
                   active
                     ? 'border-[var(--theme-solid-bg)] bg-[var(--theme-soft-bg)] shadow-2xs'
                     : 'app-glass-control border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
@@ -416,7 +423,7 @@ export function ProfileAppearanceTab() {
                   {active && <Check className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--theme-text)' }} />}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">{preset.value}%</p>
-              </button>
+              </AppButton>
             );
           })}
         </div>
@@ -432,9 +439,11 @@ export function ProfileAppearanceTab() {
           {LANGUAGE_OPTIONS.map((langOpt) => {
             const active = language === langOpt.id;
             return (
-              <button
+              <AppButton
                 key={langOpt.id}
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={() => setLanguage(langOpt.id)}
                 aria-pressed={active}
                 className={`flex items-center justify-between gap-3 p-3 rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
@@ -450,7 +459,7 @@ export function ProfileAppearanceTab() {
                   <span className="text-xs font-bold text-slate-900 dark:text-slate-100">{langOpt.label}</span>
                 </div>
                 {active && <Check className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--theme-text)' }} />}
-              </button>
+              </AppButton>
             );
           })}
         </div>
@@ -473,9 +482,11 @@ export function ProfileAppearanceTab() {
             const loc = getLocalizedThemeColor(language, item.id, item.name, item.description);
             const active = colorTheme === item.id;
             return (
-              <button
+              <AppButton
                 key={item.id}
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={() => setColorTheme(item.id)}
                 aria-pressed={active}
                 className={`group flex flex-col gap-2.5 p-3.5 text-left rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
@@ -519,7 +530,7 @@ export function ProfileAppearanceTab() {
                 </div>
 
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">{loc.desc}</p>
-              </button>
+              </AppButton>
             );
           })}
         </div>
@@ -543,9 +554,11 @@ export function ProfileAppearanceTab() {
             const descKey = FONT_DESC_KEYS[font.id];
             const localizedDesc = descKey ? t(descKey) : font.description;
             return (
-              <button
+              <AppButton
                 key={font.id}
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={() => setFontFamily(font.id)}
                 aria-pressed={active}
                 className={`flex flex-col gap-2 p-3.5 text-left rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
@@ -573,7 +586,7 @@ export function ProfileAppearanceTab() {
                   {font.preview}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">{localizedDesc}</p>
-              </button>
+              </AppButton>
             );
           })}
         </div>
@@ -609,12 +622,14 @@ export function ProfileAppearanceTab() {
           {radiusOptions.map((opt) => {
             const active = cornerRadius === opt.id;
             return (
-              <button
+              <AppButton
                 key={opt.id}
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={() => setCornerRadius(opt.id)}
                 aria-pressed={active}
-                className={`text-left p-3 rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
+                className={`block w-full text-left p-3 rounded-[var(--app-radius-control)] border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] ${
                   active
                     ? 'border-[var(--theme-solid-bg)] bg-[var(--theme-soft-bg)] shadow-2xs'
                     : 'app-glass-control border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
@@ -629,7 +644,7 @@ export function ProfileAppearanceTab() {
                 </div>
                 <div className="text-xs font-bold text-slate-900 dark:text-slate-100 mt-2">{opt.label}</div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{opt.hint}</p>
-              </button>
+              </AppButton>
             );
           })}
         </div>

@@ -36,6 +36,7 @@ import {
 } from '../../lib/appearance';
 import { getLocalizedFontCategory, getLocalizedThemeColor } from '../../lib/i18n';
 import { notify } from '../../lib/notify';
+import { AppButton } from '../ui/AppButton';
 
 interface AppearanceQuickControlsProps {
   showExtendedOptions?: boolean;
@@ -123,7 +124,7 @@ export function AppearanceQuickControls({
                 backgroundColor: mounted ? activeColorOption.primary : 'var(--theme-solid-bg)',
               }}
             />
-            <span className="hidden sm:inline max-w-[84px] 2xl:max-w-[110px] truncate">
+            <span className="hidden sm:inline whitespace-nowrap leading-normal">
               {mounted ? (
                 <>
                   <span className="2xl:hidden">Theme</span>
@@ -252,7 +253,7 @@ export function AppearanceQuickControls({
             title={mounted ? `${t('fontFamily')}: ${activeFontOption.name}` : t('fontFamily')}
           >
             <Type className="w-3.5 h-3.5 shrink-0 text-[var(--theme-text)]" />
-            <span className="hidden sm:inline max-w-[78px] 2xl:max-w-[112px] truncate text-xs">
+            <span className="hidden sm:inline whitespace-nowrap text-xs leading-normal">
               {mounted ? (
                 <>
                   <span className="2xl:hidden">Font</span>
@@ -362,9 +363,11 @@ export function AppearanceQuickControls({
             const active = mounted ? theme === opt.id : opt.id === 'system';
             const label = opt.id === 'light' ? t('lightMode') : opt.id === 'dark' ? t('darkMode') : t('systemMode');
             return (
-              <button
+              <AppButton
                 key={opt.id}
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={() => setTheme(opt.id)}
                 title={label}
                 aria-label={label}
@@ -376,7 +379,7 @@ export function AppearanceQuickControls({
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
-              </button>
+              </AppButton>
             );
           })}
         </div>

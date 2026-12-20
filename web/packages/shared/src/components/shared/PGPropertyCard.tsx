@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { PGModel } from '../../types/pgcity';
 import { formatInr, getAvailabilityMeta, getPgTypeLabel } from '../../lib/urls';
+import { AppButton } from '../ui/AppButton';
 import { AppStatusChip } from '../ui/AppStatusChip';
 
 interface PGPropertyCardProps {
@@ -64,8 +65,10 @@ export function PGPropertyCard({
         {(onToggleLike || onToggleCompare) && (
           <div className="absolute top-3 right-3 flex items-center gap-1.5">
             {onToggleCompare && (
-              <button
+              <AppButton
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -80,11 +83,13 @@ export function PGPropertyCard({
                 }`}
               >
                 <GitCompareArrows className="w-3.5 h-3.5" />
-              </button>
+              </AppButton>
             )}
             {onToggleLike && (
-              <button
+              <AppButton
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -99,7 +104,7 @@ export function PGPropertyCard({
                 }`}
               >
                 <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-current' : ''}`} />
-              </button>
+              </AppButton>
             )}
           </div>
         )}

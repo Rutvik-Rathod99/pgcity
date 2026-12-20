@@ -9,13 +9,18 @@ import {
   ErrorState,
   LoadingState,
   PageHeader,
+  PaginationBar,
   formatInr,
+  type PagedResult,
   type RentReceiptModel,
 } from '@pgcity/shared';
 import { Printer, ReceiptIndianRupee } from 'lucide-react';
 
 export default function RentReceiptsPage() {
   const [receipts, setReceipts] = React.useState<RentReceiptModel[]>([]);
+  const [totalItems, setTotalItems] = React.useState(0);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -23,16 +28,21 @@ export default function RentReceiptsPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/receipts', { cache: 'no-store' });
-      const json = (await res.json()) as { data?: RentReceiptModel[]; error?: string };
+      const qs = new URLSearchParams({
+        page: String(page),
+        pageSize: String(pageSize),
+      });
+      const res = await fetch(`/api/receipts?${qs.toString()}`, { cache: 'no-store' });
+      const json = (await res.json()) as { data?: PagedResult<RentReceiptModel>; error?: string };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to load receipts');
-      setReceipts(json.data);
+      setReceipts(json.data.items);
+      setTotalItems(json.data.totalItems);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to fetch rent invoices');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page, pageSize]);
 
   React.useEffect(() => {
     loadReceipts();
@@ -118,6 +128,20 @@ export default function RentReceiptsPage() {
             );
           })}
         </div>
+      )}
+
+      {!loading && !error && (
+        <PaginationBar
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          itemLabel="receipts"
+          onPageChange={setPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
       )}
     </div>
   );

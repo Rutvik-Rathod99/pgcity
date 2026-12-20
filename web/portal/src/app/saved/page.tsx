@@ -9,8 +9,10 @@ import {
   LoadingState,
   PGPropertyCard,
   PageHeader,
+  PaginationBar,
   notify,
   type PGModel,
+  type PagedResult,
 } from '@pgcity/shared';
 import { Bookmark, Heart } from 'lucide-react';
 import { useCompare } from '@/context/CompareContext';
@@ -18,6 +20,9 @@ import { useCompare } from '@/context/CompareContext';
 export default function SavedPGsPage() {
   const { isComparing, toggleCompare } = useCompare();
   const [pgs, setPgs] = React.useState<PGModel[]>([]);
+  const [totalItems, setTotalItems] = React.useState(0);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
   const [likedIds, setLikedIds] = React.useState<string[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -26,22 +31,28 @@ export default function SavedPGsPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/pgs', { cache: 'no-store' });
+      const qs = new URLSearchParams({
+        likedOnly: 'true',
+        page: String(page),
+        pageSize: String(pageSize),
+      });
+      const res = await fetch(`/api/pgs?${qs.toString()}`, { cache: 'no-store' });
       const json = (await res.json()) as {
-        data?: PGModel[];
+        data?: PagedResult<PGModel>;
         meta?: { likedIds: string[] };
         error?: string;
       };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to load saved residences');
       const likes = json.meta?.likedIds ?? [];
       setLikedIds(likes);
-      setPgs(json.data.filter((pg) => likes.includes(pg.id)));
+      setPgs(json.data.items);
+      setTotalItems(json.data.totalItems);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to fetch saved PGs');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page, pageSize]);
 
   React.useEffect(() => {
     loadSaved();
@@ -53,9 +64,8 @@ export default function SavedPGsPage() {
       const json = (await res.json()) as { data?: { liked: boolean }; error?: string };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed');
       if (!json.data.liked) {
-        setPgs((prev) => prev.filter((p) => p.id !== pgId));
-        setLikedIds((prev) => prev.filter((id) => id !== pgId));
         notify.info('Removed from Saved Stays');
+        loadSaved();
       }
     } catch (err) {
       notify.error('Action Failed', err instanceof Error ? err.message : 'Try again');
@@ -107,6 +117,20 @@ export default function SavedPGsPage() {
             />
           ))}
         </div>
+      )}
+
+      {!loading && !error && (
+        <PaginationBar
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          itemLabel="saved residences"
+          onPageChange={setPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
       )}
     </div>
   );

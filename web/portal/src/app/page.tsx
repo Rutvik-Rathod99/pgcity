@@ -14,10 +14,12 @@ import {
   MetricCard,
   PGPropertyCard,
   PageHeader,
+  PaginationBar,
   SelectItem,
   formatInr,
   notify,
   type PGModel,
+  type PagedResult,
 } from '@pgcity/shared';
 import {
   Building2,
@@ -38,6 +40,10 @@ function ExplorePortalContent() {
   const { isComparing, toggleCompare } = useCompare();
 
   const [pgs, setPgs] = React.useState<PGModel[]>([]);
+  const [totalItems, setTotalItems] = React.useState(0);
+  const [lowestRent, setLowestRent] = React.useState(0);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
   const [likedIds, setLikedIds] = React.useState<string[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -62,25 +68,29 @@ function ExplorePortalContent() {
       if (maxRent !== 'all') qs.set('maxRent', maxRent);
       if (onlyAvailable) qs.set('onlyAvailable', 'true');
       qs.set('sort', sort);
+      qs.set('page', String(page));
+      qs.set('pageSize', String(pageSize));
 
       const res = await fetch(`/api/pgs?${qs.toString()}`, { cache: 'no-store' });
       const json = (await res.json()) as {
-        data?: PGModel[];
-        meta?: { likedIds: string[] };
+        data?: PagedResult<PGModel>;
+        meta?: { likedIds: string[]; lowestRent?: number };
         error?: string;
       };
       if (!res.ok || !json.data) {
         throw new Error(json.error || 'Failed to load verified PGs');
       }
-      setPgs(json.data);
+      setPgs(json.data.items);
+      setTotalItems(json.data.totalItems);
+      setLowestRent(json.meta?.lowestRent ?? 0);
       setLikedIds(json.meta?.likedIds ?? []);
-      setSelectedMapPgId((prev) => prev || json.data?.[0]?.id || null);
+      setSelectedMapPgId((prev) => prev || json.data?.items[0]?.id || null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to reach PGCity PostgreSQL backend');
     } finally {
       setLoading(false);
     }
-  }, [search, type, locality, maxRent, onlyAvailable, sort]);
+  }, [locality, maxRent, onlyAvailable, page, pageSize, search, sort, type]);
 
   React.useEffect(() => {
     loadPGs();
@@ -107,9 +117,8 @@ function ExplorePortalContent() {
     setMaxRent('all');
     setOnlyAvailable(false);
     setSort('recommended');
+    setPage(1);
   };
-
-  const lowestRent = pgs.length > 0 ? Math.min(...pgs.map((p) => p.monthlyRent)) : 0;
 
   return (
     <div className="space-y-6">
@@ -140,7 +149,7 @@ function ExplorePortalContent() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <MetricCard
           title="Matching Stays"
-          value={pgs.length}
+          value={totalItems}
           subtitle="Published & warden-verified"
           icon={Compass}
         />
@@ -166,7 +175,10 @@ function ExplorePortalContent() {
               label="Search locality, college, or amenities"
               placeholder="CEPT, Nirma, Navrangpura, AC, Wi-Fi..."
               value={search}
-              onValueChange={setSearch}
+              onValueChange={(v) => {
+                setSearch(v);
+                setPage(1);
+              }}
               startContent={<Search className="w-4 h-4 text-slate-400" />}
             />
           </div>
@@ -176,7 +188,10 @@ function ExplorePortalContent() {
             selectedKeys={new Set([type])}
             onSelectionChange={(keys) => {
               const val = Array.from(keys)[0];
-              if (val) setType(String(val));
+              if (val) {
+                setType(String(val));
+                setPage(1);
+              }
             }}
           >
             <SelectItem key="all">All Categories</SelectItem>
@@ -190,7 +205,10 @@ function ExplorePortalContent() {
             selectedKeys={new Set([locality])}
             onSelectionChange={(keys) => {
               const val = Array.from(keys)[0];
-              if (val) setLocality(String(val));
+              if (val) {
+                setLocality(String(val));
+                setPage(1);
+              }
             }}
           >
             {['All', 'Navrangpura', 'SG Highway', 'Chharodi', 'Prahlad Nagar', 'Bodakdev'].map((loc) => (
@@ -203,7 +221,10 @@ function ExplorePortalContent() {
             selectedKeys={new Set([maxRent])}
             onSelectionChange={(keys) => {
               const val = Array.from(keys)[0];
-              if (val) setMaxRent(String(val));
+              if (val) {
+                setMaxRent(String(val));
+                setPage(1);
+              }
             }}
           >
             <SelectItem key="all">Any Rent</SelectItem>
@@ -215,9 +236,14 @@ function ExplorePortalContent() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div className="flex flex-wrap items-center gap-2">
-            <button
+            <AppButton
               type="button"
-              onClick={() => setOnlyAvailable((v) => !v)}
+              variant="unstyled"
+              size="unstyled"
+              onClick={() => {
+                setOnlyAvailable((v) => !v);
+                setPage(1);
+              }}
               className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
                 onlyAvailable
                   ? 'theme-soft-badge'
@@ -225,7 +251,7 @@ function ExplorePortalContent() {
               }`}
             >
               {onlyAvailable ? '✓ Available & Limited Only' : 'Show Available Only'}
-            </button>
+            </AppButton>
 
             <AppSelect
               aria-label="Sort PGs"
@@ -234,7 +260,10 @@ function ExplorePortalContent() {
               selectedKeys={new Set([sort])}
               onSelectionChange={(keys) => {
                 const val = Array.from(keys)[0] as typeof sort | undefined;
-                if (val) setSort(val);
+                if (val) {
+                  setSort(val);
+                  setPage(1);
+                }
               }}
             >
               <SelectItem key="recommended">Sort: Recommended</SelectItem>
@@ -302,6 +331,20 @@ function ExplorePortalContent() {
             />
           ))}
         </div>
+      )}
+
+      {!loading && !error && (
+        <PaginationBar
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          itemLabel="residences"
+          onPageChange={setPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
       )}
     </div>
   );

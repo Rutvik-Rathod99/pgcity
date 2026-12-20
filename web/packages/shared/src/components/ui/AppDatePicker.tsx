@@ -177,7 +177,7 @@ export function AppDatePicker({
             role="dialog"
             aria-label="Select date"
             style={{ top: coords.top, left: coords.left, width: coords.width }}
-            className="fixed z-50 app-glass-elevated rounded-[var(--app-radius-card)] p-3.5 shadow-2xl border border-[var(--glass-border-strong)] dark:border-[var(--glass-border)] space-y-2.5"
+            className="fixed z-50 app-popover-surface rounded-[var(--app-radius-card)] p-3.5 shadow-2xl border border-[var(--glass-border-strong)] dark:border-[var(--glass-border)] space-y-2.5"
           >
             <div className="flex items-center justify-between">
               <button

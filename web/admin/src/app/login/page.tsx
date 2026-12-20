@@ -155,9 +155,11 @@ function AdminLoginContent() {
               const Icon = ADMIN_ROLE_ICONS[roleOpt.id];
               const active = selectedRole === roleOpt.id;
               return (
-                <button
+                <AppButton
                   key={roleOpt.id}
                   type="button"
+                  variant="unstyled"
+                  size="unstyled"
                   onClick={() => {
                     setSelectedRole(roleOpt.id);
                     setError(null);
@@ -171,11 +173,13 @@ function AdminLoginContent() {
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span className="text-[11px]">{roleOpt.shortLabel}</span>
-                </button>
+                </AppButton>
               );
             })}
-            <button
+            <AppButton
               type="button"
+              variant="unstyled"
+              size="unstyled"
               onClick={() => {
                 setSelectedRole('any');
                 setError(null);
@@ -188,7 +192,7 @@ function AdminLoginContent() {
               }`}
             >
               Any Admin
-            </button>
+            </AppButton>
           </div>
 
           {activeRoleMeta && (
@@ -242,14 +246,16 @@ function AdminLoginContent() {
             isRequired
             startContent={<Lock className="w-4 h-4 text-slate-400" />}
             endContent={
-              <button
+              <AppButton
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={() => setShowPassword((s) => !s)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-1"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
+              </AppButton>
             }
           />
 
@@ -273,9 +279,11 @@ function AdminLoginContent() {
           </div>
           <div className="flex items-center gap-1.5 max-w-full overflow-x-auto flex-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {SAMPLE_ADMIN_ACCOUNTS.map((sample) => (
-              <button
+              <AppButton
                 key={sample.email}
                 type="button"
+                variant="unstyled"
+                size="unstyled"
                 onClick={() => {
                   setSelectedRole(sample.role);
                   setEmail(sample.email);
@@ -285,7 +293,7 @@ function AdminLoginContent() {
                 className="whitespace-nowrap shrink-0 app-glass-control px-2.5 py-1 rounded-full border border-[var(--app-glass-border)] text-[11px] font-medium text-slate-700 dark:text-[#D5DDD8] hover:border-[var(--theme-solid-bg)] cursor-pointer"
               >
                 {sample.label} ({sample.email})
-              </button>
+              </AppButton>
             ))}
           </div>
         </div>

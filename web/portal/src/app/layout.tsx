@@ -1,9 +1,15 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import { AppProviders, APPEARANCE_INIT_SCRIPT } from '@pgcity/shared';
 import { CompareProvider } from '@/context/CompareContext';
 import { PortalShell } from '@/components/PortalShell';
 import './globals.css';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   title: 'PGCity WebPortal | Student & Resident Application',

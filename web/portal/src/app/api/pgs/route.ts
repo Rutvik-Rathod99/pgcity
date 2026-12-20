@@ -3,7 +3,7 @@ import {
   getLikedPGIds,
   getSessionUser,
   getUnlockedPGIds,
-  listPGs,
+  listPGsPaged,
 } from '@pgcity/shared/server';
 
 export const dynamic = 'force-dynamic';
@@ -15,15 +15,28 @@ export async function GET(request: NextRequest) {
     const maxRentRaw = sp.get('maxRent');
     const minRentRaw = sp.get('minRent');
     const sortParam = sp.get('sort');
+    const likedOnly = sp.get('likedOnly') === 'true';
+    const page = sp.get('page') ? Number(sp.get('page')) : 1;
+    const pageSize = sp.get('pageSize') ? Number(sp.get('pageSize')) : 5;
 
-    const [pgs, likedIds, unlockedIds] = await Promise.all([
-      listPGs({
+    if (likedOnly && !sessionUser) {
+      return NextResponse.json({
+        data: { items: [], totalItems: 0, page: 1, pageSize, totalPages: 1 },
+        meta: { likedIds: [], unlockedIds: [], lowestRent: 0 },
+      });
+    }
+
+    const [paged, likedIds, unlockedIds] = await Promise.all([
+      listPGsPaged({
         search: sp.get('search') ?? undefined,
         type: sp.get('type') ?? undefined,
         locality: sp.get('locality') ?? undefined,
         maxRent: maxRentRaw ? Number(maxRentRaw) : undefined,
         minRent: minRentRaw ? Number(minRentRaw) : undefined,
         onlyAvailable: sp.get('onlyAvailable') === 'true',
+        likedByUserId: likedOnly && sessionUser ? sessionUser.id : undefined,
+        page,
+        pageSize,
         sort:
           sortParam === 'rentAsc' ||
           sortParam === 'rentDesc' ||
@@ -37,10 +50,17 @@ export async function GET(request: NextRequest) {
     ]);
 
     return NextResponse.json({
-      data: pgs,
+      data: {
+        items: paged.items,
+        totalItems: paged.totalItems,
+        page: paged.page,
+        pageSize: paged.pageSize,
+        totalPages: paged.totalPages,
+      },
       meta: {
         likedIds,
         unlockedIds,
+        lowestRent: paged.lowestRent,
       },
     });
   } catch (err) {

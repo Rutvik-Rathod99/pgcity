@@ -10,10 +10,12 @@ import {
   ErrorState,
   LoadingState,
   PageHeader,
+  PaginationBar,
   SelectItem,
   notify,
   type ChatMessageModel,
   type PGModel,
+  type PagedResult,
 } from '@pgcity/shared';
 import { MessageSquare, Send } from 'lucide-react';
 
@@ -24,36 +26,56 @@ function ChatContent() {
   const [pgs, setPgs] = React.useState<PGModel[]>([]);
   const [selectedPgId, setSelectedPgId] = React.useState(initialPgId);
   const [messages, setMessages] = React.useState<ChatMessageModel[]>([]);
+  const [msgTotalItems, setMsgTotalItems] = React.useState(0);
+  const [msgPage, setMsgPage] = React.useState(1);
+  const [msgPageSize, setMsgPageSize] = React.useState(20);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [text, setText] = React.useState('');
   const [sending, setSending] = React.useState(false);
 
-  const loadThreads = React.useCallback(async () => {
+  const loadPGs = React.useCallback(async () => {
+    try {
+      const pgRes = await fetch('/api/pgs?page=1&pageSize=200', { cache: 'no-store' });
+      const pgJson = (await pgRes.json()) as { data?: PagedResult<PGModel>; error?: string };
+      if (!pgRes.ok || !pgJson.data) throw new Error(pgJson.error || 'Failed to load properties');
+      setPgs(pgJson.data.items);
+      setSelectedPgId((prev) => prev || initialPgId || pgJson.data?.items[0]?.id || '');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to connect to chat database');
+      setLoading(false);
+    }
+  }, [initialPgId]);
+
+  const loadMessages = React.useCallback(async () => {
+    if (!selectedPgId) return;
     setLoading(true);
     setError(null);
     try {
-      const [pgRes, msgRes] = await Promise.all([
-        fetch('/api/pgs', { cache: 'no-store' }),
-        fetch('/api/chats', { cache: 'no-store' }),
-      ]);
-      const pgJson = (await pgRes.json()) as { data?: PGModel[]; error?: string };
-      const msgJson = (await msgRes.json()) as { data?: ChatMessageModel[]; error?: string };
-      if (!pgRes.ok || !pgJson.data) throw new Error(pgJson.error || 'Failed to load properties');
+      const qs = new URLSearchParams({
+        pgId: selectedPgId,
+        page: String(msgPage),
+        pageSize: String(msgPageSize),
+      });
+      const msgRes = await fetch(`/api/chats?${qs.toString()}`, { cache: 'no-store' });
+      const msgJson = (await msgRes.json()) as { data?: PagedResult<ChatMessageModel>; error?: string };
       if (!msgRes.ok || !msgJson.data) throw new Error(msgJson.error || 'Failed to load chats');
-      setPgs(pgJson.data);
-      setMessages(msgJson.data);
-      setSelectedPgId((prev) => prev || initialPgId || pgJson.data?.[0]?.id || '');
+      setMessages(msgJson.data.items);
+      setMsgTotalItems(msgJson.data.totalItems);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to connect to chat database');
     } finally {
       setLoading(false);
     }
-  }, [initialPgId]);
+  }, [msgPage, msgPageSize, selectedPgId]);
 
   React.useEffect(() => {
-    loadThreads();
-  }, [loadThreads]);
+    loadPGs();
+  }, [loadPGs]);
+
+  React.useEffect(() => {
+    loadMessages();
+  }, [loadMessages]);
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,8 +92,8 @@ function ChatContent() {
         error?: string;
       };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to send');
-      setMessages((prev) => [...prev, json.data!.userMessage, json.data!.replyMessage]);
       setText('');
+      await loadMessages();
     } catch (err) {
       notify.error('Chat Error', err instanceof Error ? err.message : 'Unable to send message');
     } finally {
@@ -79,7 +101,7 @@ function ChatContent() {
     }
   };
 
-  const activeMessages = messages.filter((m) => m.pgId === selectedPgId);
+  const activeMessages = messages;
 
   return (
     <div className="space-y-6">
@@ -89,7 +111,7 @@ function ChatContent() {
       />
 
       {loading && <LoadingState label="Loading verified messaging threads..." />}
-      {error && <ErrorState message={error} onRetry={loadThreads} />}
+      {error && <ErrorState message={error} onRetry={loadMessages} />}
 
       {!loading && !error && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -99,7 +121,10 @@ function ChatContent() {
               selectedKeys={selectedPgId ? new Set([selectedPgId]) : new Set()}
               onSelectionChange={(keys) => {
                 const v = Array.from(keys)[0];
-                if (v) setSelectedPgId(String(v));
+                if (v) {
+                  setSelectedPgId(String(v));
+                  setMsgPage(1);
+                }
               }}
             >
               {pgs.map((pg) => (
@@ -109,11 +134,16 @@ function ChatContent() {
 
             <div className="hidden lg:block space-y-2 pt-2">
               {pgs.map((pg) => (
-                <button
+                <AppButton
                   key={pg.id}
                   type="button"
-                  onClick={() => setSelectedPgId(pg.id)}
-                  className={`w-full text-left p-3 rounded-[var(--app-radius-control)] border transition-colors ${
+                  variant="unstyled"
+                  size="unstyled"
+                  onClick={() => {
+                    setSelectedPgId(pg.id);
+                    setMsgPage(1);
+                  }}
+                  className={`block w-full text-left p-3 rounded-[var(--app-radius-control)] border transition-colors ${
                     selectedPgId === pg.id
                       ? 'theme-soft-badge'
                       : 'app-glass-card border-[var(--app-glass-border)] hover:bg-[var(--app-surface-subtle)]'
@@ -121,7 +151,7 @@ function ChatContent() {
                 >
                   <p className="text-xs font-bold truncate">{pg.name}</p>
                   <p className="text-[11px] opacity-75 truncate">{pg.locality}</p>
-                </button>
+                </AppButton>
               ))}
             </div>
           </div>
@@ -178,6 +208,17 @@ function ChatContent() {
                 Send
               </AppButton>
             </form>
+            <PaginationBar
+              page={msgPage}
+              pageSize={msgPageSize}
+              totalItems={msgTotalItems}
+              itemLabel="messages"
+              onPageChange={setMsgPage}
+              onPageSizeChange={(nextSize) => {
+                setMsgPageSize(nextSize);
+                setMsgPage(1);
+              }}
+            />
           </AppCard>
         </div>
       )}

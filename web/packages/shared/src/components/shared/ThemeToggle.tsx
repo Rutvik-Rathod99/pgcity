@@ -4,6 +4,7 @@ import React from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useAppearance } from '../../context/AppearanceContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { AppButton } from '../ui/AppButton';
 
 const THEME_OPTIONS: Array<{
   id: 'light' | 'dark';
@@ -29,9 +30,11 @@ export function ThemeToggle({ compact = false, className = '' }: { compact?: boo
         const label = opt.id === 'light' ? t('lightMode') : t('darkMode');
 
         return (
-          <button
+          <AppButton
             key={opt.id}
             type="button"
+            variant="unstyled"
+            size="unstyled"
             onClick={() => setTheme(opt.id)}
             title={label}
             aria-label={label}
@@ -48,7 +51,7 @@ export function ThemeToggle({ compact = false, className = '' }: { compact?: boo
             {!compact && (
               <span className="hidden xl:inline">{opt.id === 'light' ? 'Light' : 'Dark'}</span>
             )}
-          </button>
+          </AppButton>
         );
       })}
     </div>

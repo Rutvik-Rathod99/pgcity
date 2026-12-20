@@ -4,10 +4,14 @@ import React from 'react';
 import { Button, ButtonProps } from '@heroui/react';
 import { twMerge } from 'tailwind-merge';
 
-export interface AppButtonProps extends ButtonProps {}
-
-type ButtonVariantKey = 'solid' | 'flat' | 'bordered' | 'light' | 'faded' | 'shadow' | 'ghost';
+type ButtonVariantKey = 'solid' | 'flat' | 'bordered' | 'light' | 'faded' | 'shadow' | 'ghost' | 'unstyled';
 type ButtonColorKey = 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
+type ButtonSizeKey = 'sm' | 'md' | 'lg' | 'unstyled';
+
+export interface AppButtonProps extends Omit<ButtonProps, 'variant' | 'size'> {
+  variant?: ButtonVariantKey;
+  size?: ButtonSizeKey;
+}
 
 interface VariantTokenStyle {
   bg: string;
@@ -94,6 +98,7 @@ const BORDERED_COLOR_STYLES: Record<ButtonColorKey, VariantTokenStyle> = {
 };
 
 function getVariantStyle(variant: ButtonVariantKey, color: ButtonColorKey): VariantTokenStyle {
+  if (variant === 'unstyled') return { bg: 'bg-transparent hover:bg-transparent', text: '' };
   if (variant === 'flat') return FLAT_COLOR_STYLES[color];
   if (variant === 'light') return LIGHT_COLOR_STYLES[color];
   if (variant === 'bordered' || variant === 'ghost' || variant === 'faded') {
@@ -104,11 +109,12 @@ function getVariantStyle(variant: ButtonVariantKey, color: ButtonColorKey): Vari
 
 export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
   function AppButton(
-    { size = 'sm', radius, className = '', color, variant, isIconOnly, isLoading, isDisabled, ...props },
+    { size = 'sm', radius, className = '', color, variant, isIconOnly, isLoading, isDisabled, type = 'button', ...props },
     ref
   ) {
     const resolvedRadius = radius ?? (isIconOnly ? 'full' : 'lg');
-    const effectiveVariant: ButtonVariantKey = (variant as ButtonVariantKey) ?? 'solid';
+    const effectiveVariant: ButtonVariantKey = variant ?? 'solid';
+    const isUnstyled = effectiveVariant === 'unstyled' || size === 'unstyled';
     const effectiveColor: ButtonColorKey =
       (color as ButtonColorKey) ??
       (effectiveVariant === 'solid' || effectiveVariant === 'shadow' ? 'primary' : 'default');
@@ -121,44 +127,56 @@ export const AppButton = React.forwardRef<HTMLButtonElement, AppButtonProps>(
     const hasCustomText = new RegExp(`(?:^|\\s)(?:dark:|hover:)?text-${colorPattern}`).test(className);
     const hasCustomBorder = new RegExp(`(?:^|\\s)(?:dark:|hover:)?border-${colorPattern}`).test(className);
 
-    const sizeClasses = isIconOnly
-      ? [
-          size === 'sm' && 'h-9 w-9 min-w-9 px-0 text-xs',
-          size === 'md' && 'h-10 w-10 min-w-10 px-0 text-sm',
-          size === 'lg' && 'h-11 w-11 min-w-11 px-0 text-base',
-        ]
-      : [
-          size === 'sm' && 'min-h-9 h-auto py-1.5 px-3.5 text-xs',
-          size === 'md' && 'min-h-10 h-auto py-2 px-4 text-sm',
-          size === 'lg' && 'min-h-11 h-auto py-2.5 px-5 text-base',
-        ];
+    const sizeClasses = isUnstyled
+      ? ['min-w-0 h-auto min-h-0 p-0 overflow-visible']
+      : isIconOnly
+        ? [
+            size === 'sm' && 'h-9 w-9 min-w-9 px-0 text-xs',
+            size === 'md' && 'h-10 w-10 min-w-10 px-0 text-sm',
+            size === 'lg' && 'h-11 w-11 min-w-11 px-0 text-base',
+          ]
+        : [
+            size === 'sm' && 'min-h-9 h-auto py-1.5 px-3.5 text-xs',
+            size === 'md' && 'min-h-10 h-auto py-2 px-4 text-sm',
+            size === 'lg' && 'min-h-11 h-auto py-2.5 px-5 text-base',
+          ];
 
-    const defaultClasses = twMerge(
-      [
-        'font-semibold max-w-full transition-[transform,background-color,border-color,box-shadow] duration-150 active:scale-[0.98]',
-        !isIconOnly && 'whitespace-nowrap shrink-0 text-center leading-snug',
-        resolvedRadius !== 'full' && 'rounded-[var(--app-radius-control)]',
-        isIconOnly && resolvedRadius === 'full' && 'rounded-full',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
-        'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',
-        isIconOnly && '[&>svg]:shrink-0',
-        ...sizeClasses,
-        !hasCustomBg && tokenStyle.bg,
-        !hasCustomBorder && tokenStyle.border,
-        !hasCustomText && tokenStyle.text,
-      ]
-        .filter(Boolean)
-        .join(' '),
-      className
-    );
+    const defaultClasses = isUnstyled
+      ? twMerge(
+          'min-w-0 h-auto min-h-0 p-0 bg-transparent hover:bg-transparent data-[hover=true]:bg-transparent shadow-none font-normal transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)]',
+          className
+        )
+      : twMerge(
+          [
+            'font-semibold max-w-full transition-[transform,background-color,border-color,box-shadow] duration-150 active:scale-[0.98]',
+            !isIconOnly && 'whitespace-nowrap shrink-0 text-center leading-snug',
+            resolvedRadius !== 'full' && 'rounded-[var(--app-radius-control)]',
+            isIconOnly && resolvedRadius === 'full' && 'rounded-full',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-solid-bg)] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
+            'disabled:opacity-50 disabled:pointer-events-none disabled:cursor-not-allowed',
+            isIconOnly && '[&>svg]:shrink-0',
+            ...sizeClasses,
+            !hasCustomBg && tokenStyle.bg,
+            !hasCustomBorder && tokenStyle.border,
+            !hasCustomText && tokenStyle.text,
+          ]
+            .filter(Boolean)
+            .join(' '),
+          className
+        );
+
+    const heroVariant = effectiveVariant === 'unstyled' ? 'light' : effectiveVariant;
+    const heroSize = size === 'unstyled' ? 'sm' : size;
 
     return (
       <Button
         ref={ref}
-        size={size}
+        type={type}
+        disableRipple={isUnstyled}
+        size={heroSize}
         radius={resolvedRadius}
         color={color}
-        variant={variant}
+        variant={heroVariant}
         isIconOnly={isIconOnly}
         isLoading={isLoading}
         isDisabled={resolvedDisabled}

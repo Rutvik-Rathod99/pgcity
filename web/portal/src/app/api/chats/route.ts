@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   AuthError,
   chatMessageSchema,
-  listChatMessages,
+  listChatMessagesPaged,
   requirePortalSession,
   sendChatMessage,
 } from '@pgcity/shared/server';
@@ -12,8 +12,13 @@ export const dynamic = 'force-dynamic';
 export async function GET(request: NextRequest) {
   try {
     await requirePortalSession(request);
-    const pgId = request.nextUrl.searchParams.get('pgId') ?? undefined;
-    return NextResponse.json({ data: await listChatMessages(pgId) });
+    const sp = request.nextUrl.searchParams;
+    const pgId = sp.get('pgId') ?? undefined;
+    const paged = await listChatMessagesPaged(pgId, {
+      page: sp.get('page') ? Number(sp.get('page')) : 1,
+      pageSize: sp.get('pageSize') ? Number(sp.get('pageSize')) : 20,
+    });
+    return NextResponse.json({ data: paged });
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });

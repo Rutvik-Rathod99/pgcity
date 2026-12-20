@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   AuthError,
   createPG,
-  listPGs,
+  listPGsPaged,
   pgCreateSchema,
   requireAdminSession,
 } from '@pgcity/shared/server';
@@ -13,13 +13,15 @@ export async function GET(request: NextRequest) {
   try {
     await requireAdminSession(request);
     const sp = request.nextUrl.searchParams;
-    const pgs = await listPGs({
+    const paged = await listPGsPaged({
       search: sp.get('search') ?? undefined,
       type: sp.get('type') ?? undefined,
       locality: sp.get('locality') ?? undefined,
       includeAllStatuses: true,
+      page: sp.get('page') ? Number(sp.get('page')) : 1,
+      pageSize: sp.get('pageSize') ? Number(sp.get('pageSize')) : 5,
     });
-    return NextResponse.json({ data: pgs });
+    return NextResponse.json({ data: paged });
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });

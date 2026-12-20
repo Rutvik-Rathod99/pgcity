@@ -21,6 +21,7 @@ import {
   formatInr,
   type AdminStatsSummary,
   type PGModel,
+  type PagedResult,
 } from '@pgcity/shared';
 import { Eye, LockOpen, TrendingUp, Users } from 'lucide-react';
 
@@ -36,14 +37,14 @@ export default function AdminAnalyticsPage() {
     try {
       const [statsRes, pgRes] = await Promise.all([
         fetch('/api/stats', { cache: 'no-store' }),
-        fetch('/api/pgs', { cache: 'no-store' }),
+        fetch('/api/pgs?page=1&pageSize=200', { cache: 'no-store' }),
       ]);
       const statsJson = (await statsRes.json()) as { data?: AdminStatsSummary; error?: string };
-      const pgJson = (await pgRes.json()) as { data?: PGModel[]; error?: string };
+      const pgJson = (await pgRes.json()) as { data?: PagedResult<PGModel>; error?: string };
       if (!statsRes.ok || !statsJson.data) throw new Error(statsJson.error || 'Stats failed');
       if (!pgRes.ok || !pgJson.data) throw new Error(pgJson.error || 'PGs failed');
       setStats(statsJson.data);
-      setPgs(pgJson.data);
+      setPgs(pgJson.data.items);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to compute analytics');
     } finally {

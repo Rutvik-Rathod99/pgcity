@@ -91,15 +91,17 @@ export default function AiAdvisorPage() {
 
       <div className="flex flex-wrap gap-2">
         {QUICK_PROMPTS.map((qp) => (
-          <button
+          <AppButton
             key={qp}
             type="button"
+            variant="unstyled"
+            size="unstyled"
             onClick={() => sendPrompt(qp)}
             className="px-3 py-1.5 rounded-full text-xs font-semibold theme-soft-badge border hover:opacity-90 transition-opacity"
           >
             <Sparkles className="w-3 h-3 inline mr-1" />
             {qp}
-          </button>
+          </AppButton>
         ))}
       </div>
 

@@ -810,7 +810,7 @@ class AppAppearanceTokens {
             surfaceChrome: Colors.white.withValues(alpha: lerpNum(0.22, 0.05)),
             surfacePopover: const Color(
               0xFF14161B,
-            ).withValues(alpha: lerpNum(0.92, 0.72)),
+            ).withValues(alpha: lerpNum(0.96, 0.88)),
             surfaceControl: Colors.white.withValues(alpha: lerpNum(0.16, 0.05)),
             surfaceControlHover: Colors.white.withValues(
               alpha: lerpNum(0.24, 0.095),
@@ -849,7 +849,7 @@ class AppAppearanceTokens {
             ),
             surfaceSubtle: Colors.white.withValues(alpha: lerpNum(0.50, 0.18)),
             surfaceChrome: Colors.white.withValues(alpha: lerpNum(0.66, 0.28)),
-            surfacePopover: Colors.white.withValues(alpha: lerpNum(0.92, 0.74)),
+            surfacePopover: Colors.white.withValues(alpha: lerpNum(0.97, 0.90)),
             surfaceControl: Colors.white.withValues(alpha: lerpNum(0.60, 0.24)),
             surfaceControlHover: Colors.white.withValues(
               alpha: lerpNum(0.76, 0.38),

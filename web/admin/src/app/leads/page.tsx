@@ -12,17 +12,22 @@ import {
   ErrorState,
   LoadingState,
   PageHeader,
+  PaginationBar,
   SelectItem,
   formatInr,
   getEnrollmentStatusMeta,
   notify,
   type EnrollmentModel,
   type EnrollmentStatus,
+  type PagedResult,
 } from '@pgcity/shared';
 import { FileCheck2, Phone, Sliders } from 'lucide-react';
 
 export default function AdminLeadsPage() {
   const [leads, setLeads] = React.useState<EnrollmentModel[]>([]);
+  const [totalItems, setTotalItems] = React.useState(0);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(5);
   const [statusFilter, setStatusFilter] = React.useState('all');
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -36,17 +41,21 @@ export default function AdminLeadsPage() {
     setLoading(true);
     setError(null);
     try {
-      const qs = statusFilter !== 'all' ? `?status=${statusFilter}` : '';
-      const res = await fetch(`/api/enrollments${qs}`, { cache: 'no-store' });
-      const json = (await res.json()) as { data?: EnrollmentModel[]; error?: string };
+      const qs = new URLSearchParams();
+      if (statusFilter !== 'all') qs.set('status', statusFilter);
+      qs.set('page', String(page));
+      qs.set('pageSize', String(pageSize));
+      const res = await fetch(`/api/enrollments?${qs.toString()}`, { cache: 'no-store' });
+      const json = (await res.json()) as { data?: PagedResult<EnrollmentModel>; error?: string };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to load enrollments');
-      setLeads(json.data);
+      setLeads(json.data.items);
+      setTotalItems(json.data.totalItems);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to fetch lead pipeline');
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, [page, pageSize, statusFilter]);
 
   React.useEffect(() => {
     loadLeads();
@@ -98,10 +107,15 @@ export default function AdminLeadsPage() {
           { key: 'accepted', label: 'Accepted' },
           { key: 'rejected', label: 'Declined' },
         ].map((tab) => (
-          <button
+          <AppButton
             key={tab.key}
             type="button"
-            onClick={() => setStatusFilter(tab.key)}
+            variant="unstyled"
+            size="unstyled"
+            onClick={() => {
+              setStatusFilter(tab.key);
+              setPage(1);
+            }}
             className={`whitespace-nowrap shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
               statusFilter === tab.key
                 ? 'theme-soft-badge'
@@ -109,7 +123,7 @@ export default function AdminLeadsPage() {
             }`}
           >
             {tab.label}
-          </button>
+          </AppButton>
         ))}
       </div>
 
@@ -184,6 +198,20 @@ export default function AdminLeadsPage() {
             );
           })}
         </div>
+      )}
+
+      {!loading && !error && (
+        <PaginationBar
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          itemLabel="leads"
+          onPageChange={setPage}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(1);
+          }}
+        />
       )}
 
       <AppModal

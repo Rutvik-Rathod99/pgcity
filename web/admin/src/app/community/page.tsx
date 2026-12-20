@@ -9,15 +9,23 @@ import {
   ErrorState,
   LoadingState,
   PageHeader,
+  PaginationBar,
   notify,
   type CommunityQAModel,
+  type PagedResult,
   type RoommateModel,
 } from '@pgcity/shared';
 import { BadgeCheck, Send, Trash2 } from 'lucide-react';
 
 export default function AdminCommunityModerationPage() {
   const [qaList, setQaList] = React.useState<CommunityQAModel[]>([]);
+  const [qaTotal, setQaTotal] = React.useState(0);
+  const [qaPage, setQaPage] = React.useState(1);
+  const [qaPageSize, setQaPageSize] = React.useState(5);
   const [roommates, setRoommates] = React.useState<RoommateModel[]>([]);
+  const [rmTotal, setRmTotal] = React.useState(0);
+  const [rmPage, setRmPage] = React.useState(1);
+  const [rmPageSize, setRmPageSize] = React.useState(5);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [replyDrafts, setReplyDrafts] = React.useState<Record<string, string>>({});
@@ -26,20 +34,28 @@ export default function AdminCommunityModerationPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/community', { cache: 'no-store' });
+      const qs = new URLSearchParams({
+        qaPage: String(qaPage),
+        qaPageSize: String(qaPageSize),
+        rmPage: String(rmPage),
+        rmPageSize: String(rmPageSize),
+      });
+      const res = await fetch(`/api/community?${qs.toString()}`, { cache: 'no-store' });
       const json = (await res.json()) as {
-        data?: { qa: CommunityQAModel[]; roommates: RoommateModel[] };
+        data?: { qa: PagedResult<CommunityQAModel>; roommates: PagedResult<RoommateModel> };
         error?: string;
       };
       if (!res.ok || !json.data) throw new Error(json.error || 'Failed to load moderation feeds');
-      setQaList(json.data.qa);
-      setRoommates(json.data.roommates);
+      setQaList(json.data.qa.items);
+      setQaTotal(json.data.qa.totalItems);
+      setRoommates(json.data.roommates.items);
+      setRmTotal(json.data.roommates.totalItems);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to connect to moderation database');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [qaPage, qaPageSize, rmPage, rmPageSize]);
 
   React.useEffect(() => {
     loadData();
@@ -73,8 +89,8 @@ export default function AdminCommunityModerationPage() {
     try {
       const res = await fetch(`/api/roommates/${id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Delete failed');
-      setRoommates((prev) => prev.filter((r) => r.id !== id));
       notify.info('Roommate Card Removed', `${name}'s listing archived.`);
+      loadData();
     } catch (err) {
       notify.error('Moderation Failed', err instanceof Error ? err.message : 'Try again');
     }
@@ -92,7 +108,7 @@ export default function AdminCommunityModerationPage() {
 
       <section className="space-y-4">
         <h2 className="text-lg font-bold text-slate-900 dark:text-[#F4F7F5]">
-          Student Community Questions ({qaList.length})
+          Student Community Questions ({qaTotal})
         </h2>
         <div className="space-y-4">
           {qaList.map((qa) => (
@@ -152,11 +168,22 @@ export default function AdminCommunityModerationPage() {
             </AppCard>
           ))}
         </div>
+        <PaginationBar
+          page={qaPage}
+          pageSize={qaPageSize}
+          totalItems={qaTotal}
+          itemLabel="questions"
+          onPageChange={setQaPage}
+          onPageSizeChange={(nextSize) => {
+            setQaPageSize(nextSize);
+            setQaPage(1);
+          }}
+        />
       </section>
 
       <section className="space-y-4">
         <h2 className="text-lg font-bold text-slate-900 dark:text-[#F4F7F5]">
-          Active Roommate Board ({roommates.length})
+          Active Roommate Board ({rmTotal})
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {roommates.map((rm) => (
@@ -183,6 +210,17 @@ export default function AdminCommunityModerationPage() {
             </AppCard>
           ))}
         </div>
+        <PaginationBar
+          page={rmPage}
+          pageSize={rmPageSize}
+          totalItems={rmTotal}
+          itemLabel="profiles"
+          onPageChange={setRmPage}
+          onPageSizeChange={(nextSize) => {
+            setRmPageSize(nextSize);
+            setRmPage(1);
+          }}
+        />
       </section>
     </div>
   );

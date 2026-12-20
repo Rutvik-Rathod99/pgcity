@@ -2,16 +2,24 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   AuthError,
   createRoommate,
-  listRoommates,
+  listRoommatesPaged,
   requirePortalSession,
   roommateCreateSchema,
 } from '@pgcity/shared/server';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    return NextResponse.json({ data: await listRoommates() });
+    const sp = request.nextUrl.searchParams;
+    const paged = await listRoommatesPaged({
+      gender: sp.get('gender') ?? undefined,
+      foodHabit: sp.get('foodHabit') ?? undefined,
+      search: sp.get('search') ?? undefined,
+      page: sp.get('page') ? Number(sp.get('page')) : 1,
+      pageSize: sp.get('pageSize') ? Number(sp.get('pageSize')) : 5,
+    });
+    return NextResponse.json({ data: paged });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : 'Failed to load roommates' },

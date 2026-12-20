@@ -1,13 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { AuthError, listEnrollments, requireAdminSession } from '@pgcity/shared/server';
+import { AuthError, listEnrollmentsPaged, requireAdminSession } from '@pgcity/shared/server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {
     await requireAdminSession(request);
-    const status = request.nextUrl.searchParams.get('status') ?? undefined;
-    return NextResponse.json({ data: await listEnrollments({ status }) });
+    const sp = request.nextUrl.searchParams;
+    const paged = await listEnrollmentsPaged({
+      status: sp.get('status') ?? undefined,
+      search: sp.get('search') ?? undefined,
+      page: sp.get('page') ? Number(sp.get('page')) : 1,
+      pageSize: sp.get('pageSize') ? Number(sp.get('pageSize')) : 5,
+    });
+    return NextResponse.json({ data: paged });
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
